@@ -263,9 +263,9 @@ The HPF operations required significant computation time and resource for large 
 
 ### BRDF Normalization and Cross-Sensor Spectral Harmonization {#sec-brdf-harmonization}
 
-Combining imagery across multiple sensor and acquisition dates, especially for multitemporal mapping workflows (@sec-module-9), Luma-GE provides two distinct, complementary pre-compositing radiometric adjustments:
+When combining imagery across multiple sensor and acquisition dates, especially for multitemporal mapping workflows (@sec-module-9), Luma-GE provides two distinct, complementary pre-compositing radiometric (spectral) adjustments:
 
-1.  **Bidirectional Reflectance Distribution Function (BRDF) Normalization**: To reduce directional reflectance anisotropy caused by varying solar and sensor viewing geometries across scenes, `imagery_correction.BRDF_Correction` implements the MODIS RossThick–LiSparse-Reciprocal (RTLSR) c-factor method [@roy_general_2016; @roy_examination_2017; @lucht_algorithm_2000] to normalize surface reflectance to Nadir BRDF-Adjusted Reflectance (NBAR):
+1.  **Bidirectional Reflectance Distribution Function (BRDF) Normalization**: To reduce directional reflectance anisotropy caused by varying solar and sensor viewing geometries across scenes, `imagery_correction.BRDF_Correction` implements the MODIS RossThick–LiSparse-Reciprocal (RTLSR) c-factor method [@roy_general_2016; @roy_examination_2017; ] to normalize surface reflectance to Nadir BRDF-Adjusted Reflectance (NBAR) using the following equation:
 
     $$\rho_{\text{NBAR}} = \rho_{\text{obs}} \cdot \frac{\text{pred}_0}{\text{pred}}, \quad \text{pred} = f_{\text{iso}} + f_{\text{vol}} K_{\text{vol}} + f_{\text{geo}} K_{\text{geo}}$$
 
@@ -273,22 +273,21 @@ Combining imagery across multiple sensor and acquisition dates, especially for m
 
     -   **Viewing geometry**: Extracts the actual tilted scene corners from `image.geometry()` and computes per-pixel unsigned view zenith (`viewZen >= 0`) and view azimuth (`viewAz`, flipped $180^\circ$ across nadir) analytically via cosine-latitude weighted point-to-line swath distances. Half-swath `max_satellite_zenith` defaults to $7.5^\circ$ for Landsat and automatically switches to $10.3^\circ$ when Sentinel-2 Red-Edge bands are present.
     -   **Target solar zenith normalization**: When `normalize_sun_zenith=True` (default), normalizes both view zenith ($\text{viewZen} = 0^\circ$) and solar zenith to the NASA HLS latitude-dependent optimal target solar zenith (`sunZenOut`) [@zhang_optimal_2016], evaluated as per-scene scalars for lower Earth Engine compute cost. When `False`, performs view-angle-only normalization using each pixel's observed solar zenith.
-    -   Supports Landsat 4–9 (`DEFAULT_OPTICAL_BANDS`) and Sentinel-2 (`S2_OPTICAL_BANDS`, including Red-Edge bands) while preserving ancillary bands and metadata.
 
-2.  **Landsat TM/ETM+ to OLI Spectral Bandpass (SRF) Harmonization**: To correct Spectral Response Function (SRF / bandpass) differences between historical Landsat 4/5 TM and Landsat 7 ETM+ sensors versus Landsat 8/9 OLI sensors, the system applies the Table 2 **Reduced Major Axis (RMA)** Type II linear regression coefficients from @roy_characterization_2016 (`LANDSAT_HARMONIZATION_COEFFICIENTS`) across `BLUE`, `GREEN`, `RED`, `NIR`, `SWIR1`, and `SWIR2`:
+2.  **Landsat Cross-Sensor Harmonization**: To correct Spectral Response Function (SRF) differences between historical Landsat sensors (TM/ETM+) versus Landsat 8/9 OLI sensors, the system applies the **Reduced Major Axis (RMA)** linear regression with the coefficients adapted @roy_characterization_2016. The formula use are as follow:
 
     $$\rho_{\text{OLI}} = \text{slope} \cdot \rho_{\text{ETM}} + \text{intercept}$$
 
-    RMA regression is used instead of Ordinary Least Squares (OLS) because OLS assumes noise-free ETM+ observations and suffers from attenuation bias that compresses dynamic range and artificially brightens dark land covers (such as water and dense forest); RMA accounts for error in both sensors, preserves reflectance variance and spectral index contrast, and is invertible. For sensors other than `L4`, `L5`, and `L7`, images are returned unchanged.
+    RMA regression is used instead of Ordinary Least Squares (OLS) because its assumes noise-free ETM+ observations and suffers from attenuation bias that compresses dynamic range and artificially brightens dark feature (such as water and dense forest). Additionally, RMA accounts for error in both sensors, preserves reflectance variance and spectral index contrast, and is invertible. For sensors other than `L4`, `L5`, and `L7`, images are returned unchanged.
 
 ::: callout-tip
 ## Related Functions
 
-`data_acquisition.Reflectance_Data.apply_landsat_harmonization()`: Applies Roy et al. (2016, *RSE* 185) Table 2 RMA cross-sensor spectral bandpass coefficients (`LANDSAT_HARMONIZATION_COEFFICIENTS`) to transform Landsat 4/5/7 SR optical bands into Landsat 8/9 OLI equivalent reflectance. (`data_acquisition.Reflectance_Data.apply_brdf_harmonization()` is retained as a deprecated backwards-compatible alias.)
+`data_acquisition.Reflectance_Data.apply_landsat_harmonization()`: Apply cross-sensor spectral bandpass coefficients (`LANDSAT_HARMONIZATION_COEFFICIENTS`) to transform Landsat 4/5/7 SR optical bands into Landsat 8/9 OLI equivalent reflectance.
 
 `imagery_correction.BRDF_Correction.compute_sun_angles()`: Computes per-pixel solar azimuth and zenith angles (in radians) from acquisition date and pixel coordinates.
 
-`imagery_correction.BRDF_Correction.compute_sun_zen_out()`: Computes the NASA HLS / Zhang et al. (2016) latitude-dependent optimal target solar zenith angle (in radians) as a per-scene scalar.
+`imagery_correction.BRDF_Correction.compute_sun_zen_out()`: Computes latitude-dependent optimal target solar zenith angle (in radians) as a per-scene scalar, as used in NASA HLS
 
 `imagery_correction.BRDF_Correction.compute_view_angles()`: Computes per-pixel unsigned sensor view zenith and azimuth angles analytically from actual scene corners and swath width.
 
@@ -300,7 +299,7 @@ Combining imagery across multiple sensor and acquisition dates, especially for m
 
 `imagery_correction.BRDF_Correction.correct_image()`: Applies vectorized multi-band RTLSR BRDF c-factor normalization to a single standardized image.
 
-`imagery_correction.BRDF_Correction.correct_collection()`: Lazily maps RTLSR BRDF c-factor normalization across an `ee.ImageCollection`.
+`imagery_correction.BRDF_Correction.correct_collection()`: Implement RTLSR BRDF normalization across an `ee.ImageCollection`.
 :::
 
 ::: callout-important
@@ -370,19 +369,22 @@ The final image (single layer) which will be presented to the user is created us
 
 ## Multitemporal Imagery Acquisition and Harmonized Compositing {#sec-multitemporal-acquisition}
 
-To support multiyear LULC mapping across two or more periods (`N >= 2`), Module 1 provides dedicated collection-retrieval, cross-sensor band alignment, relative radiometric normalization, and temporal segmentation compositing routines. These low-level routines are orchestrated at the pipeline level by @sec-module-9 (@sec-mt-imagery).
+To support multiyear LULC mapping across two or more periods (`N >= 2`), Module 1 provides dedicated collection-retrieval, cross-sensor band alignment, relative radiometric normalization, and temporal segmentation compositing routines. These functions are orchestrated at the pipeline level by @sec-module-9 (@sec-mt-imagery).
 
 ### Multi-Period Optical Collection Retrieval {#sec-mt-optical-retrieval}
 
-1.  The system accepts a dictionary or sequence of `N >= 2` period definitions (each specifying a unique `label`, `start_date`, `end_date`, `sensor`, and optional `cloud_cover` or Sentinel-2 `cs_threshold`), validates uniqueness, and sorts all periods chronologically by start date (`period_order`).
+1.   Luma-GE accepts a dictionary or sequence of `N >= 2` period definitions (each specifying a unique identifier consisting of `label`, `start_date`, `end_date`, `sensor`, and optional `cloud_cover` or Sentinel-2 `cs_threshold`), validates uniqueness, and sorts all periods chronologically by start date (`period_order`).
 
-2.  For each period, the system dispatches to the appropriate sensor loader (`get_optical_data`, `get_s2_optical_data`, or `get_hls_optical_data`), supporting any combination of Landsat 1–9, Sentinel-2, and NASA HLS v2.0.
+2.  For each period, Luma-GE delegates task to the appropriate sensor loader (`get_optical_data`, `get_s2_optical_data`, or `get_hls_optical_data`), supporting any combination of Landsat 1–9, Sentinel-2, and HLS
 
-3.  Optional per-collection pre-processing is applied in textbook physical order according to sensor compatibility:
+3.  Optional per-collection pre-processing is applied in the following order according to sensor compatibility:
 
-    -   **BRDF c-factor normalization** (`apply_brdf=False`): applies `BRDF_Correction.correct_collection()` to Landsat 4–9 and Sentinel-2 collections; automatically skipped for HLS (already NBAR) and Landsat 1–3 MSS.
+    -   **BRDF normalization** (`apply_brdf=False`): applies `BRDF_Correction.correct_collection()` to Landsat 4–9 and Sentinel-2 collections.
+
     -   **SCSc topographic correction** (`apply_topo_correction=False`): applies `Topographic_Correction.correct_collection()` using the default NASADEM or user-provided `dem` (`scale=30` m for Landsat/HLS, `scale=10` m for Sentinel-2; skipped for MSS).
-    -   **Landsat cross-sensor bandpass harmonization** (`harmonize_landsat=True`): applies `apply_landsat_harmonization()` (Roy et al. 2016 RMA) to Landsat 4, 5, and 7 SR collections after geometric/illumination corrections.
+
+    -   **Landsat cross-sensor harmonization** (`harmonize_landsat=True`): applies `apply_landsat_harmonization()` to Landsat 4, 5, and 7 SR collections after geometric/illumination corrections.
+
     -   **Optional thermal bands** (`include_thermal=False`): retrieves matching Landsat TOA thermal collections when the period's sensor supports thermal bands.
 
 ::: callout-tip
@@ -399,14 +401,16 @@ To support multiyear LULC mapping across two or more periods (`N >= 2`), Module 
 
 ### Cross-Sensor Band Harmonization and Relative Radiometric Matching {#sec-mt-radiometric-matching}
 
+Band harmonization in this section includes band structures and relative radiometric matching which might resulted from residual atmospheric noise from spectral normalization sections.
+
 1.  For each period collection, the system generates a temporal composite via `get_temporal_composite()` (default `reducer='median'`, optional `sharpen_s2=False`, optional `calculate_coverage=False`) and performs cross-sensor standardization when `harmonize_sensors=True`:
-    -   Drops `AEROSOL` from Landsat 8/9 composites when `drop_aerosol=True` so historical sensors remain aligned.
+    -   Drops `AEROSOL` band from Landsat 8/9 composites when `drop_aerosol=True` so historical sensors remain aligned.
     -   Scales Sentinel-2 SR composites (`0–10000` DN) by `0.0001` into `[0, 1]` surface reflectance whenever paired with reflectance-scaled sensors or when radiometric matching is enabled.
     -   Aliases Landsat 1–3 MSS `NIR2` (`0.8–1.1 µm`) to `NIR` when paired with non-MSS sensors.
     -   Attaches median `THERMAL` bands when thermal collections are present and resolves the canonical ordered `common_bands` intersection across all periods.
-2.  To minimize residual tonal and atmospheric differences across periods and sensors relative to a chosen `reference_period` (default `'baseline'`, falling back to the latest period with a warning if absent), non-reference composites can be radiometrically matched across all non-thermal `common_bands` using one of two server-side methods (`radiometric_matching='cdf'`, `'pif'`, or `'none'`; defaults to `'cdf'` when `histogram_match=True`):
-    -   **CDF Histogram Matching (`'cdf'`)**: Computes per-band cumulative distribution functions (CDFs) within the AOI in a single `ee.Reducer.histogram(maxBuckets=max_buckets)` pass (`scale=30`, `max_buckets=256`) and maps each source band onto the reference distribution via piecewise-linear `ee.Image.interpolate()`.
-    -   **Pseudo-Invariant Feature Normalization (`'pif'`)**: Computes per-pixel spectral distance between source and reference composites using `ee.Image.spectralDistance()` (`pif_metric`: `'sid'` Spectral Information Divergence \[default, clamping reflectance to $\ge 10^{-4}$ to prevent `NaN` over dark water/shadows\], `'sam'` Spectral Angle Mapper, or `'sed'` Squared Euclidean Distance), automatically masks the lowest `pif_percentile`% (default `10.0%`) most spectrally invariant pixels as PIFs, and applies a per-band server-side linear regression (`y = scale * x + offset`). Any band whose fitted slope is null or falls outside `scale_bounds` (default `(0.5, 2.0)`) safely falls back to identity `(1.0, 0.0)`.
+2.  To minimize residual tonal and atmospheric differences across periods and sensors relative to a chosen `reference_period` (default `'baseline'`), non-reference composites can be radiometrically matched across all `common_bands` (excluding thermal band) using one of two server-side methods:
+    -   **CDF Histogram Matching (`'cdf'`)**: Computes per-band cumulative distribution functions (CDFs) within the AOI in a single `ee.Reducer.histogram(maxBuckets=256)` pass and maps each source band onto the reference distribution via piecewise-linear interpolation `ee.Image.interpolate()`.
+    -   **Pseudo-Invariant Feature Normalization (`'pif'`)**: Computes per-pixel spectral distance between source and reference composites using `ee.Image.spectralDistance()` . When selecting features which experience no spectral changes across two periods (Pseudo Invariant Features / PIF), Luma-GE provides several options, namely: Spectral Information Divergence (`pif_metric`: `'sid'` ), Spectral Angle Mapper (`pif_metric` : `'sam'` ), Squared Euclidean Distance (`pif_metric` : `'sed'`). Luma-GE automatically masks the lowest `pif_percentile`% (default `10.0%`) most spectrally invariant pixels as PIFs, and applies a per-band server-side linear regression (`y = scale * x + offset`). Any band whose fitted slope is null or falls outside `scale_bounds` (default `(0.5, 2.0)`) falls back to identity `(1.0, 0.0)`.
 
 ::: callout-tip
 ## Related Functions
@@ -425,14 +429,14 @@ To support multiyear LULC mapping across two or more periods (`N >= 2`), Module 
 
 `get_multitemporal_composites()` raises a `ValueError` if fewer than 2 periods are supplied, if `harmonize_sensors=True` yields an empty `common_bands` intersection, or if `radiometric_matching` is not `'cdf'`, `'pif'`, or `'none'`.
 
--   `PIF_Normalization` raises a `ValueError` if `metric` is not one of `'sid'`, `'sam'`, `'sed'`, if `pif_percentile` is not strictly within `(0, 100)`, if `scale_bounds` does not satisfy `0 < min_scale < max_scale`, or if `bands` is empty.
+`PIF_Normalization` raises a `ValueError` if `metric` is not one of `'sid'`, `'sam'`, `'sed'`, if `pif_percentile` is not strictly within `(0, 100)`, if `scale_bounds` does not satisfy `0 < min_scale < max_scale`, or if `bands` is empty.
 :::
 
 ### LandTrendr FTV Temporal Segmentation Compositing (Optional) {#sec-mt-landtrendr-compositing}
 
-1.  As an alternative to independent per-period median composites, Module 1 exposes an opt-in temporal segmentation entry point powered by Google Earth Engine's native **LandTrendr** algorithm [@kennedy_implementation_2018] in Fitted-to-Vertex (FTV) mode.
+1.  As an alternative to independent per-period median composites, Module 1 provides optional temporal segmentation entry point, utilizing **LandTrendr** algorithm [@kennedy_implementation_2018] in Fitted-to-Vertex (FTV) mode. Refers to @sec-module-9 for further explanation.
 
-2.  The compositor validates that all configured periods use compatible 30 m harmonized sensors (`L4_SR`–`L9_SR`, `HLS`, `HLS_L30`, or `HLS_S30`), resolves a continuous annual stack (auto-padding to at least `min_years=6` consecutive years, `>= 3` minimum), builds annual median composites with optional BRDF and topographic corrections, prepends an inverted segmentation driver band (`driver_index`: `'NBR'` \[default\], `'NDVI'`, or `'NDMI'`), executes LandTrendr (or loads a pre-exported `lt_image`), and extracts despiked, gap-filled FTV surface reflectance composites across `['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2']` for every target period.
+2.  The function validates that all configured periods use compatible 30 m harmonized sensors (`L4_SR`–`L9_SR`, `HLS`, `HLS_L30`, or `HLS_S30`), resolves a continuous annual stack (auto-padding to at least `min_years=6` consecutive years, `>= 3` minimum), builds annual median composites with optional BRDF and topographic corrections, prepends an inverted segmentation driver band (`driver_index`: `'NBR'` \[default\], `'NDVI'`, or `'NDMI'`), executes LandTrendr (or loads a pre-exported `lt_image`), and extracts despiked, gap-filled FTV surface reflectance composites across `['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2']` for every target period.
 
 3.  For pipeline-level orchestration, automatic fallback behavior on incompatible sensors, and pixel-level trajectory visualization, see @sec-mt-temporal-segmentation and @sec-mt-plot-trajectory.
 

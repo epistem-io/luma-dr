@@ -28,21 +28,23 @@ Statistical analyses of the sample data.
 
 3.  The system loads the sample data after verifying the upload
 
-    -   Check the initial sample count and conduct sample filtering based on its geometry, making sure all of the sample is located inside the area of interest
-    -   Handle a large dataset by stratified sampling so that the sample does not exceed 5000 features, and maintain class distribution representation
-    -   Convert the shapefile into a geodataframe
-    -   Updates the class field identifier in the training data dictionary.
+    -   Check the initial sample count and conduct sample filtering based on its geometry, making sure all of the sample is located inside the area of interest. If AOI filtering yields zero features inside the AOI, an empty GeoDataFrame is returned with a `'No training data found in AOI'` warning rather than falling back to unfiltered samples.
+    -   Handle large Earth Engine asset datasets (`> 6000` features) by stratified sampling (targeting up to 5000 features) to maintain class distribution representation.
+    -   Convert the shapefile or Earth Engine asset into a GeoDataFrame in `EPSG:4326` (automatically reprojecting non-`EPSG:4326` shapefiles or assuming `EPSG:4326` with a warning when CRS metadata is missing).
+    -   Updates the class field identifier in the training data dictionary, with an optional `raise_on_error=False` flag (enabled in `LoadMultitemporalTrainData()` for strict multiyear validation).
 
     ::: callout-tip
     ## Related Function
 
-    `sample_data.SyncTrainData.LoadTrainData():` to load the sample data into the system by conducting several checks
+    `sample_data.SyncTrainData.LoadTrainData()`: Loads training sample data from an Earth Engine asset or local shapefile, applies AOI filtering and CRS normalization, and returns the standardized training dictionary and validation report.
+
+    `sample_data.SplitTrainData.SplitProcess()`: Splits training data into stratified training and validation partitions (default `TrainSplitPct=0.7`), automatically falling back to an unstratified split with a warning if the class column contains missing values, fewer than 2 classes, or a class with fewer than 2 samples.
     :::
 
 ::: callout-caution
 ## Feature note
 
-The main issue is that the original stratified sampling algorithm made sequential `.getInfo()` calls for each class label when calculating class sizes and extracting features, which could cause browser crashes or exceed Earth Engine quotas when processing large datasets (5000+ features). The improved implementation consolidates all server-side computations into a single aggregated request, keeping all operations on the server side until the final `.getInfo()` call, thus avoiding excessive client-server communication and quota limitations.
+The original stratified sampling algorithm made sequential `.getInfo()` calls for each class label when calculating class sizes and extracting features, which could cause browser crashes or exceed Earth Engine quotas when processing large datasets (5000+ features). The improved implementation consolidates all server-side computations into a single aggregated request, keeping all operations on the server side until the final `.getInfo()` call, thus avoiding excessive client-server communication and quota limitations.
 :::
 
 ### Verifying Sample Data from User's Input {#sec-verify-sample-data}
