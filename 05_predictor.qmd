@@ -1,26 +1,28 @@
-# Predictor Generation {#sec-module-5}
+# Predictor Engineering {#sec-module-5}
 
 # Module Overview {.unnumbered}
 
 The aim of Module 5 is to derive a set of predictors that optimize the discrimination of LULC classes in the classification model. Currently, Luma Geospatial Engine supports predictors derived from several categories, namely spectral transformations, topographical data, distance-based metrics, and radar backscatter. These features are critical because raw spectral data alone often fail to adequately separate spectral or spatially similar classes, and their inclusion enhances model accuracy and robustness.
 
-The module outputs a comprehensive predictor stack that serves as input for LULC map generation in Module 6.
+Module 5 supports both single-period predictor engineering and multitemporal (`N >= 2` periods) predictor stack engineering for @sec-module-9, ensuring that static terrain/distance layers are computed once per AOI, spectral indices are filtered for cross-sensor compatibility, SAR predictors are validated across every period, and all periods share an aligned feature schema (`common_feature_bands`). The module outputs a comprehensive predictor stack (or per-period stacks) that serves as input for LULC map generation in @sec-module-6 and @sec-module-9.
 
 # Input {.unnumbered}
 
 | Name of Input | Input Type | Details |
-|------------------------|------------------------|------------------------|
-| spectral transformations | System’s input | Retrieve the pre-define function from existing library |
+|------------------------|-------------------|------------------------|
+| Spectral transformations | System’s input | Retrieve the pre-defined index expressions from Awesome Spectral Indices (`spyndex`) |
 | Topographical Data | System’s input |  |
-| Distance-based metrics | System’s input |  |
-| Radar Backscatter | System's Input |  |
+| Distance-based metrics | System’s input | Pre-calculated provincial distance assets or on-the-fly Euclidean distance from roads, coastlines, and settlements |
+| Radar Backscatter | System's Input | Sentinel-1 C-band GRD and ALOS PALSAR/PALSAR-2 yearly mosaics |
+| Multitemporal predictor options | User's input | Optional multiyear inputs (`composites_by_period`, `collections_by_period`, `period_order`, `common_bands`, `histogram_matched`, `radiometric_matching`, `mode`) when generating aligned stacks across `N >= 2` periods |
 | AOI | Input from Other Modules | Output from @sec-module-1 |
-| Near-cloud free satellite imagery | Input from Other Modules | Output from @sec-module-1 |
+| Near-cloud-free satellite imagery | Input from Other Modules | Single-period or harmonized multiyear composites from @sec-module-1 |
 | Sample data | Input from Other Modules | Output from @sec-module-3 |
 
 # Output {.unnumbered}
 
-Predictor/covariate/feature stack used in the classification model (Module 6)
+1.  Single-period predictor/covariate/feature stack used in the classification model (@sec-module-6).
+2.  Aligned multiyear predictor stacks (when executing multitemporal workflows for @sec-module-9).
 
 # Process {.unnumbered}
 
@@ -36,29 +38,39 @@ Predictor/covariate/feature stack used in the classification model (Module 6)
 
     -   Radar Backscatter
 
-2.  The system perform confirmation availability of user selected predictors by confirming sensor selection and temporal coverage
+2.  Luma-GE performs availability confirmation for user-selected predictors by checking sensor selection (Landsat 1–9 and Sentinel-2) and temporal coverage.
+
+3.  For multitemporal workflows (`N >= 2` periods, @sec-module-9), the system evaluates predictor availability across every configured period's sensor and date window. A predictor is marked `available=True` only when it is supported across all periods; otherwise it is flagged as `disabled=True` with its `unavailable_periods` and consolidated `reason`.
 
     ::: callout-tip
-    ## Related Function
+    ## Related Functions
 
-    `predictor.predictor_catalog()` : central registry for supported predictor in Luma GE
+    `predictor.predictor_catalog()` : Central registry for all supported predictors in Luma-GE.
 
-    `predictor.predictor_catalog.get_all_catalog()` : Return a copy of the entire predictor catalog dictionary.
+    `predictor.predictor_catalog.get_all_catalog()` : Returns a copy of the entire predictor catalog dictionary.
 
-    `predictor.predictor_catalog.check_availability()` : Evaluate availability for all registered predictors based on sensor and temporal range.
+    `predictor.predictor_catalog.check_availability()` : Evaluates availability for all registered predictors based on sensor and temporal range.
 
-    `predictor.sensorDetector()` : Utility for detecting satellite sensor category and resolving sensor-specific band mappings.
+    `predictor.predictor_catalog.check_multitemporal_availability()` : Evaluates predictor availability across `N >= 2` periods, requiring availability across all periods for consistent multiyear stacks.
 
-    `predictor.sensorDetector.normalize_sensor_name()`: Normalize a sensor string hint into a canonical sensor family.
+    `predictor.sensor_detector()` : Utility for detecting satellite sensor family and resolving sensor-specific band mappings.
 
-    `predictor.sensorDetector.detect_sensor_from_bands()`: Detect sensor category from a list of band names. Sentinel-2 contains "Red-edge" bands, while Landsat contains "thermal" band, which can serves as sensor identifier
+    `predictor.sensor_detector.normalize_sensor_name()`: Normalizes a sensor string hint (including Landsat, Sentinel-2, and HLS identifiers) into a canonical sensor family (`'LANDSAT'`, `'SENTINEL'`, or `'UNKNOWN'`).
 
-    `predictor.sensorDetector.detect_sensor()`: wrapper function to automatically detect sensor selection either using sensor name or band names
+    `predictor.sensor_detector.detect_sensor_from_bands()`: Detects sensor category from a list of band names (Sentinel-2 Red-Edge bands vs. Landsat thermal/standard optical bands).
+
+    `predictor.sensor_detector.detect_sensor()`: Wrapper function to automatically detect sensor selection using either a sensor name hint or band names.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `predictor_catalog.check_multitemporal_availability()` raises a `ValueError` if `periods` is not a dict/sequence or contains fewer than 2 periods.
     :::
 
 ## Predictor Computation
 
-1.  Topographical data
+1.  Topographical Data
 
     -   **Elevation**: Refers to Digital Elevation Model (DEM) products, widely used in land cover classification framework. Several DEM is supported by Luma-GE, namely [NASADEM](https://developers.google.com/earth-engine/datasets/catalog/NASA_NASADEM_HGT_001?hl=id) (default), [Copernicus GLO-30](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_DEM_GLO30?hl=id#bands), and [ALOS DSM V4](https://developers.google.com/earth-engine/datasets/catalog/JAXA_ALOS_AW3D30_V4_1). All of the aforementioned DEM product have the spatial resolution of 30 m
 
@@ -82,7 +94,7 @@ Predictor/covariate/feature stack used in the classification model (Module 6)
 
 2.  Distance-based metrics
 
-    The system calculates distance from several features that might affect the presence of certain land cover class. The selection and distance calculation of these features are inspired by RESTORE+ project. Distances can be measured from various infrastructures, primarily roads, coastlines, and settlements. Since distance calculation required heavy computation, pre calculated euclidean distance will be stored in the asset for three province in Indonesia, namely South Sumatera, South Sulawesi, and East Nusa Tenggara. For other regions, distance computation will be calculated on the fly currently supporting distance from primary roads. The road feature collection use as the basis for distance calculation, utilize Global Road Inventory Projects [@meijer_global_2018].
+    The system calculates distance from several features that might affect the presence of certain land cover class. Since distance calculation required heavy computation, pre calculated euclidean distance will be stored in the asset for three province in Indonesia, namely South Sumatera, South Sulawesi, and East Nusa Tenggara. For other regions, distance computation will be calculated on the fly currently supporting distance from primary roads. The road feature collection use as the basis for distance calculation, utilize Global Road Inventory Projects [@meijer_global_2018].
 
     ::: callout-tip
     ## Related Functions
@@ -215,12 +227,50 @@ Predictor/covariate/feature stack used in the classification model (Module 6)
 
     `predictor.PredictorCalculation.compute_predictors` : Initialize predictor computation by validating inputs, calculating selected terrain and spectral metrics, and stacking them into a final output.
 
+    `predictor.PredictorCalculation.compute_multitemporal_predictors()`: Multiyear wrapper delegating to `multitemporal.compute_multitemporal_predictors()` to build aligned predictor stacks across `N >= 2` periods while respecting `histogram_matched` and `radiometric_matching` (`'cdf'` / `'pif'`).
+
     `predictor.PredictorCalculation.prepare_module6_summary:` Prepare summary metadata for module 6
 
     `predictor.PredictorCalculation.resolve_date_range()`: resolve date range selection between optical imagery date selection with radar date selection. Therefore, radar date range will always follow optical date selection
 
     `predictor.PredictorCalculation.resolve_sar_selection()`: determine which radar sensor is selected based on user optical sensor selection
     :::
+
+## Multitemporal Predictor Stack Engineering {#sec-multitemporal-predictors}
+
+When mapping across `N >= 2` periods (@sec-module-9, @sec-mt-predictors), Module 5 builds unified, schema-aligned predictor stacks across every period through `PredictorCalculation.compute_multitemporal_predictors()`:
+
+1.  **Static Landscape Layer**: Topographical layers (`elevation`, `slope`, `aspect`, `landform`) and distance-based metrics (`dist_roads`, `dist_coast`, `dist_settlement`) are computed once for the AOI using the selected `dem_source` (default `'NASADEM'`) and attached identically to every period's predictor stack.
+
+2.  **Cross-Sensor Spectral Index Filtering and Radiometric Consistency**:
+
+    -   Requested spectral indices are checked against each period's available optical bands (aligned to `common_bands` when harmonized across sensors) via `multitemporal.filter_compatible_indices()`, partitioning them into `compatible_indices` and `skipped_indices` (for example, skipping SWIR/BLUE-dependent indices when Landsat 1–3 MSS is included).
+    -   When neither CDF nor PIF radiometric matching was applied (`histogram_matched=False` and `radiometric_matching not in ('cdf', 'pif')`), the period does not use an unscaled Sentinel-2 collection (`S2_SR`/`S2`, whose raw collection retains `0–10000` DN while the composite is scaled to `[0, 1]`), and all six standard optical bands (`BLUE`, `GREEN`, `RED`, `NIR`, `SWIR1`, `SWIR2`) are present alongside raw collections, indices are computed across the raw image collection (`SpectralCalculator.calculate_indices_with_collection()`).
+    -   Otherwise, indices are computed directly from each period's harmonized composite `ee.Image` (`multitemporal.compute_single_image_indices()`) so indices never bypass CDF/PIF radiometric matching or mix DN and surface reflectance scales.
+
+3.  **All-Period SAR Validation**: Requested Sentinel-1 or ALOS PALSAR predictors are retrieved for every period's date range. SAR bands are retained only when valid imagery is available across **all** periods; if any period lacks SAR coverage, those SAR bands are dropped across every period so all stacks keep identical input bands.
+
+4.  **Common Feature Intersection**: Band names are intersected across all period stacks to produce `common_feature_bands`, guaranteeing identical classifier `inputProperties` across historical and baseline periods (essential for Model Transfer mode in @sec-module-9).
+
+::: callout-tip
+## Related Functions
+
+`predictor.PredictorCalculation.compute_multitemporal_predictors()`: Module 5 entry point delegating unified multiyear predictor stack computation across `N >= 2` periods.
+
+`multitemporal.compute_multitemporal_predictors()`: Computes static terrain/distance layers once, calculates compatible spectral indices and all-period validated SAR layers, and returns `predictor_stacks`, `feature_bands`, `common_feature_bands`, `compatible_indices`, and `skipped_indices`.
+
+`multitemporal.filter_compatible_indices()`: Partitions requested spectral indices into `(compatible_indices, skipped_indices)` based on available standardized optical bands.
+
+`multitemporal.compute_single_image_indices()`: Computes compatible spectral indices directly on a single harmonized composite `ee.Image` after validating custom or default index coefficients.
+:::
+
+::: callout-important
+## Error Handling Notification
+
+`compute_multitemporal_predictors()` raises a `ValueError` if fewer than 2 periods are supplied.
+
+`compute_single_image_indices()` raises a `ValueError` if user-supplied index coefficients fail `SpectralCalculator.validate_coefficients()`.
+:::
 
 ## Predictors Visualization and Analysis
 
@@ -299,4 +349,38 @@ To optimize API calls in Earth Engine servers, the calculations is conducted usi
 `predictor.RFGEE.plot_rfe_summary` Create summary plot of accuracy curve and feature rankings
 
 `predictor.RFEGEE.get_results_dataframe` Generate a dataframe of the corresponding accuracy and importance data
+:::
+
+### Recursive Feature Elimination with Cross Validation (`RFE_CV`) {#sec-rfe-cv}
+
+In addition to Earth Engine-native `RFEGEE`, Module 5 provides `predictor.RFE_CV`, a local cross-validated Random Forest Recursive Feature Elimination workflow (used by @sec-module-9):
+
+1.  **Single Feature Extraction**: Extracts sampled training properties from an `ee.FeatureCollection` once with `retainGeometry=False` (applying server-side per-class balanced capping up to `max_samples=5000` in `_GEE_BATCH_SIZE=4000` batches) or accepts a `pandas.DataFrame` directly.
+
+2.  **Cross-Validated Selection**: Fits scikit-learn `RFECV` using `RandomForestClassifier` (`cv=3`, `n_trees=50`, `max_depth=12`, `min_samples_leaf=2`, `step=1`, configurable `scoring='accuracy'`, and `n_features_to_select` defaulting to `max(1, len(features) // 2)`). Because scikit-learn's Random Forest implementation differs from Earth Engine's `smileRandomForest`, `RFE_CV` focuses on selecting and ranking the optimal predictor subset rather than reporting final map accuracy.
+
+3.  **Band Subsetting and Reporting**: After `fit()`, users can retrieve the selected feature names, feature rankings, boolean support mask, summary DataFrame, feature importance ranking plot, or directly subset an Earth Engine predictor image (`select_bands()`).
+
+::: callout-tip
+## Related Functions
+
+`predictor.RFE_CV.fit()`: Extracts training features (if given an `ee.FeatureCollection`), runs stratified cross-validated RFECV, and populates `selected_features_`, `ranking_`, `support_`, and `feature_importances_`.
+
+`predictor.RFE_CV.get_selected_features()`: Returns the list of selected predictor names.
+
+`predictor.RFE_CV.get_ranking()`: Returns the integer elimination ranking dictionary (`1` = selected).
+
+`predictor.RFE_CV.get_support()`: Returns a boolean selection dictionary for each candidate predictor.
+
+`predictor.RFE_CV.select_bands()`: Subsets an `ee.Image` predictor stack to the selected features.
+
+`predictor.RFE_CV.get_results_dataframe()`: Returns a ranked summary DataFrame of feature selection and importance metrics.
+
+`predictor.RFE_CV.plot_feature_importance()`: Renders a horizontal bar chart ranking predictor importances from the fitted RFECV model.
+:::
+
+::: callout-important
+## Error Handling Notification
+
+`RFE_CV.__init__()` validates all parameters via `_validate_inputs()`, raising a `TypeError` if `training_data` is not an `ee.FeatureCollection`/`pandas.DataFrame` or `step` is invalid, and a `ValueError` if `features` is empty, `n_features_to_select` is out of range, `step` is out of range, `cv < 2`, `n_trees < 1`, `max_depth < 1`, `min_samples_leaf < 1`, or `max_samples < 1`.
 :::
