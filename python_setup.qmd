@@ -1,22 +1,22 @@
 # Python Environment Setup {.unnumbered}
 
 ## 1. Overview
-Luma stands for Land Use Mapping for All. The geospatial functionalities that powers Luma is called Luma-GE (Luma Geospatial Engine).
-Luma-GE is shipped as a Python package because it needs to run in more than one context. The same geospatial engine must be importable by an interface layer (for example, a Streamlit-based UI/UX) and also be usable directly from a notebook for development, debugging, and method exploration. Packaging turns “a folder of scripts” into a reliable, versioned engine with a stable import path (`import luma_ge`), repeatable installs across laptops and CI, and a single place to declare runtime requirements.
 
-Luma-GE uses `pyproject.toml` as the source of truth for packaging and installation. This file must live at the repository root. Modern Python tooling (including `pip`) reads `pyproject.toml` to understand the package identity, its required Python version, and the dependencies that must be installed alongside the engine. In practical terms, the `[project]` section is where we define the package name and version, set `requires-python`, and list the dependencies needed by the functions and methods provided by Luma-GE.
+Luma (Land Use Mapping for All) is an online mapping platform that integrates open-source spatial data and cloud-based computing for generating land use and land cover (LULC) maps. Luma Geospatial Engine (Luma-GE) is a Python package that provides the geospatial processing capabilities for the Luma platform, build on the Google Earth Engine (GEE) Python API. The principal design of the engine is that it must be accessible to interface layers, such as a Streamlit-based UI, and usable directly from a notebook for development, debugging, and method exploration.
+
+Packaging transforms a collection of scripts into a reliable, versioned engine. It provides a stable import path (`import luma_ge`), repeatable installations across laptops and CI environments, and a single location for declaring runtime requirements. Luma-GE uses `pyproject.toml` as the source of truth for packaging and installation. This file is stored at the repository root. Modern Python tooling, including `pip`, reads `pyproject.toml` to determine the package identity, supported Python versions, and dependencies that must be installed with the engine. The `[project]` section defines the package name and version, sets the `requires-python` value, and lists the dependencies required by Luma-GE functions and methods.
 
 ::: callout-warning
 Dependencies will be kept **parsimonious**. Only add a dependency when a function or method genuinely needs it. This keeps installs faster, reduces conflicts, and avoids dragging heavy geospatial binaries into environments that don’t need them.
 :::
 
----
+------------------------------------------------------------------------
 
 ## 2. Goals
 
 The goal is a developer setup that works the same way on different laptops and in CI. Installs should be standard and boring, and a new contributor should be able to get a working environment quickly without any one-off hacks.
 
----
+------------------------------------------------------------------------
 
 ## 3. Prerequisites
 
@@ -24,20 +24,20 @@ You need Git installed because `pip` installs from a Git URL by calling `git` un
 
 To confirm Git and Conda/Mamba are available in your shell, run:
 
-```bash
+``` bash
 git --version
 conda --version
 ```
 
 If you are on Windows, avoid adding Python or Conda to your system PATH unless you know exactly why you are doing it. PATH conflicts are a common source of broken environments.
 
----
+------------------------------------------------------------------------
 
 ## 4. Output
 
 A working development environment that can run Luma-GE via an interface or via a notebook, and can also build package artefacts when needed.
 
----
+------------------------------------------------------------------------
 
 ## 5. Process
 
@@ -45,7 +45,7 @@ A working development environment that can run Luma-GE via an interface or via a
 
 Create a dedicated environment for Luma so your system Python stays untouched and dependency conflicts are contained.
 
-```bash
+``` bash
 mamba create -n luma python=3.11
 mamba activate luma
 ```
@@ -56,16 +56,15 @@ If you use `conda` instead of `mamba`, the commands are the same (just slower).
 
 If you want a quick install of the latest code without cloning the repo, install directly from GitHub. By default we install from the main branch.
 
-```bash
+``` bash
 python -m pip install "luma_ge @ git+https://github.com/epistem-io/luma-stack.git"
 ```
 
 If you need a specific branch (for example, to test a feature branch or reproduce a bug), pin it explicitly:
 
-```bash
+``` bash
 python -m pip install "luma_ge @ git+https://github.com/epistem-io/luma-stack.git@<branch-name>"
 ```
-
 
 ::: callout-important
 Installing from a Git URL requires `git` to be installed and available on your PATH.
@@ -75,7 +74,7 @@ Installing from a Git URL requires `git` to be installed and available on your P
 
 Confirm the package imports correctly.
 
-```bash
+``` bash
 python -c "import luma_ge; print('luma_ge import OK')"
 ```
 
@@ -83,7 +82,7 @@ If you want a concrete example of how Luma-GE functions and methods are used in 
 
 `notebooks/Module_implementation.ipynb`
 
-```text
+``` text
 https://github.com/epistem-io/luma-stack/blob/main/notebooks/Module_implementation.ipynb
 ```
 
@@ -97,20 +96,20 @@ A PyTest suite is planned but not implemented yet.
 When it lands, this section will document the default test command (`pytest -q`), where tests live (`tests/`), naming (`test_*.py`), and recommended patterns (fixtures, `monkeypatch`, and mocking for cloud APIs).
 :::
 
----
+------------------------------------------------------------------------
 
 ## 6. Change management (three-stream approach)
 
 Python environment changes are high-impact when they change the supported Python version, alter core dependency groups (especially geospatial binaries), modify install commands or extras, or change CI behaviour. These changes should follow the three-stream workflow (Notion → luma-dr → luma-stack) so that the documentation and implementation stay in lock-step.
 
----
+------------------------------------------------------------------------
 
 ## 7. References
 
-- UBC Geography (2024) *Getting Started with Conda, Virtual Environments, and Python*. Available at: https://ubc-geography.github.io/computing-resources/development-environments/conda-getting-started.html
+-   UBC Geography (2024) *Getting Started with Conda, Virtual Environments, and Python*. Available at: https://ubc-geography.github.io/computing-resources/development-environments/conda-getting-started.html
 
-- pyOpenSci (2025) *Python Package Structure & Layout*. pyOpenSci Python Package Guide. Available at: https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-structure.html
+-   pyOpenSci (2025) *Python Package Structure & Layout*. pyOpenSci Python Package Guide. Available at: https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-structure.html
 
-- PyPA (2025) *VCS Support*. Available at: https://pip.pypa.io/en/stable/topics/vcs-support/
+-   PyPA (2025) *VCS Support*. Available at: https://pip.pypa.io/en/stable/topics/vcs-support/
 
-- PyPA (2025) *Writing your pyproject.toml*. Python Packaging User Guide. Available at: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
+-   PyPA (2025) *Writing your pyproject.toml*. Python Packaging User Guide. Available at: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
