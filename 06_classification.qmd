@@ -1,24 +1,26 @@
-# LULC Map Generation {#sec-module-6}
+# Land Use Land Cover Classification {#sec-module-6}
 
 # Module Overview {.unnumbered}
 
-This module performs supervised Random Forest classification to generate a land cover map. It includes input review, hyperparameter definition, feature extraction, model training, hard/soft classification, feature importance, and accuracy evaluation using test data.
+This module performs supervised Random Forest classification (`ee.Classifier.smileRandomForest`) to generate single-period or multiyear (@sec-module-9) LULC maps. It includes single-period and multitemporal feature extraction, hard and soft probabilistic classification, optional Gaussian spatial smoothing of probability surfaces, feature importance extraction, model accuracy computation and cross entropy loss evaluation, class-of-interest reclassification, and prebuilt wall-to-wall map retrieval for default classification schemes.
 
 # Input {.unnumbered}
 
 | Name of input | Input type | Details |
 |------------------------|------------------------|------------------------|
-| Sample data split proportion | User's input | Optional, if not set then use default value |
-| Random Forest (RF) parameters | User's input | Optional, if not set then use default value |
-| Satellite imagery within the AOI | Input from other modules | Module 1 |
-| LULC classes | Input from other modules | Module 2, including the selection of the classes of interest if the user uses the default classification scheme. |
-| Sample data | Input from other modules | Module 3 |
+| Sample data split proportion | User's input | Optional (`train_ratio=0.7` for stratified split, `split_ratio=0.6` for random split) |
+| Random Forest (RF) parameters | User's input | Optional (default parameter: `ntrees=100`, `v_split=ceil(sqrt(#bands))`, `min_leaf=1`, `seed=0`) |
+| Classification & smoothing options | User's input | `classification_type` (`'hard'` or `'soft'`), `soft_mode` (`'ovr'` or `'multiprobability'`), `probability_scale=100`, optional Gaussian smoothing (`spatial_smoothing=False`, `smoothing_radius=1`, `smoothing_sigma=1.0`), and optional `include_log_loss=False` |
+| Multitemporal classification options | User's input | Optional `mode` (`'auto'`, `'batch'`, or `'model_transfer'`), `reference_period='baseline'`, `common_bands`, and `period_order` when mapping `N >= 2` periods (@sec-module-9) |
+| Satellite imagery or predictor stack | Input from other modules | Single-period or multiyear composites (@sec-module-1) or predictor stacks (@sec-module-5) |
+| LULC classes | Input from other modules | Classification scheme from @sec-module-2 (used for probability band naming, legend colors, and classes-of-interest filtering) |
+| Sample data | Input from other modules | Single-period or per-period training data from @sec-module-3 |
 
 # Output {.unnumbered}
 
-1.  Trained LULC classification model.
-2.  Model accuracy report if validation data available (including overall accuracy, precision, recall, F1-score, Kappa, model error matrix). This output is only available if the user has a validation data from the [splitted the sample data](@sec-data-split)
-3.  Classified LULC raster map.
+1.  Trained LULC classification model(s)
+2.  Model evaluation report when validation data are available (overall accuracy, Kappa, precision, recall, F1-score, per-class and overall G-mean, confusion matrix, and optional multi-class Log Loss for `MULTIPROBABILITY` models).
+3.  Classified LULC raster map(s), either a hard `classification` band or a soft stack containing per-class probability bands (`prob_<Class_Name>` / `prob_<id>`), argmax `classification`, and maximum-probability `confidence` layers.
 
 # Process {.unnumbered}
 
@@ -26,58 +28,145 @@ This module performs supervised Random Forest classification to generate a land 
 
 ### Splitting the sample data {#sec-data-split}
 
-1.  The system conducts feature extraction for both training and validation data accordingly to the proportion set by the user.
+1.  The system conducts feature extraction for both training and validation data according to the proportion set by the user.
 
-2.  The system uses stratified random split method to conduct the data splitting. This method randomly selects samples within each class to proportionally create training and testing sets while preserving class distribution.
+2.  By default, the system uses **stratified random split** (`train_ratio=0.7`, `seed=0`), which randomly selects samples within each LULC class to proportionally create training and testing sets while preserving class distribution. A faster **single random split** (`split_ratio=0.6`) is also supported when training classes are already balanced.
 
     ::: callout-tip
     ## Related Functions
 
-    `classification.FeatureExtraction.stratified_split()` : performs stratified random split of sample data based on LULC class labels.
+    `classification.FeatureExtraction.stratified_split()`: Performs stratified random split of sample data based on LULC class labels and extracts training and testing pixel `FeatureCollection`s.
+
+    `classification.FeatureExtraction.random_split()`: Performs a single unstratified random split and extracts training and testing pixel `FeatureCollection`s.
+    :::
+
+### Multitemporal Feature Extraction {#sec-mt-feature-extraction-mod6}
+
+1.  For multiyear workflows, the system automatically routes feature extraction (`mode='auto'`) based on which periods have training data:
+
+    -   **Model Transfer (`extraction_type='single'`)**: When only `reference_period` has training data, pixel sampling is performed once on `reference_period`, and remaining target periods are recorded in `skipped_periods`.
+    -   **Batch (`extraction_type='batch'`)**: When every period has training data, splitting and pixel sampling are executed independently across all periods.
+
+2.  Each period's training input may be an unsplit `ee.FeatureCollection` or `GeoDataFrame` (split internally via `'stratified'` or `'random'`), a `LoadMultitemporalTrainData()` dictionary, a pre-split `(train, test)` tuple, or `None` for target periods in Model Transfer mode.
+
+    ::: callout-tip
+    ## Related Function
+
+    `classification.FeatureExtraction.extract_multitemporal_samples()`: Resolves the extraction mode (`'model_transfer'` or `'batch'`), converts GeoDataFrames when needed, and extracts per-period `(train_pix, test_pix)` splits from `predictor_stacks`.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `extract_multitemporal_samples()` raises a `ValueError` if fewer than 2 periods are supplied, if `mode` or `split_method` is invalid, if training inputs are ambiguous or missing for required periods, if a period is missing from `predictor_stacks`, or if a training split is empty.
     :::
 
 ## Creating classification model {#sec-create-classification-model}
 
-### Creating classification model
+### Hard and Soft Classification {#sec-soft-classification}
 
-1.  The system create the classification model using hard classification method.
+1.  **Hard Classification**: Trains a single `ee.Classifier.smileRandomForest` on extracted training samples and classifies the input image into a discrete multiclass raster (optionally trained model when `return_model=True`).
+
+2.  **Soft (Probabilistic) Classification**: Produces per-class probability layers scaled by `probability_scale` (default `100`, rounded to byte), optionally appending argmax `classification` and maximum-probability `confidence` bands (`include_final_map=True`). Two engines are supported:
+
+    -   **One-versus-rest (OVR) `'ovr'`** : Trains one binary `PROBABILITY` Random Forest classifier per class (target class = `1`, all others = `0`).
+    -   **Direct Multiprobability (`'multiprobability'`**): Trains a single `smileRandomForest` with `setOutputMode('MULTIPROBABILITY')`, flattens the probability array into named bands, and returns a single transferable `ee.Classifier`. This mode is use for multitemporal analysis, since it is more cost effective and faster compared to OVR.
+
+3.  **Probability Band Naming**: When Module 2 `class_names` (dict, DataFrame, or class-dict list) are provided, class names are sanitized into band names (`prob_<Class_Name>`, e.g., *`prob_Hutan_Lahan_Kering`*) otherwise bands default to `prob_<id>`.
+
+4.  **Gaussian Smoothing**: When `spatial_smoothing=True`, the stacked probability bands are convolved with a normalized Gaussian kernel (`ee.Kernel.gaussian(radius=smoothing_radius, sigma=smoothing_sigma, units='pixels', normalize=True)`) prior to deriving the argmax `classification` and `confidence` bands, reducing salt-and-pepper noise by incorporating neighborhood probabilities.
+
+5.  **Model Transfer Inference**: A trained hard or `MULTIPROBABILITY` model can be applied directly to historical target imagery via `classify_with_model()` with identical probability naming, optional Gaussian smoothing, and argmax/confidence derivation.
 
     ::: callout-tip
     ## Related Functions
 
-    `classification.Generate_LULC.hard_classification()` : trains a RF classifier (`smileRandomForest`) using extracted training data and applies it to the input imagery to produce a hard (pixel-level) multiclass.
+    `classification.Generate_LULC.hard_classification()`: Trains a Random Forest classifier (`ee.smileRandomForest`) on extracted training samples and classifies the input image into a hard multiclass map.
+
+    `classification.Generate_LULC.soft_classification()`: Runs probabilistic classification in `'ovr'` or `'multiprobability'` mode, producing named probability bands plus optional Gaussian smoothing, argmax `classification`, and `confidence` layers.
+
+    `classification.Generate_LULC.classify_with_model()`: Applies a previously trained hard or `MULTIPROBABILITY` `ee.Classifier` to a target predictor stack (used in Model Transfer).
+
+    `classification.extract_class_name_map()`: Normalizes classification scheme DataFrame, or class-dict list into `{class_id: class_name}`.
+
+    `classification.build_prob_band_names()`: Generates unique, Earth Engine-safe probability band names (`prob_<Class_Name>` or `prob_<id>`) and a `{class_id: band_name}` map.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `hard_classification()` and `soft_classification()` raise a `ValueError` if `training_data` is not an `ee.FeatureCollection`, if `image` is not an `ee.Image`, if `mode` is not `'ovr'` or `'multiprobability'`, or if no distinct classes exist in `training_data`.
+
+    `classify_with_model()` raises a `ValueError` if `image` is not an `ee.Image`, if `mode` is invalid, or if `class_ids` is omitted for soft/multiprobability inference.
+    :::
+
+### Multitemporal Classification {#sec-multitemporal-classification}
+
+1.  For multiyear mapping (@sec-module-9, @sec-mt-classification), `classify_multitemporal()` orchestrates training, inference, feature importance, and model evaluation across all periods in `period_order`:
+
+    -   **Batch mode**: Trains and evaluates an independent hard or soft classifier for every period, with soft classification as default options
+    -   **Model Transfer mode**: Trains one hard or soft classifier on `reference_period`, evaluates it on `reference_period`'s test split, and transfers that classifier to every remaining period via `classify_with_model()`.
+
+    ::: callout-tip
+    ## Related Function
+
+    `classification.Generate_LULC.classify_multitemporal()`: Executes multiyear Random Forest classification across `N >= 2` periods in `'batch'` or `'model_transfer'` mode (with automatic detection), returning `maps`, `models`, `feature_importance`, `model_evaluation`, `class_ids_by_period`, and `prob_bands_by_period`.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `classify_multitemporal()` raises a `ValueError` if fewer than 2 periods are supplied, if `classification_type` or `mode` is invalid, if `training_splits` cannot resolve a valid mode or lacks `reference_period`, or if Model Transfer with `classification_type='soft'` specifies `soft_mode != 'multiprobability'`.
     :::
 
 ### Reviewing classification model's quality {#sec-review-model-result}
 
-1.  The system extracts feature importance from the trained Random Forest model and presents a ranked table of bands (or a fallback equal-weight estimate if true importance is unavailable).
+1.  Luma-GE extracts feature importance from the trained Random Forest model (`trained_model.explain()`) and presents a ranked DataFrame of bands, falling back to equal-weight estimates if `training_data` and `class_property` are provided and model explanation is unavailable.
+
+    ::: callout-tip
+    ## Related Function
+
+    `classification.Generate_LULC.get_feature_importance()`: Extracts and returns model feature importance as a sorted DataFrame, with optional equal-weight fallback.
+    :::
+
+2.  When validation data are available, the system evaluates the trained classifier against the held-out test set, returning `overall_accuracy`, `kappa`, per-class `precision`, `recall`, `f1_scores`, `gmean_per_class`, `overall_gmean`, `confusion_matrix`, `actual_class_ids`, and `predicted_class_ids`.
+
+3.  For `MULTIPROBABILITY` classifiers, setting `include_log_loss=True` additionally computes server-side **multi-class cross-entropy loss metric (Log Loss)** (`eps=1e-6`), measuring raw probability calibration without hardening labels, especially valuable when downstream HMM post-classification consistency analysis (@sec-mt-post-classification) consumes log-probabilities. A client-side NumPy equivalent (`compute_log_loss_from_arrays()`) is also provided for array-based calibration diagnostics.
 
     ::: callout-tip
     ## Related Functions
 
-    `classification.Generate_LULC.get_feature_importance()` : extracts and returns model feature importance as a dataframe; if the model explanation is not available, falls back to an equal-weight estimate.
+    `classification.Generate_LULC.evaluate_model()`: Classifies held-out test data (handling both hard and `MULTIPROBABILITY` classifiers), computes confusion-matrix metrics and G-mean, and optionally appends `log_loss`.
+
+    `classification.Generate_LULC.compute_log_loss()`: Computes server-side multi-class Log Loss on a `MULTIPROBABILITY` `ee.Classifier` against held-out `test_data`.
+
+    `classification.compute_log_loss_from_arrays()`: Computes multi-class Log Loss from client-side ground-truth IDs and predicted probability arrays (normalizing scaled rows and clipping by `eps`).
     :::
 
-2.  The system calculates model evaluation metrics on the validation dataset. This option only available if the user perform data split.
+    ::: callout-important
+    ## Error Handling Notification
 
-    ::: callout-tip
-    ## Related Functions
-
-    `classification.Generate_LULC.evaluate_model()` :classifies the validation data with the trained classifier, builds the confusion matrix, and returns a dictionary of accuracy metrics
+    `compute_log_loss_from_arrays()` raises a `ValueError` on empty inputs, shape mismatches between `y_true`/`y_prob`/`class_ids`, or ground-truth class IDs absent from `class_ids`.
     :::
 
-3.  Confusion matrix and model accuracy summary are then rendered in the user-interface.
+4.  Confusion matrix and model accuracy summaries are then rendered in the user interface.
 
 ### Visualizing LULC classification map result {#sec-view-classification-map}
 
-1.  The system loads the user's class of interest stored from Module 2.
+1.  The system loads the user's classes of interest stored from @sec-module-2.
 
-2.  The system reclassifies the default classification scheme's map into a map that only shows the user's class of interest and an additional class labeled as "Others".
+2.  The system reclassifies the map so only the user's selected classes of interest retain their IDs while all other classes are remapped to `"Others"` (`other_class_id=999`), and computes an AOI frequency histogram reporting `existing_classes` and `missing_classes`.
 
     ::: callout-tip
-    ## Related Functions
+    ## Related Function
 
-    `classification.Generate_LULC.reclassify_map_by_classes()`: reclassifies the default classification scheme final map to only show the user's class of interest and show the other classes as "Others".
+    `classification.Generate_LULC.reclassify_map_by_classes()`: Reclassifies a map to show only selected classes of interest and remaps remaining classes to `other_class_id` (`999`), returning `(final_map, metadata)`.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `reclassify_map_by_classes()` raises a `RuntimeError` if none of the requested classes of interest are present in the final classified map within the AOI.
     :::
 
 ### Downloading the LULC classification map result
@@ -86,38 +175,24 @@ This module performs supervised Random Forest classification to generate a land 
 
 2.  For details on exporting to Google Cloud Storage, refer to Earth Engine Initialization and Authentication page.
 
-## Default classification scheme classification from probability layers
+## Default classification scheme classification from prebuilt maps and probability layers
 
 When the user [chose to use default classification scheme](@sec-user-select-existing-lulc-template), @sec-sample-data-feature-extraction and @sec-create-classification-model are skipped.
 
-1.  The system loads the [pre-generated probability map](@sec-produce-prob-maps) stack and clips it to the user's AOI.
+1.  **Prebuilt Wall-to-Wall Map Bypass**: When a registered default scheme (currently `"RESTORE+ Project"`, covering 2013–2025 at 100 m resolution) has prebuilt national wall-to-wall Earth Engine assets, the system loads the requested year's asset (gracefully falling back to the nearest available year if the exact year is absent), clips it to the user's AOI, computes the AOI frequency histogram to filter `present_classes` from Module 2's scheme, and constructs consistent `vis_params` (`bands`, `min`, `max`, `palette`, `class_names`). A multi-period wrapper retrieves clipped prebuilt maps across multiple years.
 
     ::: callout-tip
     ## Related Functions
 
-    A function to load & prepare the pre-generated probability map
+    `classification.Generate_LULC.classify_from_prebuilt()`: Bypasses RF training to return a clipped prebuilt wall-to-wall map, AOI-filtered `present_classes`, `vis_params`, and `year_used` for a registered default scheme.
+
+    `classification.Generate_LULC.classify_from_prebuilt_multitemporal()`: Retrieves clipped prebuilt wall-to-wall LULC maps across a mapping of `{period_label: year}`.
     :::
 
-2.  If the user selects only a subset of classes from the classification scheme, the system retrieves the selected classes and discards the probability maps for the unselected classes.
+    ::: callout-important
+    ## Error Handling Notification
 
-    ::: callout-tip
-    ## Related Functions
-
-    A function to load the chosen classification scheme
+    `classify_from_prebuilt()` raises a `ValueError` if `scheme_name` is not registered in `_prebuilt_registry`.
     :::
 
-3.  For each pixel, the system retrieves the probability value from each layer and assigns a class based on the highest probability value using the argmax function.
-
-    ::: callout-tip
-    ## Related Functions
-
-    A function to apply argmax
-    :::
-
-4.  Post-classification cleanup is performed by masking the classified map according to a predefined set of rule-based predictors.
-
-    ::: callout-tip
-    ## Related Functions
-
-    A function to conduct post-classification
-    :::
+2.  **Modular Probability-Layer Assembly (Planned / Fallback)**: Where [pre-generated probability maps](@sec-produce-prob-maps) are assembled dynamically rather than loaded from a hardened prebuilt asset, the system clips the probability stack to the AOI, discards unselected classes, assigns the final class via pixel-wise `argmax`, and applies rule-based post-classification cleanup.
