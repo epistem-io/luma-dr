@@ -2,7 +2,7 @@
 
 # Module Overview {.unnumbered}
 
-This module performs a comprehensive thematic accuracy assessment of single-period and multiyear (@sec-module-9) land cover maps using independent ground reference data. The framework for this module is based on *Good Practices for Estimating Area and Assessing Accuracy of Land Change* by @olofsson_good_2014, adapting its sampling design and analysis components (response design protocols for field data collection are not yet supported). Module 7 supports multitemporal thematic accuracy assessment across `N >= 2` periods and pre- versus post-correction accuracy comparison to evaluate post-classification consistency corrections (@sec-mt-post-classification).
+This module performs a comprehensive thematic accuracy assessment of single-period and multiyear (@sec-module-9) land cover maps using independent ground reference data. The framework for this module is based on *Good Practices for Estimating Area and Assessing Accuracy of Land Change* by @olofsson_good_2014, adapting its sampling design and analysis components (response design protocols for field data collection are not yet supported). The implementation of this this modules is adapted from AcaTama QGIS plugins, see @Llano_2026 for detail reference. Module 7 supports multitemporal thematic accuracy assessment across `N >= 2` periods and pre- versus post-correction accuracy comparison to evaluate post-classification consistency corrections (@sec-mt-post-classification).
 
 # Input {.unnumbered}
 
@@ -144,9 +144,9 @@ The required sample for each class is allocated in the area of interest using `e
     `accuracy.thematic_accuracy.format_accuracy_summary()`: Formats raw decimal metrics from `run_accuracy_assessment()` into display-ready percentage and interval strings (`overall_accuracy`, `kappa`, `confidence_interval`, `sample_size`).
     :::
 
-2.  Thematic Accuracy Metrics
+2.  Accuracy Metrics
 
-    Several accuracy metrics is calculated to provide comprehensive report of the map's thematic quality.
+    Several accuracy metrics is calculated to provide comprehensive report of the model's predictive capability as well as map's thematic quality.
 
     -   **Overall Accuracy (OA)**
 
@@ -183,6 +183,26 @@ The required sample for each class is allocated in the area of interest using `e
         Harmonic mean of Producer's Accuracy and User's Accuracy for class $i$:
 
         $$F_{1,i} = \frac{2 \, \text{PA}_i \, \text{UA}_i}{\text{PA}_i + \text{UA}_i}$$
+
+    -   **Geometric Mean (G-mean)**
+
+        Class-balanced accuracy metric particularly useful when LULC classes are imbalanced, since it penalizes models that achieve high overall accuracy while performing poorly on minority classes. In Luma-GE, per-class and overall G-mean are computed during held-out model evaluation in @sec-module-6 (`classification.Generate_LULC.evaluate_model()`):
+
+        -   *Per-class G-mean* (`gmean_per_class`): geometric mean of recall ($\text{PA}_i$) and precision ($\text{UA}_i$) for class $i$ (set to $0$ when either $\text{PA}_i = 0$ or $\text{UA}_i = 0$):
+
+            $$\text{G-mean}_i = \sqrt{\text{PA}_i \cdot \text{UA}_i}$$
+
+        -   *Overall G-mean* (`overall_gmean`): geometric mean across all $K$ classes with $\text{G-mean}_i > 0$, evaluated in log-space for numerical stability (set to $0$ if no class has a positive G-mean):
+
+            $$\text{G-mean}_{\text{overall}} = \exp\!\left(\frac{1}{K} \sum_{i : \text{G-mean}_i > 0} \ln(\text{G-mean}_i)\right)$$
+
+    -   **Multi-Class Cross-Entropy Loss (Log Loss)**
+
+        Probabilistic calibration metric measuring how closely a soft classifier's predicted class probabilities match the true ground-truth labels, without hardening predictions via `argmax`. Unlike Overall Accuracy, Log Loss strongly penalizes confident wrong predictions and rewards well-calibrated probabilities—making it especially informative when downstream HMM post-classification consistency analysis (@sec-mt-post-classification) consumes log-probabilities. In Luma-GE, Log Loss is computed in @sec-module-6 (`classification.Generate_LULC.compute_log_loss()` for server-side `MULTIPROBABILITY` models via `evaluate_model(..., include_log_loss=True)`, and `classification.compute_log_loss_from_arrays()` for client-side probability arrays, which automatically normalizes scaled rows whose sums exceed `1.5`):
+
+        $$\mathcal{L}_{\text{CE}} = -\frac{1}{N} \sum_{n=1}^{N} \ln\!\left(\operatorname{clip}\!\left(\hat{p}_{n,\, y_n},\, \varepsilon,\, 1 - \varepsilon\right)\right)$$
+
+        Where $N$ is the number of validation samples, $\hat{p}_{n,\, y_n}$ is the predicted probability assigned to the true class $y_n$ for sample $n$, and $\varepsilon = 10^{-6}$ (`eps=1e-6`) clips probabilities to $[\varepsilon,\, 1 - \varepsilon]$ to prevent $\ln(0)$. Lower values indicate better probability calibration (approaching $0$ for accurate, confident predictions).
 
 ### Spatial Distribution of Error
 
