@@ -9,7 +9,7 @@ Module 5 supports both single-period predictor engineering and multitemporal (`N
 # Input {.unnumbered}
 
 | Name of Input | Input Type | Details |
-|------------------------|-------------------|------------------------|
+|--------------------------|---------------------|--------------------------|
 | Spectral transformations | System’s input | Retrieve the pre-defined index expressions from Awesome Spectral Indices (`spyndex`) |
 | Topographical Data | System’s input |  |
 | Distance-based metrics | System’s input | Pre-calculated provincial distance assets or on-the-fly Euclidean distance from roads, coastlines, and settlements |
@@ -55,7 +55,7 @@ Module 5 supports both single-period predictor engineering and multitemporal (`N
 
     `predictor.sensor_detector()` : Utility for detecting satellite sensor family and resolving sensor-specific band mappings.
 
-    `predictor.sensor_detector.normalize_sensor_name()`: Normalizes a sensor string hint (including Landsat, Sentinel-2, and HLS identifiers) into a canonical sensor family (`'LANDSAT'`, `'SENTINEL'`, or `'UNKNOWN'`).
+    `predictor.sensor_detector.normalize_sensor_name()`: Normalizes a sensor string hint (including Landsat and Sentinel-2 identifiers) into a canonical sensor family (`'LANDSAT'`, `'SENTINEL'`, or `'UNKNOWN'`).
 
     `predictor.sensor_detector.detect_sensor_from_bands()`: Detects sensor category from a list of band names (Sentinel-2 Red-Edge bands vs. Landsat thermal/standard optical bands).
 
@@ -114,7 +114,7 @@ Module 5 supports both single-period predictor engineering and multitemporal (`N
 
 3.  Spectral transformation indices
 
-    Luma utilize open-source [Awesome Spectral Indices](https://github.com/awesome-spectral-indices/spyndex) (ASI) library, a standardized, ready-to-use curated list of spectral indices that can be used as expressions for computing spectral indices in remote sensing applications. Therefore, manually defining the expression is not required. However, when adding a new index, it should be cross-reference with the availability of the index in the library. For further reading on the formulation of the library and its supported indices, see [@montero_standardized_2023]. Currently, the supported index in Luma are as follows:
+    Luma utilize open-source [Awesome Spectral Indices](https://github.com/awesome-spectral-indices/spyndex) (ASI) library, a standardized, ready-to-use curated list of spectral indices that can be used as expressions for computing spectral indices in remote sensing applications. Therefore, manually defining the expression is not required. However, when adding a new index, it should be cross-reference with the availability of the index in the library. For further reading on the formulation of the library and its supported indices, see @montero_standardized_2023. Currently, the supported index in Luma are as follows:
 
     -   Vegetation-related indices:
 
@@ -180,7 +180,7 @@ Module 5 supports both single-period predictor engineering and multitemporal (`N
 
         The Advanced Land Observing Satellite ([ALOS](https://www.earthdata.nasa.gov/data/platforms/space-based-platforms/alos "ALOS")) carries the Phased Array type L-band Synthetic Aperture Radar ([PALSAR](https://www.earthdata.nasa.gov/data/instruments/palsar "PALSAR")). The PALSAR record begins in 2007 and has 25 m spatial resolution. A gap in coverage between ALOS and ALOS-2 means that data are unavailable from 2011 to 2014. Luma-GE currently supports yearly PALSAR mosaics, with the latest coverage available from January 2024. PALSAR ScanSAR data are not supported because they require extensive preprocessing.
 
-    The Sentinel-1 preprocessing workflow refers to [@mullissa_sentinel_2021] in the following repository: [S1_ard](https://github.com/adugnag/gee_s1_ard/tree/main). Pre-processing for Sentinel-1 include IW mode filtering, incidence-angle masking, low-backscatter swath-edge masking and speckle filtering (optional). Since PALSAR dataset already a yearly mosaic product, pre-processing only include radiometric calibration (conversion from DN to Db).
+    The Sentinel-1 preprocessing workflow refers to @mullissa_sentinel_2021 in the following repository: [S1_ard](https://github.com/adugnag/gee_s1_ard/tree/main). Pre-processing for Sentinel-1 include IW mode filtering, incidence-angle masking, low-backscatter swath-edge masking and speckle filtering (optional). Since PALSAR dataset already a yearly mosaic product, pre-processing only include radiometric calibration (conversion from DN to Db).
 
     ::: callout-note
     ## Related Function

@@ -2,7 +2,7 @@
 
 # Module Overview {.unnumbered}
 
-The output of this module is near cloud-free satellite imagery that corresponds to the user-defined Area of Interest (AOI), which is essential for generating accurate and reliable land use and land cover (LULC) datasets. This module emphasizes the generation of pre-processed and corrected satellite imagery, supporting Landsat 1–9, Sentinel-2, and NASA Harmonized Landsat Sentinel-2 (HLS). The pre-processing workflows incorporates cloud masking, band and value standardization, radiometric and topographic corrections (cross-sensor harmonization, BRDF c-factor normalization, and SCSc terrain correction), single-period compositing, and multitemporal harmonized compositing (CDF histogram matching, Pseudo-Invariant Feature normalization, and optional LandTrendr Fitted-to-Vertex temporal segmentation for @sec
+The output of this module is near cloud-free satellite imagery that corresponds to the user-defined Area of Interest (AOI), which is essential for generating accurate and reliable land use and land cover (LULC) datasets. This module emphasizes the generation of pre-processed and corrected satellite imagery, supporting Landsat 1–9 and Sentinel-2. The pre-processing workflows incorporates cloud masking, band and value standardization, radiometric and topographic corrections (cross-sensor harmonization, BRDF c-factor normalization, and SCSc terrain correction), single-period compositing, and multitemporal harmonized compositing (CDF histogram matching, Pseudo-Invariant Feature normalization, and optional LandTrendr Fitted-to-Vertex temporal segmentation for @sec-module-9).
 
 # Input {.unnumbered}
 
@@ -142,11 +142,9 @@ In addition to user define upload the system supports the selection of AOI from 
     `data_acquisition.Reflectance_Data.THERMAL_DATASETS` Similar class level dictionary for Landsat Top of Atmosfer (TOA) collections, used for `get_thermal_bands` function. This dictionary has similar structure with `OPTICAL_DATASETS`
 
     `data_acquisition.Reflectance_Data.S2_DATASETS` class-level dictionary for Sentinel-2 image collection, currently only support Level 2A Surface Reflectance collection. This dictionary has similar structure with `OPTICAL_DATASETS`
-
-    `data_acquisition.Reflectance_Data.HLS_DATASETS`: class-level dictionary for NASA Harmonized Landsat Sentinel-2 30 m collections (`HLS` merged L30+S30, `HLS_L30` Landsat 8/9 OLI, and `HLS_S30` Sentinel-2 MSI).
     :::
 
-    The system currently supports Analysis Ready Data (ARD) for Landsat, Sentinel-2, and NASA HLS satellite missions. The detailed mission and temporal coverage for each satellite data is as follows:
+    The system currently supports Analysis Ready Data (ARD) for Landsat and Sentinel-2 satellite missions. The detailed mission and temporal coverage for each satellite data is as follows:
 
     -   Landsat 1 Multispectral Scanner/MSS (1972 - 1978)
     -   Landsat 2 Multispectral Scanner/MSS (1978 - 1982)
@@ -157,7 +155,6 @@ In addition to user define upload the system supports the selection of AOI from 
     -   Landsat 8 Operational Land Imager/OLI (2013 - present)
     -   Landsat 9 Operational Land Imager-2/OLI-2 (2021 - present)
     -   Sentinel 2A/B Multispectral Instrument/MSI (2015 - present)
-    -   NASA Harmonized Landsat Sentinel-2 / HLS v2.0 (`HLS` and `HLS_L30`: April 2013 - present; `HLS_S30`: November 2015 - present)
 
     ::: callout-note
     **Feature Warning**
@@ -177,21 +174,11 @@ In addition to user define upload the system supports the selection of AOI from 
     `data_acquisition.Reflectance_Data.get_optical_data():` to retrieve and the Landsat image collection based on the input parameters. This function uses the `mask_landsat_sr`, `apply_scale_factors`, and `rename_landsat_bands` to return a standardize and ready to use image collection
 
     `data_acquisition.Reflectance_Data.get_s2_optical_data():` Retrieve Sentinel 2 image collection based on input parameters provided. This function uses the `mask_s2_clouds`, and `rename_s2_bands` to return a standardize and ready to use image collection
-
-    `data_acquisition.Reflectance_Data.get_hls_optical_data():` Retrieve a filtered, Fmask-masked, and band-standardized NASA HLS v2.0 collection (`HLS`, `HLS_L30`, or `HLS_S30`), capped at `MAX_COLLECTION_SIZE` (`300` images) to prevent Earth Engine timeouts.
-    :::
-
-    ::: callout-important
-    ## Error Handling Notification
-
-    `get_hls_optical_data()` raises a `ValueError` if `aoi` is `None`, if `dataset` is not one of `'HLS'`, `'HLS_L30'`, or `'HLS_S30'`, or if `end_date` precedes the selected dataset's availability (`2013-04-01` for `HLS`/`HLS_L30`, `2015-11-28` for `HLS_S30`).
     :::
 
     -   For Landsat imagery, cloud masking is applied using the quality assurance band (QA_PIXEL) that encodes pixel conditions as bitwise flags using specific bit flags. Deterministic bit tests are applied to identify and exclude pixels affected by cirrus, clouds and cloud shadows. The bit value is adjusted based on the Landsat sensor selected by the user. Landsat 8-9 QA_PIXEL stored per-pixel confidence levels for clouds cirrus, and clouds shadow. These confidence values (ranging from 0–3) are extracted and filtered using hard-coded thresholds, such that pixels with medium to high confidence are masked out. Other Landsat sensor did not have confidence bit, therefore, only deterministic bit are used for cloud masking
 
-    -   For Sentinel-2 imagery, cloud masking is implemented using Cloud Score+ quality assessment processor. This approach use weakly deep learning approach to grade the quality of individual image pixels and assign per-pixel quality assessment scores. This masking approach is conducted using link collection function in GEE, since Cloud Score+ collection have the same id and `system:index` properties as the individual Sentinel-2 image collection. Cloud Score+ produce more accurate cloud masking compared to other cloud masking approach such as s2cloudless and QA60. Methodological description of Cloud Score+ can be found in [Pasquarella 2023](https://medium.com/google-earth/all-clear-with-cloud-score-bd6ee2e2235e)
-
-    -   For NASA HLS v2.0 imagery, cloud masking is applied using the `Fmask` bitmask band, excluding pixels flagged as cirrus (bit 0), cloud (bit 1), adjacent to cloud/shadow (bit 2), cloud shadow (bit 3), snow/ice (bit 4), and optionally high aerosol (bits 6–7 equal to `3`, enabled by default via `mask_high_aerosol=True`).
+    -   For Sentinel-2 imagery, cloud masking is implemented using Cloud Score+ quality assessment processor. This approach use weakly deep learning approach to grade the quality of individual image pixels and assign per-pixel quality assessment scores. This masking approach is conducted using link collection function in GEE, since Cloud Score+ collection have the same id and `system:index` properties as the individual Sentinel-2 image collection. Cloud Score+ produce more accurate cloud masking compared to other cloud masking approach such as s2cloudless and QA60. Methodological description of Cloud Score+ can be found in @pasquarella_all_2023.
 
         ::: callout-tip
         ## Related Functions
@@ -199,18 +186,14 @@ In addition to user define upload the system supports the selection of AOI from 
         `data_acquisition.Reflectance_Data.mask_landsat_sr()`: Mask clouds, shadows and cirrus for Landsat Collection 2 SR using QA_PIXEL band with confidence threshold
 
         `data_acquisition.Reflectance_Data.mask_s2_clouds()`: Mask cloudy, hazy, and cirrus-affected pixels in a Sentinel-2 image using Cloud Score+ algorithm
-
-        `data_acquisition.Reflectance_Data.mask_hls_fmask()`: Mask clouds, cloud adjacency, shadows, snow/ice, and optionally high aerosol in NASA HLS v2.0 imagery using the `Fmask` band.
         :::
 
-    -   For Landsat imagery, value scaling is implemented to convert the raw digital numbers (DNs) into physically meaningful surface reflectance values. A scale factor 0.0000275 and offset -0.2 are applied, as defined in the Landsat Collection 2 Surface Reflectance metadata. This conversion standardize the reflectance values to a range of approximately 0 to 1, enabling accurate comparison and analysis across different scenes and sensors. For NASA HLS v2.0 collections, an optional `0.0001` scale factor (`scale_reflectance=False` by default) is available when converting integer DN views into `[0.0, 1.0]` surface reflectance.
+    -   For Landsat imagery, value scaling is implemented to convert the raw digital numbers (DNs) into physically meaningful surface reflectance values. A scale factor 0.0000275 and offset -0.2 are applied, as defined in the Landsat Collection 2 Surface Reflectance metadata. This conversion standardize the reflectance values to a range of approximately 0 to 1, enabling accurate comparison and analysis across different scenes and sensors.
 
         ::: callout-tip
         ## Related Functions
 
         `data_acquisition.Reflectance_Data.apply_scale_factors()`: to apply Landsat collection 2 scaling factors using the following formula: Digital Number (DN) \* scale_factor + offset. The scale factor will only be applied to optical bands.
-
-        `data_acquisition.Reflectance_Data.apply_hls_scale_factors()`: Apply the `0.0001` NASA HLS v2.0 surface reflectance scale factor when `scale_reflectance=True` in `get_hls_optical_data()`.
         :::
 
     -   The spectral band is standardized according to the semantic names of the band itself. The common naming convention shared across the Luma-GE pipeline, enabling downstream modules to reference bands by semantic name rather than sensor specific identifiers.
@@ -221,8 +204,6 @@ In addition to user define upload the system supports the selection of AOI from 
         `data_acquisition.Reflectance_Data.rename_landsat_bands()`: to standardize Landsat Surface Reflectance (SR) band names based on sensor type. From 'SR_B*' or 'B*' to 'NIR', 'GREEN', etc.
 
         `data_acquisition.Reflectance_Data.rename_s2_bands()`: Rename Sentinel 2 SR bands to standardized semantic names (i.e B5 to RED_EDGE1)
-
-        `data_acquisition.Reflectance_Data.rename_hls_bands()`: Select and rename NASA HLS v2.0 optical bands (`B2–B7` for `HLS_L30`; `B2, B3, B4, B8A, B11, B12` for `HLS_S30`) to standardized `['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2']` names.
         :::
 
 4.  The system then use the same parameter in `optical_data` and use it to search collection 2 TOA data and (except for Landsat 1-3) select the thermal band. The selected thermal band is then stacked with multi-spectral band from SR data. Since band 11, contain larger calibration uncertainty, only band 10 is used. No additional pre-processing is conducted for thermal band since digital number value alone is considered satisfactory for discriminating land cover features.
@@ -239,7 +220,7 @@ In addition to user define upload the system supports the selection of AOI from 
 
 Sentinel-2 bands have three spatial resolution: 10 m (Blue, Green, Red, NIR), 20 m (Red Edge 1, Red Edge 2, Red Edge, 3, Red Edge 4, SWIR 1, SWIR 2), and 60 m (Aerosol, Water vapor). For the final imagery reported to the user, the 60 m bands will be dropped from the composite, since it did not contain valuable information for classification task. To utilize the spectral richness of sentinel 2 imagery, image sharpening is implemented, transforming the 20 m bands to 10 m. Since Earth Engine did not have built-in pan-sharpening algorithm, High Pass Filter (HPF) approach is used to sharpen the 20 m bands.
 
-HPF is traditional image fusion algorithm based on Multi-Resolution Analysis (MRA) framework. HPF extract high frequency information from higher resolution image and inject them to lower resolution multi-spectral images by specified weights. This approach is chosen since some studies that HPF produce more accurate sharpened image ([Du et al, 2016](https://doi.org/10.3390/rs8040354); [Zheng et al, 2017](https://doi.org/10.3390/rs9121274)). Since Sentinel 2 did not panchromatic band, the average value of visible and near infrared bands can be used a substitute for panchromatic band in pan-sharpening approach [(Kaplan, 2019)](https://doi.org/10.3390/ecrs-2-05158)
+HPF is traditional image fusion algorithm based on Multi-Resolution Analysis (MRA) framework. HPF extract high frequency information from higher resolution image and inject them to lower resolution multi-spectral images by specified weights. This approach is chosen since some studies that HPF produce more accurate sharpened image [@du_water_2016; @zheng_performance_2017]. Since Sentinel 2 did not panchromatic band, the average value of visible and near infrared bands can be used a substitute for panchromatic band in pan-sharpening approach [@kaplan_sentinel2_2018].
 
 ::: callout-tip
 ## Related Functions
@@ -265,16 +246,16 @@ The HPF operations required significant computation time and resource for large 
 
 When combining imagery across multiple sensor and acquisition dates, especially for multitemporal mapping workflows (@sec-module-9), Luma-GE provides two distinct, complementary pre-compositing radiometric (spectral) adjustments:
 
-1.  **Bidirectional Reflectance Distribution Function (BRDF) Normalization**: To reduce directional reflectance anisotropy caused by varying solar and sensor viewing geometries across scenes, `imagery_correction.BRDF_Correction` implements the MODIS RossThick–LiSparse-Reciprocal (RTLSR) c-factor method [@roy_general_2016; @roy_examination_2017; ] to normalize surface reflectance to Nadir BRDF-Adjusted Reflectance (NBAR) using the following equation:
+1.  **Bidirectional Reflectance Distribution Function (BRDF) Normalization**: To reduce directional reflectance anisotropy caused by varying solar and sensor viewing geometries across scenes, `imagery_correction.BRDF_Correction` implements the MODIS RossThick–LiSparse-Reciprocal (RTLSR) c-factor method [@roy_general_2016; @roy_examination_2017; @roy_adjustment_2017; @poortinga_mapping_2019] to normalize surface reflectance to Nadir BRDF-Adjusted Reflectance (NBAR) using the following equation:
 
     $$\rho_{\text{NBAR}} = \rho_{\text{obs}} \cdot \frac{\text{pred}_0}{\text{pred}}, \quad \text{pred} = f_{\text{iso}} + f_{\text{vol}} K_{\text{vol}} + f_{\text{geo}} K_{\text{geo}}$$
 
     where $K_{\text{vol}}$ is the Ross-Thick volumetric scattering kernel and $K_{\text{geo}}$ is the Li-Sparse-Reciprocal geometric kernel ($h/b = 2$, $b/r = 1$). Key implementation features include:
 
     -   **Viewing geometry**: Extracts the actual tilted scene corners from `image.geometry()` and computes per-pixel unsigned view zenith (`viewZen >= 0`) and view azimuth (`viewAz`, flipped $180^\circ$ across nadir) analytically via cosine-latitude weighted point-to-line swath distances. Half-swath `max_satellite_zenith` defaults to $7.5^\circ$ for Landsat and automatically switches to $10.3^\circ$ when Sentinel-2 Red-Edge bands are present.
-    -   **Target solar zenith normalization**: When `normalize_sun_zenith=True` (default), normalizes both view zenith ($\text{viewZen} = 0^\circ$) and solar zenith to the NASA HLS latitude-dependent optimal target solar zenith (`sunZenOut`) [@zhang_optimal_2016], evaluated as per-scene scalars for lower Earth Engine compute cost. When `False`, performs view-angle-only normalization using each pixel's observed solar zenith.
+    -   **Target solar zenith normalization**: When `normalize_sun_zenith=True` (default), normalizes both view zenith ($\text{viewZen} = 0^\circ$) and solar zenith to a latitude-dependent target solar zenith (`sunZenOut`, 6th-order latitude polynomial) [@claverie_harmonized_2018], evaluated as per-scene scalars for lower Earth Engine compute cost. When `False`, performs view-angle-only normalization using each pixel's observed solar zenith.
 
-2.  **Landsat Cross-Sensor Harmonization**: To correct Spectral Response Function (SRF) differences between historical Landsat sensors (TM/ETM+) versus Landsat 8/9 OLI sensors, the system applies the **Reduced Major Axis (RMA)** linear regression with the coefficients adapted @roy_characterization_2016. The formula use are as follow:
+2.  **Landsat Cross-Sensor Harmonization**: To correct Spectral Response Function (SRF) differences between historical Landsat sensors (TM/ETM+) versus Landsat 8/9 OLI sensors, the system applies the **Reduced Major Axis (RMA)** linear regression with the coefficients adapted from @roy_characterization_2016. The formula use are as follow:
 
     $$\rho_{\text{OLI}} = \text{slope} \cdot \rho_{\text{ETM}} + \text{intercept}$$
 
@@ -287,7 +268,7 @@ When combining imagery across multiple sensor and acquisition dates, especially 
 
 `imagery_correction.BRDF_Correction.compute_sun_angles()`: Computes per-pixel solar azimuth and zenith angles (in radians) from acquisition date and pixel coordinates.
 
-`imagery_correction.BRDF_Correction.compute_sun_zen_out()`: Computes latitude-dependent optimal target solar zenith angle (in radians) as a per-scene scalar, as used in NASA HLS
+`imagery_correction.BRDF_Correction.compute_sun_zen_out()`: Computes the latitude-dependent target solar zenith angle (in radians) as a per-scene scalar [@claverie_harmonized_2018].
 
 `imagery_correction.BRDF_Correction.compute_view_angles()`: Computes per-pixel unsigned sensor view zenith and azimuth angles analytically from actual scene corners and swath width.
 
@@ -312,7 +293,7 @@ When combining imagery across multiple sensor and acquisition dates, especially 
 
 Topographic correction is an optional pre-processing step applied to satellite imagery to mitigate the influence of rugged terrain on surface reflectance data. This correction is essential when differential solar illumination across slopes causes reflectance variations between pixels with identical land cover and biophysical-structural properties.
 
-Luma-GE implements the pixel-wise Sun-Canopy-Sensor with c-correction (SCSc) method [@soenen_scsc_2005; @poortinga_mapping_2019] inside `imagery_correction.Topographic_Correction`, supporting Landsat 4–9 (default `scale=30` m, 6 standard optical bands), Sentinel-2 (`scale=10` m, including Red-Edge bands via `S2_OPTICAL_BANDS`), and NASA HLS v2.0 (`scale=30` m). By default, terrain slope and aspect are derived from the 30 m global NASADEM (`NASA/NASADEM_HGT/001`, `elevation` band), which can be overridden by supplying a custom `dem` image.
+Luma-GE implements the pixel-wise Sun-Canopy-Sensor with c-correction (SCSc) method [@soenen_scsc_2005; @poortinga_mapping_2019] inside `imagery_correction.Topographic_Correction`, supporting Landsat 4–9 (default `scale=30` m, 6 standard optical bands) and Sentinel-2 (`scale=10` m, including Red-Edge bands via `S2_OPTICAL_BANDS`). By default, terrain slope and aspect are derived from the 30 m global NASADEM (`NASA/NASADEM_HGT/001`, `elevation` band), which can be overridden by supplying a custom `dem` image.
 
 The SCSc workflow consists of two primary stages:
 
@@ -373,15 +354,15 @@ To support multiyear LULC mapping across two or more periods (`N >= 2`), Module 
 
 ### Multi-Period Optical Collection Retrieval {#sec-mt-optical-retrieval}
 
-1.   Luma-GE accepts a dictionary or sequence of `N >= 2` period definitions (each specifying a unique identifier consisting of `label`, `start_date`, `end_date`, `sensor`, and optional `cloud_cover` or Sentinel-2 `cs_threshold`), validates uniqueness, and sorts all periods chronologically by start date (`period_order`).
+1.  Luma-GE accepts a dictionary or sequence of `N >= 2` period definitions (each specifying a unique identifier consisting of `label`, `start_date`, `end_date`, `sensor`, and optional `cloud_cover` or Sentinel-2 `cs_threshold`), validates uniqueness, and sorts all periods chronologically by start date (`period_order`).
 
-2.  For each period, Luma-GE delegates task to the appropriate sensor loader (`get_optical_data`, `get_s2_optical_data`, or `get_hls_optical_data`), supporting any combination of Landsat 1–9, Sentinel-2, and HLS
+2.  For each period, Luma-GE delegates task to the appropriate sensor loader (`get_optical_data` or `get_s2_optical_data`), supporting any combination of Landsat 1–9 and Sentinel-2.
 
 3.  Optional per-collection pre-processing is applied in the following order according to sensor compatibility:
 
     -   **BRDF normalization** (`apply_brdf=False`): applies `BRDF_Correction.correct_collection()` to Landsat 4–9 and Sentinel-2 collections.
 
-    -   **SCSc topographic correction** (`apply_topo_correction=False`): applies `Topographic_Correction.correct_collection()` using the default NASADEM or user-provided `dem` (`scale=30` m for Landsat/HLS, `scale=10` m for Sentinel-2; skipped for MSS).
+    -   **SCSc topographic correction** (`apply_topo_correction=False`): applies `Topographic_Correction.correct_collection()` using the default NASADEM or user-provided `dem` (`scale=30` m for Landsat, `scale=10` m for Sentinel-2; skipped for MSS).
 
     -   **Landsat cross-sensor harmonization** (`harmonize_landsat=True`): applies `apply_landsat_harmonization()` to Landsat 4, 5, and 7 SR collections after geometric/illumination corrections.
 
@@ -436,7 +417,7 @@ Band harmonization in this section includes band structures and relative radiome
 
 1.  As an alternative to independent per-period median composites, Module 1 provides optional temporal segmentation entry point, utilizing **LandTrendr** algorithm [@kennedy_implementation_2018] in Fitted-to-Vertex (FTV) mode. Refers to @sec-module-9 for further explanation.
 
-2.  The function validates that all configured periods use compatible 30 m harmonized sensors (`L4_SR`–`L9_SR`, `HLS`, `HLS_L30`, or `HLS_S30`), resolves a continuous annual stack (auto-padding to at least `min_years=6` consecutive years, `>= 3` minimum), builds annual median composites with optional BRDF and topographic corrections, prepends an inverted segmentation driver band (`driver_index`: `'NBR'` \[default\], `'NDVI'`, or `'NDMI'`), executes LandTrendr (or loads a pre-exported `lt_image`), and extracts despiked, gap-filled FTV surface reflectance composites across `['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2']` for every target period.
+2.  The function validates that all configured periods use compatible 30 m harmonized sensors (`L4_SR`–`L9_SR`), resolves a continuous annual stack (auto-padding to at least `min_years=6` consecutive years, `>= 3` minimum), builds annual median composites with optional BRDF, topographic, and cross-sensor RMA corrections, prepends an inverted segmentation driver band (`driver_index`: `'NBR'` \[default\], `'NDVI'`, or `'NDMI'`), executes LandTrendr (or loads a pre-exported `lt_image`), and extracts despiked, gap-filled FTV surface reflectance composites across `['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2']` for every target period.
 
 3.  For pipeline-level orchestration, automatic fallback behavior on incompatible sensors, and pixel-level trajectory visualization, see @sec-mt-temporal-segmentation and @sec-mt-plot-trajectory.
 

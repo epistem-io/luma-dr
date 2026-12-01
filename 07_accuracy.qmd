@@ -2,12 +2,12 @@
 
 # Module Overview {.unnumbered}
 
-This module performs a comprehensive thematic accuracy assessment of single-period and multiyear (@sec-module-9) land cover maps using independent ground reference data. The framework for this module is based on *Good Practices for Estimating Area and Assessing Accuracy of Land Change* by [Olofsson et al. (2014)](https://doi.org/10.1016/j.rse.2014.02.015), adapting its sampling design and analysis components (response design protocols for field data collection are not yet supported). Module 7 supports multitemporal thematic accuracy assessment across `N >= 2` periods and pre- versus post-correction accuracy comparison to evaluate post-classification consistency corrections (@sec-mt-post-classification).
+This module performs a comprehensive thematic accuracy assessment of single-period and multiyear (@sec-module-9) land cover maps using independent ground reference data. The framework for this module is based on *Good Practices for Estimating Area and Assessing Accuracy of Land Change* by @olofsson_good_2014, adapting its sampling design and analysis components (response design protocols for field data collection are not yet supported). Module 7 supports multitemporal thematic accuracy assessment across `N >= 2` periods and pre- versus post-correction accuracy comparison to evaluate post-classification consistency corrections (@sec-mt-post-classification).
 
 # Input {.unnumbered}
 
 | Name of input | Input type | Details |
-|----------------------|-----------------------|-----------------------|
+|-----------------------|------------------------|------------------------|
 | Ground Reference dataset(s) | User's input | Single-period or per-period ground reference data (shapefile, `.geojson`, `.gpkg`, `.kml`, GeoDataFrame, `ee.FeatureCollection`, or Earth Engine asset ID) |
 | Assessment parameters | User's input | Optional spatial scale (`scale=30` m), confidence level (`confidence=0.95`), class field (`class_property`), and `required_periods` for multitemporal workflows |
 | Classified LULC map(s) | Input from Other Modules | Single-period map from @sec-module-6 or multiyear maps from @sec-module-9 |
@@ -38,7 +38,7 @@ This workflow consist of two steps, steps, namely sample size calculation and sa
 
 #### **Sample Size Calculation**
 
-Sample size calculation for stratified random sample is calculated using the formula provided by [Cochran (1977, Eq. (5.25))](https://scholar.google.com/scholar_lookup?title=Sampling%20techniques&publication_year=1977&author=W.G.%20Cochran). The samples are proportionally allocated for each strata (class), resulting in balance sample allocation. The key steps for sample size calculation is as follows:
+Sample size calculation for stratified random sample is calculated using the formula provided by @cochran_sampling_1977 [Eq. 5.25]. The samples are proportionally allocated for each strata (class), resulting in balance sample allocation. The key steps for sample size calculation is as follows:
 
 1.  Calculate stratum standard deviation:
 
@@ -225,6 +225,7 @@ This sub-step does not involve any operations from Luma Geospatial Engine.
     ::: callout-important
     **Error Handling Notification**
 
-    -   `run_multitemporal_assessment()` raises a `ValueError` if any period in `required_periods` is missing from `maps_by_period` or lacks ground-truth data in `validation_by_period`.
-    -   `compare_accuracy()` raises a `ValueError` if either `raw_results` or `corrected_results` contains an `'error'` entry.
+    `run_multitemporal_assessment()` raises a `ValueError` if any period in `required_periods` is missing from `maps_by_period` or lacks ground-truth data in `validation_by_period`.
+
+    `compare_accuracy()` raises a `ValueError` if either `raw_results` or `corrected_results` contains an `'error'` entry.
     :::
