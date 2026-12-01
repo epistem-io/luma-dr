@@ -1,22 +1,26 @@
-# Sample Data Generation {#sec-module-3}
+# Sample Data Generation and Management {#sec-module-3}
 
 # Module Overview {.unnumbered}
 
-To be developed.
+This module manages training sample data for supervised LULC classification across both single-period (@sec-module-6) and multiyear (@sec-module-9) workflows. It loads user-supplied training samples from local shapefiles, GeoDataFrames, or Google Earth Engine `FeatureCollection` assets; standardizes coordinate reference systems (`EPSG:4326`); filters samples spatially to the Area of Interest (@sec-module-1); validates class labels against the classification scheme (@sec-module-2); checks per-class sample sufficiency; and supports stratified train/validation splitting. For multiyear workflows, it also validates `1`-or-`N` per-period training datasets and automatically routes downstream modules into either **Model Transfer** or **Batch** mode.
 
 # Input {.unnumbered}
 
 | Name of input | Input Type | Details |
 |------------------------|------------------------|------------------------|
-| User's sample data | User's Input |  |
+| User's sample data | User's Input | Single-period or per-period training datasets (`.shp` file path, Earth Engine asset ID `users/` or `projects/`, `GeoDataFrame`, or `ee.FeatureCollection`) |
+| Multitemporal training options | User's Input | Optional `period_order`, `reference_period` (default `'baseline'`), `class_field`, `use_class_ids=True`, and `min_samples=20` when validating training data across `N >= 2` periods (@sec-module-9) |
 | Default sample data | System's Input | RESTORE+ sample data |
-| LULC classification class table | Input from Other Modules | Output from Module 2 |
-| AOI | Input from Other Modules | Output from Module 1 |
-| Near-cloud free satellite imagery | Input from Other Modules | Output from Module 1 |
+| LULC classification class table | Input from Other Modules | Output from @sec-module-2 |
+| AOI | Input from Other Modules | Output from @sec-module-1 |
+| Near-cloud free satellite imagery | Input from Other Modules | Output from @sec-module-1 |
 
 # Output {.unnumbered}
 
-Statistical analyses of the sample data.
+1.  Validated, CRS-standardized (`EPSG:4326`), AOI-filtered training dataset(s) and validation report (`total_points`, `valid_points`, `points_after_class_filter`, `invalid_classes`, `insufficient_samples`, and `warnings`).
+2.  Per-class sample summary and sufficiency tables (`summary_df`, `total_samples`, and `insufficient_df`).
+3.  Stratified training and validation partitions (when splitting via `SplitTrainData.SplitProcess()`).
+4.  Multitemporal training payload (`mode`, `reference_period`, `period_order`, `provided_periods`, `training_by_period`, and `validation_summary`) routing downstream modules into `'model_transfer'` or `'batch'` mode (@sec-module-9).
 
 # Process {.unnumbered}
 
@@ -57,20 +61,20 @@ The original stratified sampling algorithm made sequential `.getInfo()` calls 
     `sample_data.SyncTrainData.SetClassField():` Set the class name field for sample data.
     :::
 
-2.  The system validates class labels in the sample dataset by filtering out class values that do not exist in the classification scheme from [Module 2](@sec-module-2), and updates the sample data and validation report accordingly.
+2.  The system validates class labels in the sample dataset (supporting both `GeoDataFrame` and `ee.FeatureCollection` inputs) by filtering out class values that do not exist in the classification scheme from @sec-module-2—matching against `landcover_df['ID']` when `use_class_ids=True` or `landcover_df['LULC_Type']` when `use_class_ids=False`—and updates the sample data and validation report accordingly.
 
     ::: callout-tip
     ## Related Functions
 
-    `sample_data.SyncTrainData.ValidClass():` Validate classes in sample data.
+    `sample_data.SyncTrainData.ValidClass():` Validates class labels in a `GeoDataFrame` or `ee.FeatureCollection` against the classification scheme and filters out invalid classes.
     :::
 
-3.  The system checks the number of sample data for each class. The minimum required sample size per class is currently hard-coded at 20.
+3.  The system checks the number of sample data for each class. The minimum required sample size per class defaults to `min_samples=20`.
 
     ::: callout-tip
     ## Related Functions
 
-    `sample_data.SyncTrainData.CheckSufficiency():` Check if there are sufficient samples per class.
+    `sample_data.SyncTrainData.CheckSufficiency():` Checks whether each class meets the minimum sample count (`min_samples=20`) and records under-represented classes in `insufficient_samples`.
     :::
 
 4.  The system filters the training samples so only those that spatially overlap the AOI remain, updates validation counts, and records warnings if AOI filtering fails.
@@ -78,7 +82,7 @@ The original stratified sampling algorithm made sequential `.getInfo()` calls 
     ::: callout-tip
     ## Related Functions
 
-    `sample_data.SyncTrainData.FilterTrainAoi():` Check if there are sufficient samples per class.
+    `sample_data.SyncTrainData.FilterTrainAoi():` Spatially filters `GeoDataFrame` training samples against the AOI using an `'intersects'` spatial join, reprojecting CRS if needed and deduplicating multi-polygon overlaps.
     :::
 
 5.  The system generates a summary table of the user's uploaded sample data. The summary includes:
@@ -92,7 +96,39 @@ The original stratified sampling algorithm made sequential `.getInfo()` calls 
     ::: callout-tip
     ## Related Functions
 
-    `sample_data.SyncTrainData.TrainDataRaw():` Check if there are sufficient sample data per class.
+    `sample_data.SyncTrainData.TrainDataRaw():` Compiles the per-class sample summary DataFrame (`ID`, `LULC_class`, `Sample_Count`, `Percentage`), total sample count, and insufficient-class diagnostic table (`< 20` samples).
+    :::
+
+## Multitemporal Training Data Handling and Mode Routing {#sec-multitemporal-sample-data}
+
+For multiyear LULC workflows across `N >= 2` periods (@sec-module-9, @sec-mt-training-mode), Module 3 validates per-period training sources against a shared classification scheme and automatically determines whether downstream modules run in **Model Transfer** or **Batch** mode:
+
+1.  **Accepted Per-Period Sources**: The system accepts a `training_sources` dictionary keyed by period label (`period_order`), where each period's entry may be a local shapefile path (`.shp`), an Earth Engine asset ID (`users/` or `projects/`), a `GeoDataFrame`, an `ee.FeatureCollection`, or `None`.
+
+2.  **Automatic Workflow Mode Detection**:
+
+    -   **Model Transfer (`mode='model_transfer'`)**: Selected when only `reference_period` (default `'baseline'`) contains non-empty training data.
+    -   **Batch (`mode='batch'`)**: Selected when every period in `period_order` contains non-empty training data.
+
+3.  **Per-Period Standardization and Validation**: For each provided period, the system loads the source (invoking `LoadTrainData()` with `raise_on_error=True` for file/asset paths), normalizes `GeoDataFrame` CRS to `EPSG:4326`, resolves `class_field` (auto-detecting `'class_id'` or `'kelas'` for GeoDataFrames, or `'class_id'`, `'ID_Kelas'`, `'kelas'`, `'ID'` for `ee.FeatureCollection`), filters samples to the AOI (`filterBounds()` for `ee.FeatureCollection`, `FilterTrainAoi()` for `GeoDataFrame`), validates labels against `landcover_df` via `ValidClass(use_class_ids=use_class_ids)`, and flags classes below `min_samples` (default `20`, via `CheckSufficiency()` for GeoDataFrames or server-side `aggregate_histogram()` for `ee.FeatureCollection`).
+
+    ::: callout-tip
+    ## Related Function
+
+    `sample_data.SyncTrainData.LoadMultitemporalTrainData()`: Loads and validates `1`-or-`N` per-period training datasets against `landcover_df` and `aoi_geometry`, returning `{'mode', 'reference_period', 'period_order', 'provided_periods', 'training_by_period', 'validation_summary'}`.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `LoadMultitemporalTrainData()` raises a `ValueError` if:
+
+    -   `training_sources` is empty or not a dictionary, or `period_order` contains fewer than 2 periods.
+    -   `training_sources` contains period labels absent from `period_order`, or `reference_period` is not in `period_order`.
+    -   No periods have training data, a single dataset is provided for a period other than `reference_period`, or partial training data is provided (neither 1 reference period nor all `N` periods).
+    -   An unsupported training source type is supplied, or an explicit `class_field` is not found in an `ee.FeatureCollection`'s properties.
+
+    File or Earth Engine asset loading errors are also re-raised directly (`raise_on_error=True`).
     :::
 
 ## User Use Default Classification Scheme
