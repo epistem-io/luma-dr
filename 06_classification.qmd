@@ -69,7 +69,7 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
 
 2.  **Soft (Probabilistic) Classification**: Produces per-class probability layers scaled by `probability_scale` (default `100`, rounded to byte), optionally appending argmax `classification` and maximum-probability `confidence` bands (`include_final_map=True`). Two engines are supported:
 
-    -   **One-versus-rest (OVR) `'ovr'`** : Trains one binary `PROBABILITY` Random Forest classifier per class (target class = `1`, all others = `0`).
+    -   **One-versus-rest (OVR) `'ovr'`** : Trains one binary `PROBABILITY` Random Forest classifier per class (target class = `1`, all others = `0`). For further reading, see @Saah_2020
     -   **Direct Multiprobability (`'multiprobability'`**): Trains a single `smileRandomForest` with `setOutputMode('MULTIPROBABILITY')`, flattens the probability array into named bands, and returns a single transferable `ee.Classifier`. This mode is use for multitemporal analysis, since it is more cost effective and faster compared to OVR.
 
 3.  **Probability Band Naming**: When Module 2 `class_names` (dict, DataFrame, or class-dict list) are provided, class names are sanitized into band names (`prob_<Class_Name>`, e.g., *`prob_Hutan_Lahan_Kering`*) otherwise bands default to `prob_<id>`.
@@ -129,9 +129,9 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
     `classification.Generate_LULC.get_feature_importance()`: Extracts and returns model feature importance as a sorted DataFrame, with optional equal-weight fallback.
     :::
 
-2.  When validation data are available, the system evaluates the trained classifier against the held-out test set, returning `overall_accuracy`, `kappa`, per-class `precision`, `recall`, `f1_scores`, `gmean_per_class`, `overall_gmean`, `confusion_matrix`, `actual_class_ids`, and `predicted_class_ids`.
+2.  When validation data are available, the system evaluates the trained classifier against the held-out test set, returning `overall_accuracy`, `kappa`, per-class `precision`, `recall`, `f1_scores`, `gmean_per_class`, `overall_gmean`, `confusion_matrix`, `actual_class_ids`, and `predicted_class_ids` (see @sec-thematic-accuracy-assessment for metric formulas, including per-class and overall G-mean).
 
-3.  For `MULTIPROBABILITY` classifiers, setting `include_log_loss=True` additionally computes server-side **multi-class cross-entropy loss metric (Log Loss)** (`eps=1e-6`), measuring raw probability calibration without hardening labels, especially valuable when downstream HMM post-classification consistency analysis (@sec-mt-post-classification) consumes log-probabilities. A client-side NumPy equivalent (`compute_log_loss_from_arrays()`) is also provided for array-based calibration diagnostics.
+3.  For `MULTIPROBABILITY` classifiers, setting `include_log_loss=True` additionally computes server-side **multi-class cross-entropy loss (Log Loss)** (`eps=1e-6`; see @sec-thematic-accuracy-assessment for the formula), measuring raw probability calibration without hardening labels—especially valuable when downstream HMM post-classification consistency analysis (@sec-mt-post-classification) consumes log-probabilities. A client-side NumPy equivalent (`compute_log_loss_from_arrays()`) is also provided for array-based calibration diagnostics.
 
     ::: callout-tip
     ## Related Functions

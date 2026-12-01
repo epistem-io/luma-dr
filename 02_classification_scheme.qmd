@@ -2,7 +2,7 @@
 
 # Module Overview {.unnumbered}
 
-This module prompt the user to define the list of land cover or land use class which they're going to classified using the Luma platform. Luma supports user-defined classification schemes and default classification or templates for commonly used classification schemes.
+This module prompt the user to define the list of land cover or land use class which they're going to classified using the Luma platform. Luma supports user-defined classification schemes and default classification or templates for commonly used classification schemes. This module aim to extract unique class ID and class name from CSV file, define color codes, and use the value for downstream process.
 
 # Input {.unnumbered}
 
@@ -27,9 +27,9 @@ This module cannot be accessed if the system does not detect any saved satellite
 
 This sub-step does not involve any operations within the Luma Geospatial Engine.
 
-- If the user chooses to upload their own schema, the system proceeds to @sec-user-uploading-their-own-classification
-- If the user chooses to define the classification manually on the UI, the system proceeds to @sec-user-entering-the-classification-manually
-- If the user chooses a default classification scheme, the system proceeds to @sec-user-select-existing-lulc-template
+-   If the user chooses to upload their own schema, the system proceeds to @sec-user-uploading-their-own-classification
+-   If the user chooses to define the classification manually on the UI, the system proceeds to @sec-user-entering-the-classification-manually
+-   If the user chooses a default classification scheme, the system proceeds to @sec-user-select-existing-lulc-template
 
 ### User Uploading Their Own Classification Scheme {#sec-user-uploading-their-own-classification}
 
@@ -40,9 +40,9 @@ This sub-step does not involve any operations within the Luma Geospatial Engine.
 
     `classification_scheme.LULC_scheme_Manager.auto_detect_csv_columns()`: this function automatically detects the column headers. The set for the common naming conventions are currently hardcoded as the following:
 
-    - For ID: "id", "classid", "kode", "code"
-    - For class name: "classname", "class", "kelas", "name", "nama"
-    - For color code: "color", "colorcode", "warna", "colour", "hex", "palette"
+    -   For ID: "id", "classid", "kode", "code"
+    -   For class name: "classname", "class", "kelas", "name", "nama"
+    -   For color code: "color", "colorcode", "warna", "colour", "hex", "palette"
     :::
 
 2.  The system validates the uploaded `.csv` to ensure IDs are numeric and unique, applies a set of distinct colors if no color code was provided by the user. The user can change the color code manually.
