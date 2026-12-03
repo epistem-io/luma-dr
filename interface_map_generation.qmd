@@ -224,7 +224,7 @@ The user selects the area they want to map based on a drop down list of Indonesi
 
 **Overview**
 
-The user defines the time period for the land use and land cover map. The available options for time interval of the satellite imagery period are limited to yearly (a single year) or custom date range.
+The user defines the time period for the land use and land cover map. The available options for time interval of the satellite imagery period are yearly (a single year) and custom date range.
 
 ![](images/luma-int-screenshot/Step-1-2-Time-Period.png)
 
@@ -332,7 +332,7 @@ The user confirms default selection for satellite imagery source and the maximum
 
 4.  (GE) The system runs the topographic correction functions in @sec-input-spatial-image-parameters to mitigate the influence of rugged terrain on surface reflectance data.
 
-    **Input from Interface:** Landsat collections are selected.
+    **Input from Interface:** Satellite imagery collections are selected.
 
     **Outcome:** Continue to Process 5.
 
@@ -799,42 +799,27 @@ The user uploads their existing sample data in `.zip` file format.
     - A pink box indicating the uploaded file with its file size appears with a delete button, if clicked, continue to the beginning of @sec-map-generation-sample-data.
     - A summary table of Sample Data Summary with ID number, LULC class name, color class, number of samples, and buttons to view each class appears.
     - All sample points appear in the map canvas with each chosen color.
+    - "Next" button is activated; if clicked, continue to Process 4.
 
-4.  (Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.
+4.  (Interface) The system records the user's input and shows the summary of Step 3.
 
-    **Input from User:** The user clicks on the "Check Score" button to know their sample data quality.
-
-    **Outcome:** Continue to Process 5.
-
-5.  (GE) The system conducts the separability analysis by running the functions in @sec-module-4.
-
-    **Input from Interface:** Verified `.zip` file.
-
-    **Outcome:** The system displays a highlight of separability category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed. Continue to Process 6.
-
-6.  (Interface) The system returns the sample data quality result.
-
-    **Input from GE:** Sample data quality analysis result.
+    **Input from User:** The user clicks "Next" button.
 
     **Outcome:**
 
-    - Training Data Quality result appears, with its category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed.
-    - The user can choose several paths:
-      - Delete the uploaded file; all input in @sec-map-generation-upload-sample-data is deleted and continue to the beginning of @sec-map-generation-sample-data.
-      - On Screen Sampling:
-        - Single Point Input; continue to @sec-map-generation-single-point.
-        - Bulk Point Input; continue to @sec-map-generation-bulk-point.
-      - Next; continue to @sec-map-generation-parameters.
+    - A pink box appears, showing the summary of Step 3 including the source of sample data user selected, uploaded file name, and total samples.
 
-    ![](images/luma-int-screenshot/Step-3-separability.png)
+    - Recorded classes table is shown under the summary box.
 
-7.  (Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.
+    - Three buttons appear:
 
-    **Input from User:** The user clicks on the "Recheck Score" button.
+      - "Back" button; if clicked, continue to Process 5.
 
-    **Outcome:** Continue to Process 5.
+      - "Edit samples" button; if clicked, continue to Process 4.
 
-8.  (Interface) The system saves all input.
+      - "Next" button; if clicked, continue to @sec-map-generation-parameters.
+
+5.  (Interface) The system saves all input.
 
     **Input from User:** The user clicks on the "Back" (chevron) button.
 
@@ -894,42 +879,31 @@ The user adds a point and assigns its corresponding land use and land cover clas
 
     **Input from User:** The user clicks on "End Pointing" button.
 
-    **Outcome:** The user is redirected to @sec-map-generation-oss with Sample Data Summary table and "Training Data Score Check" button enabled.
+    **Outcome:**
 
-3.  (Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.
+    - The user is redirected to @sec-map-generation-oss with Sample Data Summary table and "Training Data Score Check" button enabled; if clicked, continue to @sec-map-generation-separability-analysis.
 
-    **Input from User:** The user clicks on the "Check Score" button to know their sample data quality.
+    - "Next" button is activated; if clicked, continue to Process 3.
 
-    **Outcome:** Continue to Process 4.
+3.  (Interface) The system records the user's input and shows the summary of Step 3.
 
-4.  (GE) The system conducts the separability analysis by running the functions in @sec-module-4.
-
-    **Input from Interface:** Sampe dataset.
-
-    **Outcome:** The system displays a highlight of separability category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed. Continue to Process 5.
-
-5.  (Interface) The system returns the sample data quality result.
-
-    **Input from GE:** Sample data quality analysis result.
+    **Input from User:** The user clicks "Next" button.
 
     **Outcome:**
 
-    - Training Data Quality result appears, with its category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed.
-    - The user can choose several paths:
-      - Delete the uploaded file; all input in @sec-map-generation-upload-sample-data is deleted and continue to the beginning of @sec-map-generation-sample-data.
-      - On Screen Sampling:
-        - Single Point Input; continue to @sec-map-generation-single-point.
-        - Bulk Point Input; continue to @sec-map-generation-bulk-point.
-      - Upload Sample Data; continue to @sec-map-generation-upload-sample-data.
-      - Next; continue to @sec-map-generation-parameters.
+    - A pink box appears, showing the summary of Step 3 including the source of sample data user selected, points added on the map, and total samples and classes.
 
-6.  (Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.
+    - Recorded classes table is shown under the summary box.
 
-    **Input from User:** The user clicks on the "Recheck Score" button.
+    - Three buttons appear:
 
-    **Outcome:** The user is redirected to Process 4.
+      - "Back" button; if clicked, continue to Process 4.
 
-7.  (Interface) The system saves all input.
+      - "Edit samples" button; if clicked, continue to Process 2.
+
+      - "Next" button; if clicked, continue to @sec-map-generation-parameters.
+
+4.  (Interface) The system saves all input.
 
     **Input from User:** The user clicks on the "Back" (chevron) button.
 
@@ -966,42 +940,31 @@ The user adds multiple points (up to 10 points) at once and assigns the same lan
 
     **Input from User:** The user clicks on "End Pointing" button.
 
-    **Outcome:** The user is redirected to @sec-map-generation-oss with Sample Data Summary table and "Training Data Score Check" button enabled.
+    **Outcome:**
 
-3.  (Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.
+    - The user is redirected to @sec-map-generation-oss with Sample Data Summary table and "Training Data Score Check" button enabled; if clicked, continue to @sec-map-generation-separability-analysis.
 
-    **Input from User:** The user clicks on the "Check Score" button to know their sample data quality.
+    - "Next" button is activated; if clicked, continue to Process 3.
 
-    **Outcome:** Continue to Process 4.
+3.  (Interface) The system records the user's input and shows the summary of Step 3.
 
-4.  (GE) The system conducts the separability analysis by running the functions in @sec-module-4.
-
-    **Input from Interface:** Sampe dataset.
-
-    **Outcome:** The system displays a highlight of separability category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed. Continue to Process 5.
-
-5.  (Interface) The system returns the sample data quality result.
-
-    **Input from GE:** Sample data quality analysis result.
+    **Input from User:** The user clicks "Next" button.
 
     **Outcome:**
 
-    - Training Data Quality result appears, with its category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed.
-    - The user can choose several paths:
-      - Delete the uploaded file; all input in @sec-map-generation-upload-sample-data is deleted and continue to the beginning of @sec-map-generation-sample-data.
-      - On Screen Sampling:
-        - Single Point Input; continue to @sec-map-generation-single-point.
-        - Bulk Point Input; continue to @sec-map-generation-bulk-point.
-      - Upload Sample Data; continue to @sec-map-generation-upload-sample-data.
-      - Next; continue to @sec-map-generation-parameters.
+    - A pink box appears, showing the summary of Step 3 including the source of sample data user selected, points added on the map, and total samples and classes.
 
-6.  (Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.
+    - Recorded classes table is shown under the summary box.
 
-    **Input from User:** The user clicks on the "Recheck Score" button.
+    - Three buttons appear:
 
-    **Outcome:** The user is redirected to Process 4.
+      - "Back" button; if clicked, continue to Process 4.
 
-7.  (Interface) The system saves all input.
+      - "Edit samples" button; if clicked, continue to Process 2.
+
+      - "Next" button; if clicked, continue to @sec-map-generation-parameters.
+
+4.  (Interface) The system saves all input.
 
     **Input from User:** The user clicks on the "Back" (chevron) button.
 
@@ -1014,6 +977,62 @@ The user adds multiple points (up to 10 points) at once and assigns the same lan
 **Overview**
 
 This feature is coming soon.
+
+## Step 3.c: Separability Analysis {#sec-map-generation-separability-analysis}
+
+**Overview**
+
+The user is given the option to run a separability analysis of their sample data.
+
+**Prerequisite to Occurring**
+
+1.  The user provided the sample data for land use and land cover classification in their mapping area through @sec-map-generation-upload-sample-data or @sec-map-generation-oss.
+
+**User Input to Interface**
+
+1.  Sample data through file upload or on-screen sampling.
+
+**Process**
+
+1.  (Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.
+
+    **Input from User:** The user clicks on the "Check Score" button to know their sample data quality.
+
+    **Outcome:** Continue to Process 2.
+
+2.  (GE) The system conducts the separability analysis by running the functions in @sec-module-4.
+
+    **Input from Interface:** Verified `.zip` file.
+
+    **Outcome:** The system displays a highlight of separability category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed. Continue to Process 3.
+
+3.  (Interface) The system returns the sample data quality result.
+
+    **Input from GE:** Sample data quality analysis result.
+
+    **Outcome:**
+
+    - Training Data Quality result appears, with its category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed.
+    - The user can choose several paths:
+      - Delete the uploaded file; all input in @sec-map-generation-upload-sample-data is deleted and continue to the beginning of @sec-map-generation-sample-data.
+      - On Screen Sampling:
+        - Single Point Input; continue to @sec-map-generation-single-point.
+        - Bulk Point Input; continue to @sec-map-generation-bulk-point.
+      - Next; continue to @sec-map-generation-parameters.
+
+    ![](images/luma-int-screenshot/Step-3-separability.png)
+
+4.  (Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.
+
+    **Input from User:** The user clicks on the "Recheck Score" button.
+
+    **Outcome:** Continue to Process 2.
+
+5.  (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on the "Back" (chevron) button.
+
+    **Outcome:** The panel of @sec-map-generation-lulc-classification summary table of recorded classes is being shown. The user has to click the "Next" button to go back to the last edited panel in @sec-map-generation-sample-data.
 
 # Step 4: Customize Mapping Parameters {#sec-map-generation-parameters}
 
@@ -1033,7 +1052,7 @@ The user is prompted to select the predictors currently supported by Luma Geospa
 
 **Overview**
 
-The user selects the predictors currently supported by Luma Geospatial Engine by using check boxes.
+System recommends predictor selection based on availability and optimized selection. The user further selects the predictors (accepting recommended selection or adding/removing certain predictors) currently supported by Luma Geospatial Engine by using check boxes.
 
 ![](images/luma-int-screenshot/Step-4-2-1-Default-Predictors.png)
 
@@ -1043,7 +1062,7 @@ The user selects the predictors currently supported by Luma Geospatial Engine by
 
 **User Input to Interface**
 
-1.  The user selects the predictors by using check boxes.
+1.  The user confirms optimized predictor selection or further removing/adding certain predictors by using check boxes.
 
 **Process**
 
@@ -1101,11 +1120,11 @@ This feature is coming soon.
 
 ![](images/luma-int-screenshot/Step-4-2-2-Upload-Predictors.png)
 
-## Step 4.2: Predictor Selection Quality
+### Step 4.1.c: Predictor Selection Quality
 
 **Overview**
 
-The user is prompted to run the second separability analysis to generate a new score with the selected predictors as additional information from previous separability analysis ran in @sec-map-generation-sample-data.
+The user is prompted to run the second separability analysis with the selected predictors as additional information from previous separability analysis ran in @sec-map-generation-sample-data.
 
 **Prerequisite to Occurring**
 
@@ -1123,7 +1142,7 @@ The user is prompted to run the second separability analysis to generate a new s
 
     **Input from User:** The user clicks ”Predictor Selection Quality”.
 
-    **Outcome:** The “Re-check score” button enabled on the right column.
+    **Outcome:** The “Check score” button enabled on the right column for running the second separability analysis.
 
 2.  (Interface) The system requests execution of separability analysis for predictor selection.
 
@@ -1309,9 +1328,9 @@ On the stepper worded “Your map”, the user is shown the map generated on the
 
     **Outcome:**
 
-    -  The map canvas shows the generated map with the class colors activated.
+    - The map canvas shows the generated map with the class colors activated.
 
-    -  The system generates results for @sec-map-generation-model-accuracy-assessment and @sec-map-generation-lulc-composition, and activates @sec-map-generation-thematic-accuracy-assessment.
+    - The system generates results for @sec-map-generation-model-accuracy-assessment and @sec-map-generation-lulc-composition, and activates @sec-map-generation-thematic-accuracy-assessment.
 
 ## Step 5.a: Model Accuracy Assessment {#sec-map-generation-model-accuracy-assessment}
 
@@ -1561,7 +1580,7 @@ Once logged in, the user can share their generated map to another person with an
 
 **Process**
 
-1.  (Interface) The system sends and email to the recipient containing the exported LULC map with a download link.
+1.  (Interface) The system sends an email to the recipient containing the exported LULC map with a download link.
 
     **Input from User:** The user input recipient's name and email address.
 
@@ -1594,3 +1613,25 @@ The user can improve the accuracy of their generated map in two ways: by resetti
     **Input from User:** The user clicks on ”Reset Parameters”.
 
     **Outcome:** The panel returns to the beginning of @sec-map-generation-parameters, with all selected predictors still checked, and displays a message explaining that the user is in Improvement Mode.
+
+## Feature 5: Donwload PDF Report
+
+**Overview**
+
+The user can download a PDF report of the map generated with the analysis in English or Bahasa Indonesia.
+
+![](images/luma-int-screenshot/Feature-5-Download-PDF-report.png)
+
+**Process**
+
+1.  (Interface) A pop up window showing two language options to download the report.
+
+    **Input from User:** The user clicks "Download PDF report".
+
+    **Outcome:** A pop up window showing English or Bahasa Indonesia as language options for the user to download the report.
+
+2.  (Interface) The system sends an email containing the PDF report.
+
+    **Input from User:** The user chose the language they want the report in and clicked "Download PDF report".
+
+    **Outcome:** The user receives an email from [webdev\@epistem.io](mailto:webdev@epistem.io) containing a PDF of the generated report.
