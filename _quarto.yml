@@ -25,13 +25,14 @@ book:
       - 06_classification.qmd
       - 07_accuracy.qmd
       - placeholders/module08_placeholder.qmd
+      - 09_multitemporal.qmd
     # - summary.qmd
-    # - references.qmd
     - part: "Luma Interface"
       chapters:
       - interface_map_generation.qmd
       - interface_change_analysis.qmd
       - interface_collaborative_mapping.qmd
+    - references.qmd
   sidebar:
     logo: images/epistem_logo_color.png
     search: true
@@ -43,6 +44,7 @@ book:
       - icon: github
         href: https://github.com/epistem-io/luma-stack
 bibliography: references.bib
+suppress-bibliography: true
 
 format:
   html:
