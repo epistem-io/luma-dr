@@ -67,7 +67,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-6508b1f30742097208258cf9a2e21801.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd437c11ef914449285a5c26e0daa494.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -286,7 +286,11 @@ div.csl-indent {
   <li><a href="#sec-selection-of-predictors" id="toc-sec-selection-of-predictors" class="nav-link" data-scroll-target="#sec-selection-of-predictors"><span class="header-section-number">5.1</span> Predictor Availability Check and Selection</a></li>
   <li><a href="#predictor-computation" id="toc-predictor-computation" class="nav-link" data-scroll-target="#predictor-computation"><span class="header-section-number">5.2</span> Predictor Computation</a></li>
   <li><a href="#predictors-visualization-and-analysis" id="toc-predictors-visualization-and-analysis" class="nav-link" data-scroll-target="#predictors-visualization-and-analysis"><span class="header-section-number">5.3</span> Predictors Visualization and Analysis</a></li>
-  <li><a href="#semi-automatic-predictor-selection-optimization" id="toc-semi-automatic-predictor-selection-optimization" class="nav-link" data-scroll-target="#semi-automatic-predictor-selection-optimization"><span class="header-section-number">5.4</span> Semi Automatic Predictor Selection Optimization</a></li>
+  <li><a href="#semi-automatic-predictor-selection-and-recommendation" id="toc-semi-automatic-predictor-selection-and-recommendation" class="nav-link" data-scroll-target="#semi-automatic-predictor-selection-and-recommendation"><span class="header-section-number">5.4</span> Semi Automatic Predictor Selection and Recommendation</a>
+  <ul class="collapse">
+  <li><a href="#rfe-gee" id="toc-rfe-gee" class="nav-link" data-scroll-target="#rfe-gee"><span class="header-section-number">5.4.1</span> RFE-GEE</a></li>
+  <li><a href="#rfe-cv" id="toc-rfe-cv" class="nav-link" data-scroll-target="#rfe-cv"><span class="header-section-number">5.4.2</span> RFE-CV</a></li>
+  </ul></li>
   </ul></li>
   </ul>
 </nav>
@@ -595,17 +599,19 @@ div.csl-indent {
 </div></li>
 </ol>
 </section>
-<section id="semi-automatic-predictor-selection-optimization" class="level2" data-number="5.4">
-<h2 data-number="5.4" class="anchored" data-anchor-id="semi-automatic-predictor-selection-optimization"><span class="header-section-number">5.4</span> Semi Automatic Predictor Selection Optimization</h2>
-<p>Evaluating the user’s predictor selection is crucial step in determining the best combination of predictors that resulted in the optimal model performance. This approach is more commonly known as feature engineering in machine learning terminology. One of the commonly use feature engineering approach is Recursive Feature Elimination (RFE). RFE applied a backward step-wise selection process to find optimal combination of predictors based on its contribution to the model. The RFE starts with training the model with all input predictors and discards the weakest predictor one iteration at a time, while re-evaluating their importance after each removal. The workflow for RFE is shown in the figure below:</p>
+<section id="semi-automatic-predictor-selection-and-recommendation" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="semi-automatic-predictor-selection-and-recommendation"><span class="header-section-number">5.4</span> Semi Automatic Predictor Selection and Recommendation</h2>
+<p>Luma GE provides recommendations for ideal predictor selection using a commonly used feature engineering approach, namely Recursive Feature Elimination (RFE) and Recursive Feature Elimination with Cross-Validation (RFECV). RFE/RFECV applies a backward step-wise selection process to find the optimal combination of predictors based on their contribution to the model. It starts by training the model with all input predictors and discards the weakest predictor(s) iteratively while re-evaluating feature importance after each removal. Luma GE supports RFE natively via Earth Engine server-side computation (<code>RFEGEE</code>) as well as a local pure-Python implementation (<code>RFE_CV</code>). The workflow for RFE is shown in the figure below:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/mermaid-diagram-puZdu9ynov1fOuPM-30oF-low.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="710"></p>
 </figure>
 </div>
+<section id="rfe-gee" class="level3" data-number="5.4.1">
+<h3 data-number="5.4.1" class="anchored" data-anchor-id="rfe-gee"><span class="header-section-number">5.4.1</span> RFE-GEE</h3>
 <ol type="1">
 <li><p>Input validation</p>
-<p>Prior to running the RFE, Luma-GE is design to perform input validation checks just in case a missing parameter is detected. If the input is invalid, provide informative error messages. The invalid input includes missing data (training or testing) or missing ancillary predictors. If the input is valid, proceed with RFE calculation</p>
+<p>Prior to running RFE, Luma-GE performs input validation checks to detect invalid or missing parameters and raise informative error messages. Checked inputs include training data (<code>ee.FeatureCollection</code>), optional test data (<code>ee.FeatureCollection</code>, required when <code>track_accuracy=True</code>), minimum number of features to select (<code>&gt;= 1</code> and <code>&lt;= len(features)</code>), and elimination <code>step</code> (<code>&gt; 0</code>). If all inputs are valid, the RFE workflow proceeds.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -616,17 +622,18 @@ div.csl-indent {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>predictor.RFEGEE.validate_inputs():</code>validate all input require for RFE calculations, namely: training data (<code>FeatureCollection</code>), test data (<code>FeatureCollection</code>), number of feature selected (&gt;1), and predictors (<code>ee.Image</code>)</p>
+<p><code>predictor.RFEGEE._validate_inputs()</code>: Validate all inputs required for <code>RFEGEE</code> calculations, namely: <code>training_data</code> (<code>ee.FeatureCollection</code>), <code>test_data</code> (<code>ee.FeatureCollection</code> or <code>None</code>), <code>n_features_to_select</code> (<code>&gt;= 1</code>), and <code>step</code> (<code>&gt; 0</code>).</p>
 </div>
 </div></li>
-<li><p>Default RFE configuration</p>
+<li><p>Default RFE-GEE configuration</p>
 <ul>
-<li>Minimum feature to select: 10</li>
-<li>Minimum random forest tree: 100</li>
-<li>Training data (for RFE): 70% of user input</li>
-<li>Test data (for RFE): 30% of user input</li>
+<li>Minimum features to select (<code>n_features_to_select</code>): <code>max(1, len(features) // 2)</code> (half of the input features, minimum 1)</li>
+<li>Number of Random Forest trees (<code>n_trees</code>): <code>50</code></li>
+<li>Step size (<code>step</code>): <code>1</code> (supports fixed integer, fractional float, or <code>adaptive=True</code>)</li>
+<li>Auto-select optimal subset (<code>auto_select</code>): <code>True</code> (when <code>track_accuracy=True</code>)</li>
+<li>Track validation accuracy (<code>track_accuracy</code>): <code>False</code> (requires <code>test_data</code> when enabled)</li>
 </ul>
-<p>Since Earth Engine did not have default feature selection algorithm, the Luma GE create looping mechanism that train random forest classifier and return feature importance ranking and accuracy of the model for each iterations. The code is inspired by similar approach by <a href="https://github.com/DanGeospatial/GEE_Wetland_Classification">this github repository</a></p></li>
+<p>Since Earth Engine does not provide a built-in feature selection algorithm, Luma GE implements an iterative loop that trains a Random Forest classifier (<code>ee.Classifier.smileRandomForest</code>) and retrieves variable importance (and optionally test accuracy) at each iteration. The implementation is inspired by <a href="https://github.com/DanGeospatial/GEE_Wetland_Classification">this GitHub repository</a>.</p></li>
 </ol>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -638,13 +645,13 @@ div.csl-indent {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>predictor.RFEGEE._train_classifier()</code> : core function to perform random forest classification with default configuration.</p>
-<p><code>predictor.RFEGEE._get_importance_and_accuracy()</code> :Retrieve feature importance test accuracy in a single round-trip to the Earth Engine servers. Optimizing the time required for finish the entire RFE.</p>
-<p><code>predictor.RRGEE._adaptive_step()</code> : fallback mechanism to reduce API calls in case computational loads become larger.</p>
-<p><code>predictor.RFGEE.fit()</code>: function to conduct the complete workflow for the entire RFE, including train classifier and calling model importance and its accuracy.</p>
+<p><code>predictor.RFEGEE._train_classifier()</code>: Core method to train <code>ee.Classifier.smileRandomForest</code> on <code>training_data</code> using the active feature list.</p>
+<p><code>predictor.RFEGEE._get_importance_and_accuracy()</code>: Retrieve feature importance (from <code>classifier.explain()</code>) and optional test accuracy in a single <code>.getInfo()</code> round-trip to Earth Engine servers per iteration.</p>
+<p><code>predictor.RFEGEE._calculate_step()</code>: Calculate the number of features to drop in the current iteration; supports fixed integer steps, fractional steps, and <code>adaptive=True</code> (coarse halving when far from target, single-feature steps when near target).</p>
+<p><code>predictor.RFEGEE.fit()</code>: Conduct the complete RFE workflow, iterating through feature elimination, tracking importance and accuracy history, and auto-selecting the most parsimonious feature subset with peak accuracy when <code>track_accuracy=True</code> and <code>auto_select=True</code>.</p>
 </div>
 </div>
-<p>To optimize API calls in Earth Engine servers, the calculations is conducted using server-side computations, and only called after all iterations is complete. The result of RFE is visualize using graphic and tables, including the selected features, rank of eliminations, and accuracy curve. Currently, the user require to determine the number of selected predictors for RFE. Future development will optimize this features</p>
+<p>To optimize API calls to Earth Engine servers, importance and accuracy are bundled into a single <code>.getInfo()</code> call per iteration. The RFE results can be inspected and visualized using plots and tables, including the selected features, elimination rankings, and accuracy curve.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -655,12 +662,41 @@ div.csl-indent {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>predictor.RFEGEE.get_selected_features</code> Function to retrieve optimal predictors list based on RFE result</p>
-<p><code>predictor.RFEGEE.get_ranking</code> Function to rank importance of each predictors</p>
-<p><code>predictor.RFEGEE.plot_accuracy_curve</code> Plot the accuracy curve as each features is remove from original input features</p>
-<p><code>predictor.RFEGEE.plot_feature_rankings</code> Plot the feature/predictor importance from RFE calculations</p>
-<p><code>predictor.RFGEE.plot_rfe_summary</code> Create summary plot of accuracy curve and feature rankings</p>
-<p><code>predictor.RFEGEE.get_results_dataframe</code> Generate a dataframe of the corresponding accuracy and importance data</p>
+<p><code>predictor.RFEGEE.get_selected_features()</code>: Retrieve the list of selected predictor names based on the RFE result.</p>
+<p><code>predictor.RFEGEE.get_ranking()</code>: Return a dictionary mapping each feature to its rank (<code>1</code> = selected; higher rank = eliminated earlier).</p>
+<p><code>predictor.RFEGEE.get_support()</code>: Return a dictionary mapping each feature to a boolean indicating whether it was selected.</p>
+<p><code>predictor.RFEGEE.plot_accuracy_curve()</code>: Plot validation accuracy vs.&nbsp;number of features (requires <code>track_accuracy=True</code>).</p>
+<p><code>predictor.RFEGEE.plot_feature_rankings()</code>: Plot a horizontal bar chart of feature rankings (selected vs.&nbsp;eliminated).</p>
+<p><code>predictor.RFEGEE.plot_rfe_summary()</code>: Create a combined side-by-side summary plot of the accuracy curve and feature rankings.</p>
+<p><code>predictor.RFEGEE.get_results_dataframe()</code>: Generate a <code>pandas.DataFrame</code> containing feature rank, selection status, and final importance.</p>
+<p><code>predictor.RFEGEE.get_accuracy_dataframe()</code>: Generate a <code>pandas.DataFrame</code> containing the iteration-by-iteration feature count and accuracy history.</p>
+</div>
+</div>
+</section>
+<section id="rfe-cv" class="level3" data-number="5.4.2">
+<h3 data-number="5.4.2" class="anchored" data-anchor-id="rfe-cv"><span class="header-section-number">5.4.2</span> RFE-CV</h3>
+<p>One of the key drawbacks of <code>RFEGEE</code> is computation time, which can be slow due to repeated server-client round-trips to Earth Engine. To overcome this, Luma GE provides a local pure-Python implementation (<code>RFE_CV</code>) using <code>scikit-learn</code>’s <code>RFECV</code> and <code>StratifiedKFold</code> with a <code>RandomForestClassifier</code> wrapper (<code>ProgressRF</code>). It extracts sampled training properties from Earth Engine once (with <code>retainGeometry=False</code>) or accepts a <code>pandas.DataFrame</code> directly, runs cross-validated RFE locally with live progress reporting, and omits model accuracy outputs because <code>scikit-learn</code>’s Random Forest implementation differs from Earth Engine’s <code>smileRandomForest</code>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>predictor.ProgressRF()</code>: Lightweight <code>scikit-learn</code> <code>RandomForestClassifier</code> wrapper that invokes an <code>on_fit</code> callback after each fit step to power live progress reporting during <code>RFECV</code>.</p>
+<p><code>predictor.RFE_CV._validate_inputs()</code>: Validate inputs for local RFECV, including <code>training_data</code> (<code>ee.FeatureCollection</code> or <code>pandas.DataFrame</code>), <code>features</code>, <code>n_features_to_select</code>, <code>step</code>, <code>cv</code> (<code>&gt;= 2</code>), <code>n_trees</code>, <code>max_depth</code>, <code>min_samples_leaf</code>, and <code>max_samples</code>.</p>
+<p><code>predictor.RFE_CV._extract_dataframe()</code>: Extract <code>features</code> and <code>class_property</code> into a clean <code>pandas.DataFrame</code>. For <code>ee.FeatureCollection</code> inputs, drops geometries server-side (<code>retainGeometry=False</code>), applies balanced per-class sampling up to <code>max_samples</code>, and paginates via <code>ee.data.computeFeatures()</code>.</p>
+<p><code>predictor.RFE_CV._estimate_total_fits()</code>: Estimate the total number of Random Forest fits across all RFECV steps and cross-validation folds for progress bar reporting.</p>
+<p><code>predictor.RFE_CV.fit()</code>: Run local <code>scikit-learn</code> <code>RFECV</code> with <code>StratifiedKFold</code> cross-validation and <code>ProgressRF</code>, populating the recommended feature stack, rankings, support mask, and Gini feature importances.</p>
+<p><code>predictor.RFE_CV.get_selected_features()</code>: Return the list of selected predictor names from the RFECV result.</p>
+<p><code>predictor.RFE_CV.get_ranking()</code>: Return a dictionary mapping each feature to its RFECV rank (<code>1</code> = selected; higher values = eliminated earlier).</p>
+<p><code>predictor.RFE_CV.get_support()</code>: Return a dictionary mapping each feature to a boolean indicating whether it was selected.</p>
+<p><code>predictor.RFE_CV.select_bands()</code>: Subset an input <code>ee.Image</code> to only the recommended feature bands.</p>
+<p><code>predictor.RFE_CV.get_results_dataframe()</code>: Return a <code>pandas.DataFrame</code> containing <code>Feature</code>, <code>Rank</code>, <code>Selected</code>, <code>Status</code>, and Gini <code>Importance</code>, sorted by rank and importance.</p>
+<p><code>predictor.RFE_CV.plot_feature_importance()</code>: Plot a horizontal bar chart of Random Forest (Gini) feature importance for the recommended feature stack (and optionally eliminated features with their elimination rank).</p>
 </div>
 </div>
 
@@ -676,6 +712,7 @@ Montero, David, César Aybar, Miguel D. Mahecha, Francesco Martinuzzi, Maximilia
 Mullissa, Adugna, Andreas Vollrath, Christelle Odongo-Braun, et al. 2021. <span>“Sentinel-1 SAR Backscatter Analysis Ready Data Preparation in Google Earth Engine.”</span> <em>Remote Sensing</em> 13 (10): 1954. <a href="https://doi.org/10.3390/rs13101954">https://doi.org/10.3390/rs13101954</a>.
 </div>
 </div>
+</section>
 </section>
 </section>
 
