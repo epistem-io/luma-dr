@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./interface_change_analysis.html" rel="next">
+<link href="./interface_identify_change.html" rel="next">
 <link href="./placeholders/module08_placeholder.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -237,7 +237,7 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./interface_change_analysis.html" class="sidebar-item-text sidebar-link">
+  <a href="./interface_identify_change.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">2 Identify Change</span></a>
   </div>
 </li>
@@ -270,15 +270,16 @@ ul.task-list li input[type="checkbox"] {
   </ul></li>
   <li><a href="#sec-map-generation-time-period" id="toc-sec-map-generation-time-period" class="nav-link" data-scroll-target="#sec-map-generation-time-period">Step 1.2: Time Period</a></li>
   <li><a href="#sec-map-generation-satellite-imagery" id="toc-sec-map-generation-satellite-imagery" class="nav-link" data-scroll-target="#sec-map-generation-satellite-imagery">Step 1.3: Satellite Imagery</a></li>
-  <li><a href="#step-1.4-confirm-and-preview" id="toc-step-1.4-confirm-and-preview" class="nav-link" data-scroll-target="#step-1.4-confirm-and-preview">Step 1.4: Confirm and Preview</a></li>
+  <li><a href="#sec-map-generation-preview" id="toc-sec-map-generation-preview" class="nav-link" data-scroll-target="#sec-map-generation-preview">Step 1.4: Confirm and Preview</a></li>
   </ul></li>
   <li><a href="#sec-map-generation-lulc-classification" id="toc-sec-map-generation-lulc-classification" class="nav-link" data-scroll-target="#sec-map-generation-lulc-classification">Step 2: Land Use and Land Cover Classification</a>
   <ul class="collapse">
-  <li><a href="#sec-map-generation-lulc-classification-2a" id="toc-sec-map-generation-lulc-classification-2a" class="nav-link" data-scroll-target="#sec-map-generation-lulc-classification-2a">Step 2.a: Land Use &amp; Land Cover Classification Scheme</a>
+  <li><a href="#sec-map-generation-lulc-own-classification" id="toc-sec-map-generation-lulc-own-classification" class="nav-link" data-scroll-target="#sec-map-generation-lulc-own-classification">Step 2.a: Own Classification</a>
   <ul class="collapse">
-  <li><a href="#step-2.a.a-own-classification" id="toc-step-2.a.a-own-classification" class="nav-link" data-scroll-target="#step-2.a.a-own-classification">Step 2.a.a: Own Classification</a></li>
-  <li><a href="#sec-map-generation-default-classes" id="toc-sec-map-generation-default-classes" class="nav-link" data-scroll-target="#sec-map-generation-default-classes">Step 2.a.b: Default Classification</a></li>
+  <li><a href="#sec-map-generation-manual-input" id="toc-sec-map-generation-manual-input" class="nav-link" data-scroll-target="#sec-map-generation-manual-input">Step 2.a.a: Manual Input</a></li>
+  <li><a href="#sec-map-generation-upload-classes" id="toc-sec-map-generation-upload-classes" class="nav-link" data-scroll-target="#sec-map-generation-upload-classes">Step 2.a.b: Upload Classes</a></li>
   </ul></li>
+  <li><a href="#step-2.b-default-classification" id="toc-step-2.b-default-classification" class="nav-link" data-scroll-target="#step-2.b-default-classification">Step 2.b: Default Classification</a></li>
   </ul></li>
   <li><a href="#sec-map-generation-sample-data" id="toc-sec-map-generation-sample-data" class="nav-link" data-scroll-target="#sec-map-generation-sample-data">Step 3: Mapping Sample Data</a>
   <ul class="collapse">
@@ -288,28 +289,32 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#step-3.b.a-add-point" id="toc-step-3.b.a-add-point" class="nav-link" data-scroll-target="#step-3.b.a-add-point">Step 3.b.a: Add Point</a></li>
   <li><a href="#step-3.b.b-draw-area" id="toc-step-3.b.b-draw-area" class="nav-link" data-scroll-target="#step-3.b.b-draw-area">Step 3.b.b: Draw Area</a></li>
   </ul></li>
+  <li><a href="#sec-map-generation-separability-analysis" id="toc-sec-map-generation-separability-analysis" class="nav-link" data-scroll-target="#sec-map-generation-separability-analysis">Step 3.c: Separability Analysis</a></li>
   </ul></li>
   <li><a href="#sec-map-generation-parameters" id="toc-sec-map-generation-parameters" class="nav-link" data-scroll-target="#sec-map-generation-parameters">Step 4: Customize Mapping Parameters</a>
   <ul class="collapse">
   <li><a href="#sec-map-generation-predictors" id="toc-sec-map-generation-predictors" class="nav-link" data-scroll-target="#sec-map-generation-predictors">Step 4.1: Predictor Selection</a>
   <ul class="collapse">
-  <li><a href="#step-4.1.a-default-predictors" id="toc-step-4.1.a-default-predictors" class="nav-link" data-scroll-target="#step-4.1.a-default-predictors">Step 4.1.a: Default Predictors</a></li>
+  <li><a href="#sec-map-generation-default-predictors" id="toc-sec-map-generation-default-predictors" class="nav-link" data-scroll-target="#sec-map-generation-default-predictors">Step 4.1.a: Default Predictors</a></li>
   <li><a href="#step-4.1.b-upload-predictors" id="toc-step-4.1.b-upload-predictors" class="nav-link" data-scroll-target="#step-4.1.b-upload-predictors">Step 4.1.b: Upload Predictors</a></li>
+  <li><a href="#step-4.1.c-predictor-selection-quality" id="toc-step-4.1.c-predictor-selection-quality" class="nav-link" data-scroll-target="#step-4.1.c-predictor-selection-quality">Step 4.1.c: Predictor Selection Quality</a></li>
   </ul></li>
-  <li><a href="#sec-map-generation-model-training" id="toc-sec-map-generation-model-training" class="nav-link" data-scroll-target="#sec-map-generation-model-training">Step 4.2: Classification Model Training</a></li>
+  <li><a href="#sec-map-generation-model-training" id="toc-sec-map-generation-model-training" class="nav-link" data-scroll-target="#sec-map-generation-model-training">Step 4.3: Classification Model Training</a></li>
+  <li><a href="#sec-map-generation-confirm-to-generate" id="toc-sec-map-generation-confirm-to-generate" class="nav-link" data-scroll-target="#sec-map-generation-confirm-to-generate">Step 4.4: Confirm to Generate Map</a></li>
   </ul></li>
   <li><a href="#sec-map-generation-final" id="toc-sec-map-generation-final" class="nav-link" data-scroll-target="#sec-map-generation-final">Step 5: Map Generation</a>
   <ul class="collapse">
-  <li><a href="#step-5.1-model-accuracy-assessment" id="toc-step-5.1-model-accuracy-assessment" class="nav-link" data-scroll-target="#step-5.1-model-accuracy-assessment">Step 5.1: Model Accuracy Assessment</a></li>
-  <li><a href="#step-5.2-lulc-class-composition" id="toc-step-5.2-lulc-class-composition" class="nav-link" data-scroll-target="#step-5.2-lulc-class-composition">Step 5.2: LULC Class Composition</a></li>
-  <li><a href="#step-5.3-thematic-accuracy-assessment" id="toc-step-5.3-thematic-accuracy-assessment" class="nav-link" data-scroll-target="#step-5.3-thematic-accuracy-assessment">Step 5.3: Thematic Accuracy Assessment</a></li>
+  <li><a href="#sec-map-generation-model-accuracy-assessment" id="toc-sec-map-generation-model-accuracy-assessment" class="nav-link" data-scroll-target="#sec-map-generation-model-accuracy-assessment">Step 5.a: Model Accuracy Assessment</a></li>
+  <li><a href="#sec-map-generation-lulc-composition" id="toc-sec-map-generation-lulc-composition" class="nav-link" data-scroll-target="#sec-map-generation-lulc-composition">Step 5.b: LULC Class Composition</a></li>
+  <li><a href="#sec-map-generation-thematic-accuracy-assessment" id="toc-sec-map-generation-thematic-accuracy-assessment" class="nav-link" data-scroll-target="#sec-map-generation-thematic-accuracy-assessment">Step 5.c: Thematic Accuracy Assessment</a></li>
   </ul></li>
   <li><a href="#additional-features" id="toc-additional-features" class="nav-link" data-scroll-target="#additional-features">Additional Features</a>
   <ul class="collapse">
-  <li><a href="#feature-1-save-progress" id="toc-feature-1-save-progress" class="nav-link" data-scroll-target="#feature-1-save-progress">Feature 1: Save Progress</a></li>
-  <li><a href="#feature-2-download-map" id="toc-feature-2-download-map" class="nav-link" data-scroll-target="#feature-2-download-map">Feature 2: Download Map</a></li>
-  <li><a href="#feature-3-share-map" id="toc-feature-3-share-map" class="nav-link" data-scroll-target="#feature-3-share-map">Feature 3: Share Map</a></li>
-  <li><a href="#feature-4-improve-accuracy" id="toc-feature-4-improve-accuracy" class="nav-link" data-scroll-target="#feature-4-improve-accuracy">Feature 4: Improve Accuracy</a></li>
+  <li><a href="#sec-map-generation-save-progress" id="toc-sec-map-generation-save-progress" class="nav-link" data-scroll-target="#sec-map-generation-save-progress">Feature 1: Save Progress</a></li>
+  <li><a href="#sec-map-generation-download-map" id="toc-sec-map-generation-download-map" class="nav-link" data-scroll-target="#sec-map-generation-download-map">Feature 2: Download Map</a></li>
+  <li><a href="#sec-map-generation-share-map" id="toc-sec-map-generation-share-map" class="nav-link" data-scroll-target="#sec-map-generation-share-map">Feature 3: Share Map</a></li>
+  <li><a href="#sec-map-generation-improve-accuracy" id="toc-sec-map-generation-improve-accuracy" class="nav-link" data-scroll-target="#sec-map-generation-improve-accuracy">Feature 4: Improve Accuracy</a></li>
+  <li><a href="#feature-5-donwload-pdf-report" id="toc-feature-5-donwload-pdf-report" class="nav-link" data-scroll-target="#feature-5-donwload-pdf-report">Feature 5: Donwload PDF Report</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -338,12 +343,12 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="overview" class="level1 unnumbered">
 <h1 class="unnumbered">Overview</h1>
-<p>In this workflow, the user produces a Land Use and Land Cover (LULC) map. Each step is presented as a panel on the left of the map canvas and progresses via the indicator at the top of the panel. To ensure usability regardless of technical know-how, user cannot skip steps; each step unlocks the next only after the required input has been provided by the user and the Geospatial Engine (GE) confirms the corresponding output has been produced and saved.</p>
+<p>In this workflow, the user produces a Land Use and Land Cover (LULC) map. Each step is presented as a panel on the left of the map canvas and progresses via the indicator at the top of the panel in number and step summary. To ensure usability regardless of technical know-how, user cannot skip steps; each step unlocks the next only after the required input has been provided by the user and the Geospatial Engine (GE) confirms the corresponding output has been produced and saved.</p>
 </section>
 <section id="sec-map-generation-basic-information" class="level1">
 <h1>Step 1: Basic Information</h1>
 <p><strong>Overview</strong></p>
-<p>Provides the inputs needed before any geospatial computation: where to map, when, and from which satellite imagery source.</p>
+<p>On the stepper numbered 1 (Basic Info), the user provides the inputs needed before any geospatial computation: where to map, when, and from which satellite imagery source.</p>
 <p><img src="images/luma-int-screenshot/Step-1-Basic-Information.png" class="img-fluid"></p>
 <section id="sec-map-generation-geographic-area" class="level2">
 <h2 class="anchored" data-anchor-id="sec-map-generation-geographic-area">Step 1.1: Geographic Area</h2>
@@ -412,7 +417,7 @@ ul.task-list li input[type="checkbox"] {
 <p>If the area size information is bigger than 2,000,000 ha, an error warning is displayed: ’Draw area exceeds maximum limit (2,000,000 ha)’</p>
 </div>
 </div></li>
-<li><p>(GE) The system validates the geometry of the AOI for both <code>.shp</code> and <code>.kml</code> using <a href="@sec-validation-of-shapefile-geometries">the <code>shapefile_validator</code> functions</a>.</p>
+<li><p>(GE) The system validates the geometry of the AOI for both <code>.shp</code> and <code>.kml</code> using <a href="01_data_acquisition.html#sec-validation-of-shapefile-geometries" class="quarto-xref"><span>Correction of Shapefile Geometries</span></a>.</p>
 <p><strong>Input from Interface:</strong> AOI for both <code>.shp</code> and <code>.kml</code> file formats.</p>
 <p><strong>Outcome:</strong> If GIS file completeness is validated, continue to Process 5.</p>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -430,24 +435,14 @@ ul.task-list li input[type="checkbox"] {
 </div></li>
 <li><p>(Interface) The system returns the validated and processed shapefile.</p>
 <p><strong>Input from GE:</strong> Validated and processed shapefile.</p>
-<p><strong>Outcome:</strong></p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Success Notification
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The system shows a confirmation when the AOI is loaded successfully by showing a purple box with ‘Approximate size of your mapping area: X [number] Ha’ displayed</p>
-</div>
-</div></li>
+<p><strong>Outcome:</strong> The system shows a confirmation when the AOI is loaded successfully by showing a pink box with the name of the file uploaded and the approximate size of the chosen area.</p></li>
 <li><p>(Interface) The system activates the next step.</p>
 <p><strong>Input from User:</strong> A spatial resolution selection (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).</p>
 <p><strong>Input from GE:</strong> Validated and processed shapefile.</p>
 <p><strong>Outcome:</strong> “Confirm” button activated.</p></li>
+<li><p>(Interface) The system redirected to the panel in the beginning of <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> with a pink box with a summary of input method, file/location, approximate area, and spatial resolution chosen.</p>
+<p><strong>Input from User:</strong> The user clicks “Confirm” button.</p>
+<p><strong>Outcome:</strong> The tick box next to Geographic Area turned into a green tick, the user is allowed to continue to <a href="#sec-map-generation-time-period" class="quarto-xref"><span>Step 1.2: Time Period</span></a>.</p></li>
 <li><p>(Interface) The uploaded file is deleted.</p>
 <p><strong>Input from User:</strong> The user clicks “Reselect area”.</p>
 <p><strong>Outcome:</strong> All inputs are being reset, the user will be redirected to <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a>.</p></li>
@@ -471,20 +466,7 @@ ul.task-list li input[type="checkbox"] {
 <ol type="1">
 <li><p>(Interface) The system retrieves the AOI area size information.</p>
 <p><strong>Input from User:</strong> A series of clicks on the map to create a polygon.</p>
-<p><strong>Outcome:</strong></p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Success Notification
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The system shows a confirmation when the AOI is loaded successfully by showing a purple box with ‘Approximate size of your mapping area: X [number] Ha’ displayed</p>
-</div>
-</div>
+<p><strong>Outcome:</strong> The system shows a confirmation when the AOI is loaded successfully by showing a pink box with the approximate drawn area size.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -502,6 +484,9 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Input from User:</strong> A spatial resolution selection (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).</p>
 <p><strong>Input from GE:</strong> Validated and processed shapefile.</p>
 <p><strong>Outcome:</strong> The “Confirm” button is activated.</p></li>
+<li><p>(Interface) The system redirected to the panel in the beginning of <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> with a pink box with a summary of input method, file/location, approximate area, and spatial resolution chosen.</p>
+<p><strong>Input from User:</strong> The user clicks “Confirm” button.</p>
+<p><strong>Outcome:</strong> The tick box next to Geographic Area turned into a green tick, the user is allowed to continue to <a href="#sec-map-generation-time-period" class="quarto-xref"><span>Step 1.2: Time Period</span></a>.</p></li>
 <li><p>(Interface) The drawn polygon is deleted.</p>
 <p><strong>Input from User:</strong> The user clicks “Reselect area”.</p>
 <p><strong>Outcome:</strong> All inputs are being reset, the user will be redirected to <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a>.</p></li>
@@ -536,6 +521,9 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Input from User:</strong> A spatial resolution selection (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).</p>
 <p><strong>Input from GE:</strong> Selected administrative polygon from Process 2.</p>
 <p><strong>Outcome:</strong> “Confirm” button activated.</p></li>
+<li><p>(Interface) The system redirected to the panel in the beginning of <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> with a pink box with a summary of input method, file/location, approximate area, and spatial resolution chosen.</p>
+<p><strong>Input from User:</strong> The user clicks “Confirm” button.</p>
+<p><strong>Outcome:</strong> The tick box next to Geographic Area turned into a green tick, the user is allowed to continue to <a href="#sec-map-generation-time-period" class="quarto-xref"><span>Step 1.2: Time Period</span></a>.</p></li>
 <li><p>(Interface) The selected administrative polygon is deleted.</p>
 <p><strong>Input from User:</strong> The user clicks “Reselect area”.</p>
 <p><strong>Outcome:</strong> All inputs are being reset, the user will be redirected to Process 1.</p></li>
@@ -545,8 +533,12 @@ ul.task-list li input[type="checkbox"] {
 <section id="sec-map-generation-time-period" class="level2">
 <h2 class="anchored" data-anchor-id="sec-map-generation-time-period">Step 1.2: Time Period</h2>
 <p><strong>Overview</strong></p>
-<p>The user defines the time period for the land use and land cover map. Currently available options for time interval of the satellite imagery period are limited to yearly (a single year) or custom date range.</p>
+<p>The user defines the time period for the land use and land cover map. The available options for time interval of the satellite imagery period are yearly (a single year) and custom date range.</p>
 <p><img src="images/luma-int-screenshot/Step-1-2-Time-Period.png" class="img-fluid"></p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user completed <a href="#sec-map-generation-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a>.</li>
+</ol>
 <p><strong>User Input to Interface</strong></p>
 <ol type="1">
 <li><p>The user selects the time interval they want to use (yearly or custom date range).</p></li>
@@ -567,8 +559,9 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Input from User:</strong> The user clicks “Set time period” button.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
-<li>The system shows a confirmation by showing a purple box with a summary of: time interval, period, satellite imagery date range selected.</li>
-<li>A clickable “Change input” text also appears.</li>
+<li>The system shows a confirmation by showing the panel of the beginning of <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> with a pink box summary of time interval, period, satellite imagery date range selected.</li>
+<li>The tick box next to Time Period turned into a green tick, the user is allowed to continue to <a href="#sec-map-generation-satellite-imagery" class="quarto-xref"><span>Step 1.3: Satellite Imagery</span></a>.</li>
+<li>A clickable “Change input” text also appears; if clicked, continue to Process 4.</li>
 </ul></li>
 <li><p>(Interface) The system resets all input from <a href="#sec-map-generation-time-period" class="quarto-xref"><span>Step 1.2: Time Period</span></a>.</p>
 <p><strong>Input from User:</strong> The user clicks “Change input” button.</p>
@@ -582,9 +575,10 @@ ul.task-list li input[type="checkbox"] {
 <p><img src="images/luma-int-screenshot/Step-1-3-Satellite-Imagery.png" class="img-fluid"></p>
 <p><strong>Prerequisite to Occurring</strong></p>
 <ol type="1">
-<li><p>Landsat only available for the spatial resolution of 30 m x 30 m and 100 m x 100 m chosen in Step 1.1.</p></li>
-<li><p>Sentinel-2 only available for the spatial resolution of 10 m x 10 m chosen in Step 1.1.</p></li>
-<li><p>Sentinel-2 only available for the time period after the year 2015 chosen in Step 1.2.</p></li>
+<li><p>The user completed <a href="#sec-map-generation-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a> and <a href="#sec-map-generation-time-period" class="quarto-xref"><span>Step 1.2: Time Period</span></a>.</p></li>
+<li><p>Landsat only available for the spatial resolution of 30 m x 30 m and 100 m x 100 m chosen in <a href="#sec-map-generation-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a>.</p></li>
+<li><p>Sentinel-2 only available for the spatial resolution of 10 m x 10 m chosen in <a href="#sec-map-generation-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a>.</p></li>
+<li><p>Sentinel-2 only available for the time period after the year 2015 chosen in <a href="#sec-map-generation-time-period" class="quarto-xref"><span>Step 1.2: Time Period</span></a>.</p></li>
 </ol>
 <p><strong>User Input to Interface</strong></p>
 <ol type="1">
@@ -611,18 +605,25 @@ ul.task-list li input[type="checkbox"] {
 <li><p>The user inputs value for satellite imagery source and/or cloudy area percentage.</p></li>
 <li><p>The user clicks “Set satellite imagery” button.</p></li>
 </ul>
-<p><strong>Outcome:</strong> Satellite imagery input summary is displayed in a purple box showing satellite imagery source and maximum cloudy area.</p></li>
+<p><strong>Outcome:</strong> Satellite imagery input summary is displayed in a pink box showing satellite imagery source and maximum cloudy area.</p></li>
+<li><p>(GE) The system runs the topographic correction functions in <a href="01_data_acquisition.html#sec-input-spatial-image-parameters" class="quarto-xref"><span>Satellite Data Acquisition and Filtering</span></a> to mitigate the influence of rugged terrain on surface reflectance data.</p>
+<p><strong>Input from Interface:</strong> Satellite imagery collections are selected.</p>
+<p><strong>Outcome:</strong> Continue to Process 5.</p></li>
 <li><p>(Interface) The system checks that all input from <a href="#sec-map-generation-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a> to <a href="#sec-map-generation-satellite-imagery" class="quarto-xref"><span>Step 1.3: Satellite Imagery</span></a> has been provided as condition to activate the “Next” button.</p>
 <p><strong>Input from User:</strong> All user input required in <a href="#sec-map-generation-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a> to <a href="#sec-map-generation-satellite-imagery" class="quarto-xref"><span>Step 1.3: Satellite Imagery</span></a>.</p>
-<p><strong>Outcome 1:</strong> The “Next” button is activated when all input fields are filled.</p>
+<p><strong>Outcome 1:</strong></p>
+<ul>
+<li><p>The “Next” button is activated when all input fields are filled.</p></li>
+<li><p>The tick box next to Satellite Imagery turned into a green tick, the user is allowed to continue to <a href="#sec-map-generation-preview" class="quarto-xref"><span>Step 1.4: Confirm and Preview</span></a>.</p></li>
+</ul>
 <p><strong>Outcome 2:</strong> The “Next” button remains deactivated when not all inputs are filled.</p></li>
 </ol>
 </section>
-<section id="step-1.4-confirm-and-preview" class="level2">
-<h2 class="anchored" data-anchor-id="step-1.4-confirm-and-preview">Step 1.4: Confirm and Preview</h2>
+<section id="sec-map-generation-preview" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-preview">Step 1.4: Confirm and Preview</h2>
 <p><strong>Overview</strong></p>
-<p>After all input to basic information have been finalized, user is presented with summary of input for final confirmation. User confirms through clicking “View satellite imagery” which will trigger the system to retrieve all available scenes, removes cloudy pixels, and combines the rest into a single cloud-free composite image. This composite is the base image for all classification steps. Three visualisation modes are generated: True Colour (RGB), False Colour Infrared, and Land/Water.</p>
-<p><img src="images/luma-int-screenshot/Step-1-4-Confirm-and-Preview.png" class="img-fluid"></p>
+<p>After all input to basic information have been finalized, user is presented with summary of input for final confirmation. User confirms through clicking “View satellite imagery” which will trigger the system to retrieve all available scenes, removes cloudy pixels, and combines the rest into a single cloud-free composite image. This composite is the base image for all classification steps. Three visualization modes are generated: True Colour (RGB), False Colour Infrared, and Land/Water.</p>
+<p><img src="images/luma-int-screenshot/Step1-4-Confirm-and-Preview.png" class="img-fluid"></p>
 <p><strong>Prerequisite to Occurring</strong></p>
 <ol type="1">
 <li>The user completed <a href="#sec-map-generation-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a> to <a href="#sec-map-generation-satellite-imagery" class="quarto-xref"><span>Step 1.3: Satellite Imagery</span></a>.</li>
@@ -636,16 +637,11 @@ ul.task-list li input[type="checkbox"] {
 <ol type="1">
 <li><p>(Interface) The system summarizes the basic information from previous steps.</p>
 <p><strong>Input from GE:</strong> Collected basic information from previous steps.</p>
-<p><strong>Outcome:</strong> The user’s input summary is displayed in a purple box, showing:</p>
-<ul>
-<li>Mapping area: approximate size of your mapping area</li>
-<li>Time period selected: time interval, selected period, satellite input date range</li>
-<li>Satellite imagery: satellite imagery source, maximum cloudy area</li>
-</ul>
+<p><strong>Outcome:</strong> The user’s input summary is displayed in a pink box, showing the summary of the user’s input in <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> including area of interest, time period, and satellite imagery.</p>
 <p>Two buttons appear:</p>
 <ul>
-<li>“Change Input”; continue to Process 2</li>
-<li>“View Satellite Imagery”; continue to Process 3</li>
+<li>“Change Input”; continue to Process 2.</li>
+<li>“View Satellite Imagery”; continue to Process 3.</li>
 </ul>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -665,6 +661,11 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Outcome:</strong> The user will go back to the corresponding step for input of basic information with previous input displayed. Once the “Edit” (pencil) button is clicked, a pop up window appeared for user to choose to “Change Input” or “Discard Changes”.</p></li>
 <li><p>(Interface) The system processes the satellite image request.</p>
 <p><strong>Input from User:</strong> The user clicks on the “View Satellite Imagery” button.</p>
+<p><strong>Outcome:</strong> Continue to Process 4.</p></li>
+<li><p>(GE) The system runs the functions to view the mosaic and composite for satellite imagery in <a href="01_data_acquisition.html#sec-mosaic-composite-imagery" class="quarto-xref"><span>Mosaic and Composite for Satellite Imagery</span></a> and visualize and save the processed satellite imagery by running functions in <a href="01_data_acquisition.html#sec-visualization-and-saving-data" class="quarto-xref"><span>Visualization and Saving of Processed Satellite Imagery</span></a>.</p>
+<p><strong>Input from Interface:</strong> Selected satellite image and cloud cover threshold.</p>
+<p><strong>Outcome:</strong> The system provides a preset of commonly used band combinations. Continue to Process 5.</p></li>
+<li><p>(Interface) The system visualizes and saves the processed satellite imagery.</p>
 <p><strong>Input from GE:</strong> Collected satellite image information.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
@@ -672,46 +673,27 @@ ul.task-list li input[type="checkbox"] {
 <li><p>Composite of satellite imagery appears on the base map, with default setting of true color (RGB).</p></li>
 <li><p>Layers option appears on the bottom right corner of the screen, includes:</p>
 <ul>
-<li><p>Mapping area; with polygon toggle</p></li>
-<li><p>Composite of satellite imagery; with true color (RGB), false color infrared (NIR/Red/Green), land/water (NIR/SWIR1/RED) toggle options</p></li>
-<li><p>LULC class; still disabled in this step</p></li>
+<li><p>Mapping area; with polygon toggle.</p></li>
+<li><p>Composite of satellite imagery; with true color (RGB), false color infrared (NIR/Red/Green), land/water (NIR/SWIR1/RED) toggle options.</p></li>
+<li><p>LULC class; still disabled in this step.</p></li>
 </ul></li>
-<li><p>The user can then download the composite, leading to Process 5.</p></li>
+<li><p>The user can then download the composite, leading to Process 6.</p></li>
 <li><p>“Next” button appears, which leads to <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
 </ul></li>
-<li><p>(GE) The system performs pre-processing functions to generate an analysis-ready satellite images and collects information on satellite image availability shows the number of total satellite images found based on the user parameter input. The information includes total images found, date range of images, WRS tiles, path row tiles, scene IDs, image acquisition dates, average scene cloud cover, date range, and cloud cover range.</p>
-<p><strong>Input from Interface:</strong> Selected sensor image and cloud cover threshold.</p>
-<p><strong>Outcome:</strong> When all information is collected, allowed to continue to Process 5.</p>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Error Handling Notification
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The system provides an error notification if no satellite images were found based on the user’s parameter. The user is prompted to change the cloud cover threshold or change the target map date.</p>
-</div>
-</div></li>
 <li><p>(Interface) The system downloads a <code>.zip</code> file containing satellite image composite.</p>
 <p><strong>Input from User:</strong> The user downloads composite.</p>
 <p><strong>Outcome:</strong> A <code>.zip</code> file containing satellite image composite is downloaded to user’s local device.</p></li>
 </ol>
+<p><img src="images/luma-int-screenshot/Summary-step-1.png" class="img-fluid"></p>
 </section>
 </section>
 <section id="sec-map-generation-lulc-classification" class="level1">
 <h1>Step 2: Land Use and Land Cover Classification</h1>
 <p><strong>Overview</strong></p>
-<p>The user defines the land use and land cover classes that will be mapped. There are two main options: using the built-in Luma default classification scheme or uploading a custom classification scheme. The selected classes determine which training data will be used in the next step. The Epistem-AI feature will also be available here.</p>
+<p>On the stepper numbered 2 (Classes), the user defines the land use and land cover classes that will be mapped. There are two main options: using the built-in Luma default classification scheme or uploading a custom classification scheme. The selected classes determine which training data will be used in the next step.</p>
 <p><img src="images/luma-int-screenshot/Step-2-Land-Use-and-Land-Cover-Classification.png" class="img-fluid"></p>
-<section id="sec-map-generation-lulc-classification-2a" class="level2">
-<h2 class="anchored" data-anchor-id="sec-map-generation-lulc-classification-2a">Step 2.a: Land Use &amp; Land Cover Classification Scheme</h2>
-<p><strong>Overview</strong></p>
-<p>Luma supports user-defined classification schemes and default classification or templates for commonly used classification schemes.</p>
-<section id="step-2.a.a-own-classification" class="level3">
-<h3 class="anchored" data-anchor-id="step-2.a.a-own-classification">Step 2.a.a: Own Classification</h3>
+<section id="sec-map-generation-lulc-own-classification" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-lulc-own-classification">Step 2.a: Own Classification</h2>
 <p><strong>Overview</strong></p>
 <p>The user creates their own classification scheme manually or by uploading a file.</p>
 <p><img src="images/luma-int-screenshot/Step-2-1-1-Own-Classification.png" class="img-fluid"></p>
@@ -729,10 +711,10 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Input from User:</strong> The user clicks “Own Classification”.</p>
 <p><strong>Outcome:</strong> “Manual Input” and “Upload Classes” panels are activated.</p></li>
 </ol>
-<section id="sec-map-generation-manual-input" class="level4">
-<h4 class="anchored" data-anchor-id="sec-map-generation-manual-input">Step 2.a.a.a: Manual Input</h4>
+<section id="sec-map-generation-manual-input" class="level3">
+<h3 class="anchored" data-anchor-id="sec-map-generation-manual-input">Step 2.a.a: Manual Input</h3>
 <p><strong>Overview</strong></p>
-<p>The user inputs the land use and land cover classes they want to map. They need to type a class name and optionally pick a colour for each class.</p>
+<p>The user inputs the land use and land cover classes they want to map. They need to type a class name and optionally pick a color for each class.</p>
 <p><img src="images/luma-int-screenshot/Step-2-1-1-1-Manual-Input.png" class="img-fluid"></p>
 <p><strong>Prerequisite to Occurring</strong></p>
 <ol type="1">
@@ -759,12 +741,12 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Outcome:</strong></p>
 <ul>
 <li>All added classes are displayed in the class recorded table for preview</li>
-<li>Upload Classes option still available; if clicked, continue to <a href="#sec-map-generation-upload-classes" class="quarto-xref"><span>Step 2.a.a.b: Upload Classes</span></a> Process 1</li>
+<li>Upload Classes option still available; if clicked, continue to <a href="#sec-map-generation-upload-classes" class="quarto-xref"><span>Step 2.a.b: Upload Classes</span></a> Process 1</li>
 <li>Confirm LULC Class enabled; once clicked, all inputs are locked and a summary table is previewed, along with three options:
 <ul>
-<li>“Edit” (pencil icon); continue to Process 5</li>
+<li>“Edit” (pencil icon); continue to Process 5.</li>
 <li>“Download LULC classes (CSV)”; a <code>.csv</code>&nbsp;file containing the inputted classification scheme is downloaded to user’s local device.</li>
-<li>“Next”; continue to Process 8</li>
+<li>“Next”; continue to Process 8.</li>
 </ul></li>
 </ul>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -790,13 +772,14 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Input from GE:</strong> New validates class IDs, classes, and colors.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
-<li>Each class row can be edited individually</li>
-<li>New classes can be added with Add Class button</li>
-<li>If all classes are deleted, back to the beginning of <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a></li>
+<li>A pink box showing the summary of all user’s input in <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a> appears on top of the panel.</li>
+<li>Each class row can be edited individually.</li>
+<li>New classes can be added with Add Class button.</li>
+<li>If all classes are deleted, back to the beginning of <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</li>
 <li>“Done” button appears; if clicked:
 <ul>
-<li>“Next” button appears; continue to Process 6</li>
-<li>“Download LULC classes (CSV)” appears; a <code>.csv</code>&nbsp;file containing the inputted classification scheme is downloaded to user’s local device</li>
+<li>“Next” button appears; continue to Process 9.</li>
+<li>“Download LULC classes (CSV)” appears; continue to Process 8.</li>
 </ul></li>
 </ul>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -812,16 +795,19 @@ ul.task-list li input[type="checkbox"] {
 <p>The system returns a validity flag with an error message if invalid</p>
 </div>
 </div></li>
+<li><p>(GE) The system runs functions in <a href="02_classification_scheme.html#sec-saving-the-lulc-classification-table" class="quarto-xref"><span>Saving and Downloading the LULC Classification Table</span></a> to save and download the final LULC classification scheme table.</p>
+<p><strong>Input from User:</strong> The user clicks “Download LULC classes (CSV)”.</p>
+<p><strong>Outcome:</strong> A <code>.csv</code>&nbsp;file containing the inputted classification scheme is downloaded to user’s local device.</p></li>
 <li><p>(Interface) The system saves all input and process to the next step.</p>
 <p><strong>Input from User:</strong> The user clicks on the “Next” button.</p>
-<p><strong>Outcome: T</strong>he user will be directed to <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+<p><strong>Outcome:</strong> The user will be directed to <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
 <li><p>(Interface) The system saves all input.</p>
 <p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button</p>
 <p><strong>Outcome:</strong> The panel of <a href="#sec-map-generation-satellite-imagery" class="quarto-xref"><span>Step 1.3: Satellite Imagery</span></a> Process 3 is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
 </ol>
 </section>
-<section id="sec-map-generation-upload-classes" class="level4">
-<h4 class="anchored" data-anchor-id="sec-map-generation-upload-classes">Step 2.a.a.b: Upload Classes</h4>
+<section id="sec-map-generation-upload-classes" class="level3">
+<h3 class="anchored" data-anchor-id="sec-map-generation-upload-classes">Step 2.a.b: Upload Classes</h3>
 <p><strong>Overview</strong></p>
 <p>The user downloads a classification template <code>.csv</code> file and uses it to list the land use and land cover classes they want to map. After filling the template, they need to upload the file to be used as the custom classification scheme.</p>
 <p><img src="images/luma-int-screenshot/Step-2-1-1-2-Upload-Classes.png" class="img-fluid"></p>
@@ -832,7 +818,7 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>User Input to Interface</strong></p>
 <ol type="1">
 <li><p>The user clicks “Upload Classes” button.</p></li>
-<li><p>The user uploads the&nbsp;<code>.csv</code>&nbsp;file containing the classification scheme information containing at least three columns: a class ID (numeric identifier), a class name, and an optional hex colour code specifying the display colour for each class.</p></li>
+<li><p>The user uploads the&nbsp;<code>.csv</code>&nbsp;file containing the classification scheme information containing at least three columns: a class ID (numeric identifier), a class name, and an optional hex color code specifying the display color for each class.</p></li>
 </ol>
 <p><strong>Process</strong></p>
 <ol type="1">
@@ -852,14 +838,14 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Input from GE:</strong> Validated <code>.csv</code>&nbsp;file.</p>
 <p><strong>Outcome:</strong> If the classification scheme file successfully uploaded:</p>
 <ul>
-<li><p>A purple box indicating the uploaded file with its file size appears</p></li>
-<li><p>A summary table of recorded classes with its ID number and colour class appears</p></li>
-<li><p>Manual Input option still available; if clicked, continue to <a href="#sec-map-generation-manual-input" class="quarto-xref"><span>Step 2.a.a.a: Manual Input</span></a> Process 2</p></li>
+<li><p>A pink box showing the summary of all user’s input in <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a> appears on top of the panel.</p></li>
+<li><p>A summary table of recorded classes with its ID number and color class appears.</p></li>
+<li><p>Manual Input option still available; if clicked, continue to <a href="#sec-map-generation-manual-input" class="quarto-xref"><span>Step 2.a.a: Manual Input</span></a> Process 2.</p></li>
 <li><p>Confirm LULC Class enabled, if clicked, a summary table is previewed, along with three options:</p>
 <ul>
-<li>“Edit” (pencil icon); continue to Process 6</li>
-<li>“Download LUCL classes (CSV)”; a <code>.csv</code>&nbsp;file containing the inputted classification scheme is downloaded to user’s local device.</li>
-<li>“Next”; continue to Process 7</li>
+<li>“Edit classes”; continue to Process 6.</li>
+<li>“Download LUCL classes (CSV)”; continue to Process 7.</li>
+<li>“Next”; continue to Process 8.</li>
 </ul></li>
 </ul>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -880,10 +866,13 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div></li>
 <li><p>(Interface) The system shows that the user is in “Edit mode” with a line of direction and a “Done” button. “Rubbish bin” icons are next to color class column, each LULC class and color class cell can be edited.</p>
-<p><strong>Input from User:</strong> The user clicks on the “Edit” button</p>
+<p><strong>Input from User:</strong> The user clicks on the “Edit” button.</p>
 <p><strong>Outcome:</strong> Each cell can be edited individually. The uploaded file can be deleted, if clicked, all inputs are being reset, back to the beginning of <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
+<li><p>(GE) The system runs functions in <a href="02_classification_scheme.html#sec-saving-the-lulc-classification-table" class="quarto-xref"><span>Saving and Downloading the LULC Classification Table</span></a> to save and download the final LULC classification scheme table.</p>
+<p><strong>Input from User:</strong> The user clicks “Download LULC classes (CSV)”.</p>
+<p><strong>Outcome:</strong> A <code>.csv</code>&nbsp;file containing the inputted classification scheme is downloaded to user’s local device.</p></li>
 <li><p>(Interface) The system saves all input.</p>
-<p><strong>Input from User:</strong> The user clicks on the “Next” button</p>
+<p><strong>Input from User:</strong> The user clicks on the “Next” button.</p>
 <p><strong>Outcome:</strong> The user will be directed to <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
 <li><p>(Interface) Th system saves all input.</p>
 <p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
@@ -891,8 +880,8 @@ ul.task-list li input[type="checkbox"] {
 </ol>
 </section>
 </section>
-<section id="sec-map-generation-default-classes" class="level3">
-<h3 class="anchored" data-anchor-id="sec-map-generation-default-classes">Step 2.a.b: Default Classification</h3>
+<section id="step-2.b-default-classification" class="level2">
+<h2 class="anchored" data-anchor-id="step-2.b-default-classification">Step 2.b: Default Classification</h2>
 <p><strong>Overview</strong></p>
 <p>The user activates class options from default Luma land use and land cover classification scheme. The user is given the option to choose only a specific subset of the default classes, rather than being required to utilize the entire set.</p>
 <p><img src="images/luma-int-screenshot/Step-2-1-2-Default-Classification.png" class="img-fluid"></p>
@@ -921,16 +910,17 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Input from GE:</strong> Confirmed classification table.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
-<li>A summary table of recorded classes with its ID number and color class appears</li>
+<li>A pink box showing the summary of all user’s input in <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a> appears on top of the panel.</li>
+<li>A summary table of recorded classes with its ID number and color class appears.</li>
 <li>Two buttons appear:
 <ul>
-<li>“Reset classification”; continue to Process 5</li>
-<li>“Next”; continue to Process 6</li>
+<li>“Download LUCL classes (CSV)”; continue to Process 5.</li>
+<li>“Next”; continue to Process 6.</li>
 </ul></li>
 </ul></li>
-<li><p>(Interface) All inputs are being reset.</p>
-<p><strong>Input from User:</strong> The user clicks on “Reset classification”.</p>
-<p><strong>Outcome:</strong> Back to the beginning of <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
+<li><p>(GE) The system runs functions in <a href="02_classification_scheme.html#sec-saving-the-lulc-classification-table" class="quarto-xref"><span>Saving and Downloading the LULC Classification Table</span></a> to save and download the final LULC classification scheme table.</p>
+<p><strong>Input from User:</strong> The user clicks “Download LULC classes (CSV)”.</p>
+<p><strong>Outcome:</strong> A <code>.csv</code>&nbsp;file containing the inputted classification scheme is downloaded to user’s local device.</p></li>
 <li><p>(Interface) The system saves all input and process the next step.</p>
 <p><strong>Input from User:</strong> The user clicks on the “Next” button.</p>
 <p><strong>Outcome:</strong> The user will be directed to <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
@@ -944,11 +934,10 @@ ul.task-list li input[type="checkbox"] {
 <p><img src="images/luma-int-screenshot/Summary-step-2.png" class="img-fluid"></p>
 </section>
 </section>
-</section>
 <section id="sec-map-generation-sample-data" class="level1">
 <h1>Step 3: Mapping Sample Data</h1>
 <p><strong>Overview</strong></p>
-<p>The user prepares the sample data for land use and land cover classification in their mapping area. The user can upload existing data or create samples directly in Luma through on-screen sampling. In this step the Sample Data Summary selected in the previous step is also shown. The spectral separability of LULC classes is also being assessed in this step using sample data and near-cloud-free satellite imagery. Pairwise class separability is quantified using the Transformed Divergence (TD) method based on pixel-level spectral statistics, using only the spectral data from <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a>.</p>
+<p>On the stepper numbered 3 (Samples), the user prepares the sample data for land use and land cover classification in their mapping area. The user can upload existing data or create samples directly in Luma through on-screen sampling. In this step the Sample Data Summary selected in the previous step is also shown. The spectral separability of LULC classes is also being assessed in this step using sample data and near-cloud-free satellite imagery. Pairwise class separability is quantified using the Transformed Divergence (TD) method based on pixel-level spectral statistics, using only the spectral data from <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a>.</p>
 <section id="sec-map-generation-upload-sample-data" class="level2">
 <h2 class="anchored" data-anchor-id="sec-map-generation-upload-sample-data">Step 3.a: Upload Sample Data</h2>
 <p><strong>Overview</strong></p>
@@ -956,7 +945,7 @@ ul.task-list li input[type="checkbox"] {
 <p><img src="images/luma-int-screenshot/Step-3-1-Upload-Sample-Data.png" class="img-fluid"></p>
 <p><strong>Prerequisite to Occurring</strong></p>
 <ol type="1">
-<li><p>The user chose “Own Classification” in <a href="#sec-map-generation-lulc-classification-2a" class="quarto-xref"><span>Step 2.a: Land Use &amp; Land Cover Classification Scheme</span></a>.</p></li>
+<li><p>The user chose “Own Classification” in <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
 <li><p>The user clicks “Upload Sample Data”.</p></li>
 </ol>
 <p><strong>User Input to Interface</strong></p>
@@ -981,41 +970,31 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The system provides an error notification if the system fails to conduct the sample data verification, along with the specific message at which step the validation failed</p>
+<p>The system provides an error notification if the system fails to conduct the sample data verification, along with the specific message at which step the validation failed.</p>
 </div>
 </div></li>
 <li><p>(Interface) The system returns the preview of the uploaded sample data on the map canvas and table of the uploaded sample data.</p>
 <p><strong>Input from GE:</strong> Verified sample data.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
-<li>A purple box indicating the uploaded file with its file size appears with a delete button, if clicked, continue to the beginning of <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</li>
+<li>A pink box indicating the uploaded file with its file size appears with a delete button, if clicked, continue to the beginning of <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</li>
 <li>A summary table of Sample Data Summary with ID number, LULC class name, color class, number of samples, and buttons to view each class appears.</li>
+<li>All sample points appear in the map canvas with each chosen color.</li>
+<li>“Next” button is activated; if clicked, continue to Process 4.</li>
 </ul></li>
-<li><p>(Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.</p>
-<p><strong>Input from User:</strong> The user clicks on the “Check Score” button to know their sample data quality.</p>
-<p><strong>Outcome:</strong> Continue to Process 5.</p></li>
-<li><p>(GE) The system conducts the separability analysis by running the functions in <a href="04_sample_data_quality.html" class="quarto-xref"><span>4&nbsp; Sample Data Quality Analysis</span></a>.</p>
-<p><strong>Input from Interface:</strong> Verified <code>.zip</code> file.</p>
-<p><strong>Outcome:</strong> The system displays a highlight of separability category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed. Continue to Process 6.</p></li>
-<li><p>(Interface) The system returns the sample data quality result.</p>
-<p><strong>Input from GE:</strong> Sample data quality analysis result.</p>
+<li><p>(Interface) The system records the user’s input and shows the summary of Step 3.</p>
+<p><strong>Input from User:</strong> The user clicks “Next” button.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
-<li>Training Data Quality result appears, with its category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed.</li>
-<li>The user can choose several paths:
+<li><p>A pink box appears, showing the summary of Step 3 including the source of sample data user selected, uploaded file name, and total samples.</p></li>
+<li><p>Recorded classes table is shown under the summary box.</p></li>
+<li><p>Three buttons appear:</p>
 <ul>
-<li>Delete the uploaded file; all input in <a href="#sec-map-generation-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a> is deleted and continue to the beginning of <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a></li>
-<li>On Screen Sampling:
-<ul>
-<li>Single Point Input; continue to <a href="#sec-map-generation-single-point" class="quarto-xref"><span>Step 3.b.a.a: Single Point Input</span></a></li>
-<li>Bulk Point Input; continue to <a href="#sec-map-generation-bulk-point" class="quarto-xref"><span>Step 3.b.a.b: Bulk Point Input</span></a></li>
-</ul></li>
-<li>Next; continue to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a></li>
+<li><p>“Back” button; if clicked, continue to Process 5.</p></li>
+<li><p>“Edit samples” button; if clicked, continue to Process 4.</p></li>
+<li><p>“Next” button; if clicked, continue to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p></li>
 </ul></li>
 </ul></li>
-<li><p>(Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.</p>
-<p><strong>Input from User:</strong> The user clicks on the “Recheck Score” button.</p>
-<p><strong>Outcome:</strong> Continue to Process 5.</p></li>
 <li><p>(Interface) The system saves all input.</p>
 <p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
 <p><strong>Outcome:</strong> The panel of <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a> summary table of recorded classes is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
@@ -1036,7 +1015,8 @@ ul.task-list li input[type="checkbox"] {
 <p>The user adds points on the interactive displayed map and input their land use and land cover class information.</p>
 <p><strong>Prerequisite to Occurring</strong></p>
 <ol type="1">
-<li>The user chose “Own Classification” in <a href="#sec-map-generation-lulc-classification-2a" class="quarto-xref"><span>Step 2.a: Land Use &amp; Land Cover Classification Scheme</span></a>.</li>
+<li>The user chose “Own Classification” in <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</li>
+<li>The user clicks “Add point”.</li>
 </ol>
 <section id="sec-map-generation-single-point" class="level4">
 <h4 class="anchored" data-anchor-id="sec-map-generation-single-point">Step 3.b.a.a: Single Point Input</h4>
@@ -1062,33 +1042,24 @@ ul.task-list li input[type="checkbox"] {
 </ul></li>
 <li><p>(Interface) The system saves all input.</p>
 <p><strong>Input from User:</strong> The user clicks on “End Pointing” button.</p>
-<p><strong>Outcome:</strong> The user is redirected to <a href="#sec-map-generation-oss" class="quarto-xref"><span>Step 3.b: On Screen Sampling</span></a> with Sample Data Summary table and “Training Data Score Check” button enabled.</p></li>
-<li><p>(Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.</p>
-<p><strong>Input from User:</strong> The user clicks on the “Check Score” button to know their sample data quality.</p>
-<p><strong>Outcome:</strong> Continue to Process 4.</p></li>
-<li><p>(GE) The system conducts the separability analysis by running the functions in <a href="04_sample_data_quality.html" class="quarto-xref"><span>4&nbsp; Sample Data Quality Analysis</span></a>.</p>
-<p><strong>Input from Interface:</strong> Sampe dataset.</p>
-<p><strong>Outcome:</strong> The system displays a highlight of separability category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed. Continue to Process 5.</p></li>
-<li><p>(Interface) The system returns the sample data quality result.</p>
-<p><strong>Input from GE:</strong> Sample data quality analysis result.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
-<li>Training Data Quality result appears, with its category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed.</li>
-<li>The user can choose several paths:
+<li><p>The user is redirected to <a href="#sec-map-generation-oss" class="quarto-xref"><span>Step 3.b: On Screen Sampling</span></a> with Sample Data Summary table and “Training Data Score Check” button enabled; if clicked, continue to <a href="#sec-map-generation-separability-analysis" class="quarto-xref"><span>Step 3.c: Separability Analysis</span></a>.</p></li>
+<li><p>“Next” button is activated; if clicked, continue to Process 3.</p></li>
+</ul></li>
+<li><p>(Interface) The system records the user’s input and shows the summary of Step 3.</p>
+<p><strong>Input from User:</strong> The user clicks “Next” button.</p>
+<p><strong>Outcome:</strong></p>
 <ul>
-<li>Delete the uploaded file; all input in <a href="#sec-map-generation-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a> is deleted and continue to the beginning of <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a></li>
-<li>On Screen Sampling:
+<li><p>A pink box appears, showing the summary of Step 3 including the source of sample data user selected, points added on the map, and total samples and classes.</p></li>
+<li><p>Recorded classes table is shown under the summary box.</p></li>
+<li><p>Three buttons appear:</p>
 <ul>
-<li>Single Point Input; continue to <a href="#sec-map-generation-single-point" class="quarto-xref"><span>Step 3.b.a.a: Single Point Input</span></a></li>
-<li>Bulk Point Input; continue to <a href="#sec-map-generation-bulk-point" class="quarto-xref"><span>Step 3.b.a.b: Bulk Point Input</span></a></li>
-</ul></li>
-<li>Upload Sample Data; continue to <a href="#sec-map-generation-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a></li>
-<li>Next; continue to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a></li>
+<li><p>“Back” button; if clicked, continue to Process 4.</p></li>
+<li><p>“Edit samples” button; if clicked, continue to Process 2.</p></li>
+<li><p>“Next” button; if clicked, continue to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p></li>
 </ul></li>
 </ul></li>
-<li><p>(Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.</p>
-<p><strong>Input from User:</strong> The user clicks on the “Recheck Score” button.</p>
-<p><strong>Outcome:</strong> The user is redirected to Process 4.</p></li>
 <li><p>(Interface) The system saves all input.</p>
 <p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
 <p><strong>Outcome:</strong> The panel of <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a> summary table of recorded classes is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
@@ -1118,33 +1089,24 @@ ul.task-list li input[type="checkbox"] {
 </ul></li>
 <li><p>(Interface) The system saves all input.</p>
 <p><strong>Input from User:</strong> The user clicks on “End Pointing” button.</p>
-<p><strong>Outcome:</strong> The user is redirected to <a href="#sec-map-generation-oss" class="quarto-xref"><span>Step 3.b: On Screen Sampling</span></a> with Sample Data Summary table and “Training Data Score Check” button enabled.</p></li>
-<li><p>(Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.</p>
-<p><strong>Input from User:</strong> The user clicks on the “Check Score” button to know their sample data quality.</p>
-<p><strong>Outcome:</strong> Continue to Process 4.</p></li>
-<li><p>(GE) The system conducts the separability analysis by running the functions in <a href="04_sample_data_quality.html" class="quarto-xref"><span>4&nbsp; Sample Data Quality Analysis</span></a>.</p>
-<p><strong>Input from Interface:</strong> Sampe dataset.</p>
-<p><strong>Outcome:</strong> The system displays a highlight of separability category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed. Continue to Process 5.</p></li>
-<li><p>(Interface) The system returns the sample data quality result.</p>
-<p><strong>Input from GE:</strong> Sample data quality analysis result.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
-<li>Training Data Quality result appears, with its category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed.</li>
-<li>The user can choose several paths:
+<li><p>The user is redirected to <a href="#sec-map-generation-oss" class="quarto-xref"><span>Step 3.b: On Screen Sampling</span></a> with Sample Data Summary table and “Training Data Score Check” button enabled; if clicked, continue to <a href="#sec-map-generation-separability-analysis" class="quarto-xref"><span>Step 3.c: Separability Analysis</span></a>.</p></li>
+<li><p>“Next” button is activated; if clicked, continue to Process 3.</p></li>
+</ul></li>
+<li><p>(Interface) The system records the user’s input and shows the summary of Step 3.</p>
+<p><strong>Input from User:</strong> The user clicks “Next” button.</p>
+<p><strong>Outcome:</strong></p>
 <ul>
-<li>Delete the uploaded file; all input in <a href="#sec-map-generation-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a> is deleted and continue to the beginning of <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a></li>
-<li>On Screen Sampling:
+<li><p>A pink box appears, showing the summary of Step 3 including the source of sample data user selected, points added on the map, and total samples and classes.</p></li>
+<li><p>Recorded classes table is shown under the summary box.</p></li>
+<li><p>Three buttons appear:</p>
 <ul>
-<li>Single Point Input; continue to <a href="#sec-map-generation-single-point" class="quarto-xref"><span>Step 3.b.a.a: Single Point Input</span></a></li>
-<li>Bulk Point Input; continue to <a href="#sec-map-generation-bulk-point" class="quarto-xref"><span>Step 3.b.a.b: Bulk Point Input</span></a></li>
-</ul></li>
-<li>Upload Sample Data; continue to <a href="#sec-map-generation-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a></li>
-<li>Next; continue to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a></li>
+<li><p>“Back” button; if clicked, continue to Process 4.</p></li>
+<li><p>“Edit samples” button; if clicked, continue to Process 2.</p></li>
+<li><p>“Next” button; if clicked, continue to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p></li>
 </ul></li>
 </ul></li>
-<li><p>(Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.</p>
-<p><strong>Input from User:</strong> The user clicks on the “Recheck Score” button.</p>
-<p><strong>Outcome:</strong> The user is redirected to Process 4.</p></li>
 <li><p>(Interface) The system saves all input.</p>
 <p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
 <p><strong>Outcome:</strong> The panel of <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a> summary table of recorded classes is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
@@ -1158,61 +1120,101 @@ ul.task-list li input[type="checkbox"] {
 <p>This feature is coming soon.</p>
 </section>
 </section>
+<section id="sec-map-generation-separability-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-separability-analysis">Step 3.c: Separability Analysis</h2>
+<p><strong>Overview</strong></p>
+<p>The user is given the option to run a separability analysis of their sample data.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user provided the sample data for land use and land cover classification in their mapping area through <a href="#sec-map-generation-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a> or <a href="#sec-map-generation-oss" class="quarto-xref"><span>Step 3.b: On Screen Sampling</span></a>.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li>Sample data through file upload or on-screen sampling.</li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Check Score” button to know their sample data quality.</p>
+<p><strong>Outcome:</strong> Continue to Process 2.</p></li>
+<li><p>(GE) The system conducts the separability analysis by running the functions in <a href="04_sample_data_quality.html" class="quarto-xref"><span>4&nbsp; Sample Data Quality Analysis</span></a>.</p>
+<p><strong>Input from Interface:</strong> Verified <code>.zip</code> file.</p>
+<p><strong>Outcome:</strong> The system displays a highlight of separability category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed. Continue to Process 3.</p></li>
+<li><p>(Interface) The system returns the sample data quality result.</p>
+<p><strong>Input from GE:</strong> Sample data quality analysis result.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li>Training Data Quality result appears, with its category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed.</li>
+<li>The user can choose several paths:
+<ul>
+<li>Delete the uploaded file; all input in <a href="#sec-map-generation-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a> is deleted and continue to the beginning of <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</li>
+<li>On Screen Sampling:
+<ul>
+<li>Single Point Input; continue to <a href="#sec-map-generation-single-point" class="quarto-xref"><span>Step 3.b.a.a: Single Point Input</span></a>.</li>
+<li>Bulk Point Input; continue to <a href="#sec-map-generation-bulk-point" class="quarto-xref"><span>Step 3.b.a.b: Bulk Point Input</span></a>.</li>
+</ul></li>
+<li>Next; continue to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</li>
+</ul></li>
+</ul>
+<p><img src="images/luma-int-screenshot/Step-3-separability.png" class="img-fluid"></p></li>
+<li><p>(Interface) The system provides a selection for Spatial Resolution (m) and Maximum Pixels Per Class. The default value is 100 m and 5000 pixels.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Recheck Score” button.</p>
+<p><strong>Outcome:</strong> Continue to Process 2.</p></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
+<p><strong>Outcome:</strong> The panel of <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a> summary table of recorded classes is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+</ol>
+</section>
 </section>
 <section id="sec-map-generation-parameters" class="level1">
 <h1>Step 4: Customize Mapping Parameters</h1>
 <p><strong>Overview</strong></p>
-<p>The user can choose a set of predictors that optimize the discrimination of LULC classes in the classification model. Predictors are generated from three principal categories: spectral transformations (indices), terrain-based metrics, and distance-based metrics, capturing complementary spectral, topographic, and spatial information.</p>
+<p>On the stepper numbered 4 (Parameters), the user can choose a set of predictors that optimize the discrimination of LULC classes in the classification model. Predictors are generated from three principal categories: spectral transformations (indices), terrain-based metrics, and distance-based metrics, capturing complementary spectral, topographic, and spatial information.</p>
 <p><img src="images/luma-int-screenshot/Step-4-Customize-Mapping-Parameters.png" class="img-fluid"></p>
 <section id="sec-map-generation-predictors" class="level2">
 <h2 class="anchored" data-anchor-id="sec-map-generation-predictors">Step 4.1: Predictor Selection</h2>
 <p><strong>Overview</strong></p>
 <p>The user is prompted to select the predictors currently supported by Luma Geospatial Engine by using check boxes or upload their own predictor data in <code>.zip</code> file.</p>
-<section id="step-4.1.a-default-predictors" class="level3">
-<h3 class="anchored" data-anchor-id="step-4.1.a-default-predictors">Step 4.1.a: Default Predictors</h3>
+<section id="sec-map-generation-default-predictors" class="level3">
+<h3 class="anchored" data-anchor-id="sec-map-generation-default-predictors">Step 4.1.a: Default Predictors</h3>
 <p><strong>Overview</strong></p>
-<p>The user selects the predictors currently supported by Luma Geospatial Engine by using check boxes.</p>
+<p>System recommends predictor selection based on availability and optimized selection. The user further selects the predictors (accepting recommended selection or adding/removing certain predictors) currently supported by Luma Geospatial Engine by using check boxes.</p>
 <p><img src="images/luma-int-screenshot/Step-4-2-1-Default-Predictors.png" class="img-fluid"></p>
 <p><strong>Prerequisite to Occurring</strong></p>
 <ol type="1">
-<li>The user chose “Own Classification” in <a href="#sec-map-generation-lulc-classification-2a" class="quarto-xref"><span>Step 2.a: Land Use &amp; Land Cover Classification Scheme</span></a>.</li>
+<li>The user chose “Own Classification” in <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</li>
 </ol>
 <p><strong>User Input to Interface</strong></p>
 <ol type="1">
-<li>The user selects the predictors by using check boxes.</li>
+<li>The user confirms optimized predictor selection or further removing/adding certain predictors by using check boxes.</li>
 </ol>
 <p><strong>Process</strong></p>
 <ol type="1">
-<li><p>(Interface) The system retrieves the predictors based on the user’s selection.</p>
-<p><strong>Input from User:</strong> Selected predictors.</p>
+<li><p>(Interface) The system requests execution of predictor availability check and predictor optimizer.</p>
+<p><strong>Input from User:</strong> Input from Step 1-3.</p>
 <p><strong>Outcome:</strong> Continue to Process 2.</p></li>
-<li><p>(GE) The system runs the functions in <a href="05_predictor.html#sec-selection-of-predictors" class="quarto-xref"><span>Predictor Availability Check and Selection</span></a>.</p>
-<p><strong>Input from Interface:</strong> Selected predictors.</p>
-<p><strong>Outcome:</strong> Continue to Process 3.</p></li>
-<li><p>(Interface) The system returns the calculated predictors.</p>
-<p><strong>Input from GE:</strong> Calculated predictors.</p>
+<li><p>(GE) The system checks predictors availability based on inputs from previous steps.</p>
+<p><strong>Input from Interface:</strong> All the user’s input from Step 1-3.</p>
+<p><strong>Outcome:</strong> The system returns list of available predictors for the next steps.</p></li>
+<li><p>(GE) The system optimizes predictor selection from list of available predictors based on user input from previous process by running functions in <a href="05_predictor.html#sec-selection-of-predictors" class="quarto-xref"><span>Predictor Availability Check and Selection</span></a>.</p>
+<p><strong>Input from GE:</strong> List of available predictors.</p>
+<p><strong>Outcome:</strong> The system returns progress and list of optimized selection.</p></li>
+<li><p>(Interface) The system retrieves progress, available predictors, and optimized predictor selection.</p>
+<p><strong>Input from GE:</strong> Progress and list of optimized predictor selection.</p>
+<p><strong>Outcome:</strong> The system presents available predictors as predictor options, with optimized predictor selection as pre-selected predictors for the user.</p></li>
+<li><p>(Interface) The system requests selected predictor to the geospatial engine.</p>
+<p><strong>Input from User:</strong> The user further selects predictor, either following recommended/pre-selections or adding/removing certain predictors.</p>
+<p><strong>Outcome:</strong> Continue to Process 6.</p></li>
+<li><p>(GE) The system generate selected predictors according to user input from Step 1-3.</p>
+<p><strong>Input from Interface:</strong> All the user’s input from Step 1-3 and selected predictors.</p>
+<p><strong>Outcome:</strong> Continue to Process 7.</p></li>
+<li><p>(Interface) The system previews the selected predictors.</p>
+<p><strong>Input from User:</strong> The user clicks “Set predictors”.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
-<li>“Next” button leads to Summary of LULC List Parameters showing the predictors selected and Random Forest Variable in a purple box.</li>
-<li>Two buttons appear:
-<ul>
-<li>“Change Input”; continue to Process 4</li>
-<li>“Next”; continue to Process 5</li>
+<li><p>The summary of selected predictors are shown in a pink box.</p></li>
+<li><p>The tick box next to Predictor Selection turned into a green tick, the user is allowed to continue to Step 4.2.</p></li>
 </ul></li>
-</ul></li>
-<li><p>(Interface) The system saves all input.</p>
-<p><strong>Input from User:</strong> The user clicks on “Change Input”.</p>
-<p><strong>Outcome:</strong> “Edit” (pencil icon) appears next to each parameter; if clicked, a pop up window appears asking if user wants to:</p>
-<ul>
-<li>“Change Input”; all inputs being reset and back to the beginning of <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a></li>
-<li>“Discard Changes”; stay in Process 4 with “Cancel Change” button activated</li>
-</ul></li>
-<li><p>(Interface) The system generates map with all input from Step 1-4.</p>
-<p><strong>Input from User:</strong> The user clicks on “Next” button.</p>
-<p><strong>Outcome:</strong> A pop up window appears with User’s Input Summary and Summary of LULC Class Compositions in purple boxes, with a “Generate Map” button. Continue to <a href="#sec-map-generation-final" class="quarto-xref"><span>Step 5: Map Generation</span></a>.</p></li>
-<li><p>(Interface) The system saves all input.</p>
-<p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
-<p><strong>Outcome:</strong> The panel of <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a> Sample Data Summary is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p></li>
 </ol>
 </section>
 <section id="step-4.1.b-upload-predictors" class="level3">
@@ -1221,15 +1223,66 @@ ul.task-list li input[type="checkbox"] {
 <p>This feature is coming soon.</p>
 <p><img src="images/luma-int-screenshot/Step-4-2-2-Upload-Predictors.png" class="img-fluid"></p>
 </section>
+<section id="step-4.1.c-predictor-selection-quality" class="level3">
+<h3 class="anchored" data-anchor-id="step-4.1.c-predictor-selection-quality">Step 4.1.c: Predictor Selection Quality</h3>
+<p><strong>Overview</strong></p>
+<p>The user is prompted to run the second separability analysis with the selected predictors as additional information from previous separability analysis ran in <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user selected predictors in <a href="#sec-map-generation-predictors" class="quarto-xref"><span>Step 4.1: Predictor Selection</span></a>.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li><p>The user clicks Predictor Selection Quality.</p></li>
+<li><p>The user has ran the first separability analysis in <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system shows the first separability result on the left column, with a “Re-check score” button on the right column.</p>
+<p><strong>Input from User:</strong> The user clicks ”Predictor Selection Quality”.</p>
+<p><strong>Outcome:</strong> The “Check score” button enabled on the right column for running the second separability analysis.</p></li>
+<li><p>(Interface) The system requests execution of separability analysis for predictor selection.</p>
+<p><strong>Input from User:</strong> The user clicks “Re-check score”.</p>
+<p><strong>Outcome:</strong> Continue to Process 3.</p></li>
+<li><p>(GE) The system conducts the second separability analysis with predictor selection as additional information from previous separability analysis.</p>
+<p><strong>Input from Interface:</strong> Additional predictor selections.</p>
+<p><strong>Outcome:</strong> The system returns the separability result.</p></li>
+<li><p>(Interface) The system displays result of separability analysis according to visualization requirement.</p>
+<p><strong>Input from GE:</strong> The separability analysis result.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>The separability analysis result is displayed on the right column.</p></li>
+<li><p>The system asks the user if they are satisfied with the separability result. Two buttons appear:</p>
+<ul>
+<li><p>”Yes, continue”; continue to Process 5.</p></li>
+<li><p>”No, try other predictors”; continue to Process 6.</p></li>
+</ul></li>
+</ul></li>
+<li><p>(Interface) The system displays option to download predictors.</p>
+<p><strong>Input from User:</strong> The user clicks “Yes, continue”.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>The summary of predictor selection quality are shown in a pink box.</p></li>
+<li><p>The tick box next to Predictor Selection turned into a green tick, the user is allowed to continue to <a href="#sec-map-generation-model-training" class="quarto-xref"><span>Step 4.3: Classification Model Training</span></a>.</p></li>
+<li><p>“Download predictors” button appear; if clicked, continue to Process 7.</p></li>
+</ul></li>
+<li><p>(Interface) The system redirected the user to return to the selection of predictors.</p>
+<p><strong>Input from User:</strong> The user clicks “Not satisfied “No, try other predictors”.</p>
+<p><strong>Outcome:</strong> Continue to <a href="#sec-map-generation-default-predictors" class="quarto-xref"><span>Step 4.1.a: Default Predictors</span></a> Process 5, with the previous predictors selected and separability result shown on top of the panel in a pink box.</p></li>
+<li><p>(Interface) The system delivers predictors to the user’s local device.</p>
+<p><strong>Input from User:</strong> The user clicks “Download predictors”.</p>
+<p><strong>Outcome:</strong> A <code>.tiff</code> file containing the predictors is downloaded to the user’s local device.</p></li>
+</ol>
+</section>
 </section>
 <section id="sec-map-generation-model-training" class="level2">
-<h2 class="anchored" data-anchor-id="sec-map-generation-model-training">Step 4.2: Classification Model Training</h2>
+<h2 class="anchored" data-anchor-id="sec-map-generation-model-training">Step 4.3: Classification Model Training</h2>
 <p><strong>Overview</strong></p>
 <p>The user is given the option to adjust the classification model by adjusting the value of the Random Forest variable to classify the satellite images into land use and land cover classes using training data. The default value of the Random Forest parameters are 150 number of trees and 1 minimum leaf population. The user is also prompted to define the proportion to split the sample data into training and validation dataset. The default value of the dataset proportion is 70% for training data and 30% for validation data.</p>
 <p><img src="images/luma-int-screenshot/Step-4-2-Classification-Model-Training.png" class="img-fluid"></p>
 <p><strong>Prerequisite to Occurring</strong></p>
 <ol type="1">
-<li>The user chose “Own Classification” in <a href="#sec-map-generation-lulc-classification-2a" class="quarto-xref"><span>Step 2.a: Land Use &amp; Land Cover Classification Scheme</span></a>.</li>
+<li>The user chose “Own Classification” in <a href="#sec-map-generation-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</li>
 </ol>
 <p><strong>User Input to Interface</strong></p>
 <ol type="1">
@@ -1239,7 +1292,7 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Process</strong></p>
 <ol type="1">
 <li><p>(Interface) The system verifies the inputs and runs the process to create the classification model.</p>
-<p><strong>Input from User:</strong> Selected Random Forest parameters and Training/Testing Split.</p>
+<p><strong>Input from User:</strong> The user selects Random Forest parameters and Training/Testing Split by clicking the “Set variable” button.</p>
 <p><strong>Outcome:</strong> Continue to Process 2.</p></li>
 <li><p>(GE) The system runs functions in <a href="06_classification.html#sec-create-classification-model" class="quarto-xref"><span>Creating classification model</span></a> to train a Random Forest classifier using extracted training data and applies it to the input imagery to produce a hard (pixel-level) multiclass.</p>
 <p><strong>Input from Interface:</strong> Selected Random Forest parameters.</p>
@@ -1249,10 +1302,10 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Outcome:</strong> Continue to Process 4.</p></li>
 <li><p>(Interface) The system returns the processed parameters.</p>
 <p><strong>Input from GE:</strong> Processed parameters.</p>
-<p><strong>Outcome:</strong> “Set Variable” button leads to Summary of LULC List Parameters showing the predictors selected and Random Forest Variable in a purple box. Two buttons appear:</p>
+<p><strong>Outcome:</strong> The Summary of LULC List Parameters shows the predictors selected and Random Forest Variable in a pink box. Two buttons appear:</p>
 <ul>
 <li>“Change Input”; continue to Process 5.</li>
-<li>“Next”; continue to Process 6.</li>
+<li>“Next”; continue to <a href="#sec-map-generation-confirm-to-generate" class="quarto-xref"><span>Step 4.4: Confirm to Generate Map</span></a>.</li>
 </ul></li>
 <li><p>(Interface) “Edit” (pencil icon) appears next to each parameter.</p>
 <p><strong>Input from User:</strong> The user clicks on “Change Input”.</p>
@@ -1261,27 +1314,71 @@ ul.task-list li input[type="checkbox"] {
 <li>“Change Input”; all inputs being reset and back to the beginning of <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</li>
 <li>“Discard Changes”; stay in Process 5 with “Cancel Change” button activated.</li>
 </ul></li>
-<li><p>(Interface) The system generates map with all input from Step 1-4.</p>
+<li><p>(Interface) The system generates map with all input from <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p>
 <p><strong>Input from User:</strong> The user clicks on “Next” button.</p>
-<p><strong>Outcome:</strong> A pop up window appears with User’s Input Summary and Summary of LULC Class Compositions in purple boxes, with a “Generate Map” button. Continue to <a href="#sec-map-generation-final" class="quarto-xref"><span>Step 5: Map Generation</span></a>.</p></li>
+<p><strong>Outcome:</strong> A pop up window appears with User’s Input Summary and Summary of LULC Class Compositions in pink boxes, with a “Generate Map” button. Continue to <a href="#sec-map-generation-final" class="quarto-xref"><span>Step 5: Map Generation</span></a>.</p></li>
 <li><p>(Interface) The system saves all input.</p>
 <p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
 <p><strong>Outcome:</strong> The panel of <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a> Sample Data Summary is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p></li>
 </ol>
-<p><img src="images/luma-int-screenshot/Summary-step-4.png" class="img-fluid"></p>
+<p><img src="images/luma-int-screenshot/Step-4-3-classification-model-training.png" class="img-fluid"></p>
+</section>
+<section id="sec-map-generation-confirm-to-generate" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-confirm-to-generate">Step 4.4: Confirm to Generate Map</h2>
+<p><strong>Overview</strong></p>
+<p>After all input from Step 1 to 4 have been finalized, the user is presented with summary of input for final confirmation. The user confirms through clicking “Generate Map” which will trigger the system to retrieve all available data and generate the final map.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user completed <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li>The user clicks “Next” to confirm summary of all inputs after <a href="#sec-map-generation-model-training" class="quarto-xref"><span>Step 4.3: Classification Model Training</span></a>.</li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system generates map with all input from <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p>
+<p><strong>Input from User:</strong> The user clicks on “Next” button.</p>
+<p><strong>Outcome:</strong> A pop up window appears with User’s Input Summary from Basic Information, Classes &amp; Sample Data, and Mapping Parameters in pink boxes. Two buttons available at the bottom:</p>
+<ul>
+<li><p>“Back to edit”, continue to Process 2.</p></li>
+<li><p>“Generate map”, continue to <a href="#sec-map-generation-final" class="quarto-xref"><span>Step 5: Map Generation</span></a>.</p></li>
+</ul></li>
+<li><p>(Interface) The system redirected the user to the summary panel in <a href="#sec-map-generation-model-training" class="quarto-xref"><span>Step 4.3: Classification Model Training</span></a>.</p>
+<p><strong>Input from User:</strong> The user clicks on “Back to edit” button.</p>
+<p><strong>Outcome:</strong> Continue to <a href="#sec-map-generation-model-training" class="quarto-xref"><span>Step 4.3: Classification Model Training</span></a> Process 4.</p></li>
+</ol>
+<p><img src="images/paste-2.png" class="img-fluid"></p>
 </section>
 </section>
 <section id="sec-map-generation-final" class="level1">
 <h1>Step 5: Map Generation</h1>
 <p><strong>Overview</strong></p>
-<p>The user is shown the map generated on the map canvas with the classes in different colours, and the panel is showing model accuracy results, LULC class composition, and map’s thematic accuracy assessment process.</p>
+<p>On the stepper worded “Your map”, the user is shown the map generated on the map canvas with the classes in different colors, and the panel is showing model accuracy results, LULC class composition, and map’s thematic accuracy assessment process.</p>
 <p><img src="images/luma-int-screenshot/Step-5-Map-Generation.png" class="img-fluid"></p>
 <p><strong>Prerequisite to Occurring</strong></p>
 <ol type="1">
-<li>The user completed Step 1-4.</li>
+<li>The user confirmed to generate map in <a href="#sec-map-generation-confirm-to-generate" class="quarto-xref"><span>Step 4.4: Confirm to Generate Map</span></a>.</li>
 </ol>
-<section id="step-5.1-model-accuracy-assessment" class="level2">
-<h2 class="anchored" data-anchor-id="step-5.1-model-accuracy-assessment">Step 5.1: Model Accuracy Assessment</h2>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li>The user clicks “Generate map” in <a href="#sec-map-generation-confirm-to-generate" class="quarto-xref"><span>Step 4.4: Confirm to Generate Map</span></a>.</li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system requests to run map generation processes.</p>
+<p><strong>Input from User:</strong> The user clicks “Generate map”.</p>
+<p><strong>Outcome:</strong> Continue to Process 2.</p></li>
+<li><p>(GE) The system runs functions in <a href="06_classification.html" class="quarto-xref"><span>6&nbsp; LULC Map Generation</span></a>.</p>
+<p><strong>Input from Interface:</strong> All user’s input from <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>The map canvas shows the generated map with the class colors activated.</p></li>
+<li><p>The system generates results for <a href="#sec-map-generation-model-accuracy-assessment" class="quarto-xref"><span>Step 5.a: Model Accuracy Assessment</span></a> and <a href="#sec-map-generation-lulc-composition" class="quarto-xref"><span>Step 5.b: LULC Class Composition</span></a>, and activates <a href="#sec-map-generation-thematic-accuracy-assessment" class="quarto-xref"><span>Step 5.c: Thematic Accuracy Assessment</span></a>.</p></li>
+</ul></li>
+</ol>
+<section id="sec-map-generation-model-accuracy-assessment" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-model-accuracy-assessment">Step 5.a: Model Accuracy Assessment</h2>
 <p><strong>Overview</strong></p>
 <p>The user is shown how accurately the mapping process distinguished their land use and land cover classes.</p>
 <p><img src="images/luma-int-screenshot/Step-5-1-Model-Accuracy-Assessment.png" class="img-fluid"></p>
@@ -1293,11 +1390,7 @@ ul.task-list li input[type="checkbox"] {
 <ol type="1">
 <li><p>(Interface) The system retrieves the mapping accuracy assessment result.</p>
 <p><strong>Input from User:</strong> The user clicks on “Show Detail”.</p>
-<p><strong>Outcome:</strong> The system checks if there are any</p>
-<p>.shp</p>
-<p>file inside the</p>
-<p>.zip</p>
-<p>fileA pop up window shows:</p>
+<p><strong>Outcome:</strong> The system checks if there are any <code>.shp</code> file inside the <code>.zip</code> file. A pop up window shows:</p>
 <ul>
 <li>Overall Model Accuracy Result
 <ul>
@@ -1325,14 +1418,14 @@ ul.task-list li input[type="checkbox"] {
 </ul></li>
 </ol>
 </section>
-<section id="step-5.2-lulc-class-composition" class="level2">
-<h2 class="anchored" data-anchor-id="step-5.2-lulc-class-composition">Step 5.2: LULC Class Composition</h2>
+<section id="sec-map-generation-lulc-composition" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-lulc-composition">Step 5.b: LULC Class Composition</h2>
 <p><strong>Overview</strong></p>
 <p>The user can visualize the LULC classification result on the map canvas along with the training data layer and is shown the proportion of each LULC class.</p>
 <p><img src="images/luma-int-screenshot/Step-5-2-LULC-Class-Composition.png" class="img-fluid"></p>
 </section>
-<section id="step-5.3-thematic-accuracy-assessment" class="level2">
-<h2 class="anchored" data-anchor-id="step-5.3-thematic-accuracy-assessment">Step 5.3: Thematic Accuracy Assessment</h2>
+<section id="sec-map-generation-thematic-accuracy-assessment" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-thematic-accuracy-assessment">Step 5.c: Thematic Accuracy Assessment</h2>
 <p><strong>Overview</strong></p>
 <p>The user uploads an independent ground reference data in <code>.zip</code> file to perform a comprehensive thematic accuracy assessment of the land cover map.</p>
 <p><img src="images/luma-int-screenshot/Step-5-3-Thematic-Accuracy-Assessment.png" class="img-fluid"></p>
@@ -1414,8 +1507,8 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Input from GE:</strong> Calculated accuracy metrics.</p>
 <p><strong>Outcome:</strong> A pink box showing the Thematic Accuracy Result appears with overall prediction, Kappa coefficient, number of points correct and wrong. Two actions can be chosen:</p>
 <ul>
-<li><p>“Reupload validation data”</p></li>
-<li><p>“Show detail”; continue to Process 8</p></li>
+<li><p>“Reupload validation data”.</p></li>
+<li><p>“Show detail”; continue to Process 8.</p></li>
 </ul></li>
 <li><p>(Interface) The system saves all input.</p>
 <p><strong>Input from User:</strong> The user clicks on “Reupload validation data”.</p>
@@ -1448,10 +1541,10 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Input from User:</strong> The user clicks on the “Next” button.</p>
 <p><strong>Outcome:</strong> A pop up window shows several options:</p>
 <ul>
-<li><p>“Download map”; user is prompted to log in/sign up, continue to Feature 2</p></li>
-<li><p>“Share map”; user is prompted to log in/sign up, continue to Feature 3</p></li>
-<li><p>“Save to my account” (currently disabled)</p></li>
-<li><p>“Improve accuracy”; user can improve the accuracy of their generated map, continue to Feature 4.</p></li>
+<li><p>“Download map”; user is prompted to log in/sign up, continue to <a href="#sec-map-generation-download-map" class="quarto-xref"><span>Feature 2: Download Map</span></a>.</p></li>
+<li><p>“Share map”; user is prompted to log in/sign up, continue to <a href="#sec-map-generation-share-map" class="quarto-xref"><span>Feature 3: Share Map</span></a>.</p></li>
+<li><p>“Save to my account” (currently disabled).</p></li>
+<li><p>“Improve accuracy”; user can improve the accuracy of their generated map, continue to <a href="#sec-map-generation-improve-accuracy" class="quarto-xref"><span>Feature 4: Improve Accuracy</span></a>.</p></li>
 </ul></li>
 </ol>
 </section>
@@ -1461,109 +1554,83 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Overview</strong></p>
 <p>The user can save their land use and land cover mapping progress and share their mapping results by logging in/signing up to an Epistem account. Once logged in, user account is activated on the upper right corner of the screen with the user’s initial or profile picture.</p>
 <p><img src="images/luma-int-screenshot/Additional-Features-Login.png" class="img-fluid"></p>
-<section id="feature-1-save-progress" class="level2">
-<h2 class="anchored" data-anchor-id="feature-1-save-progress">Feature 1: Save Progress</h2>
+<section id="sec-map-generation-save-progress" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-save-progress">Feature 1: Save Progress</h2>
 <p><strong>Overview</strong></p>
 <p>Once logged in, the user can save their land use and land cover mapping progress, name the map they are working on, and view which steps they have done and where they are currently in. This can be viewed on the upper right corner of the map canvas. The session is stored for up to 24 hours within the database.</p>
 <p><img src="images/luma-int-screenshot/Feat-1-save.png" class="img-fluid"></p>
 <p><strong>Process</strong></p>
 <ol type="1">
-<li><p>The user clicks “Save” button.</p></li>
-<li><p>The user is prompted to log in or sign up for an Epistem account if they have not already registered.</p></li>
-<li><p>Once logged in, the user can name the map they are working on in order to save it.</p></li>
-<li><p>Progress is saved automatically; completed steps and the user’s current position are visible in the top-right corner of the map canvas.</p></li>
+<li><p>(Interface) The system shows log in/sign up window.</p>
+<p><strong>Input from User:</strong> The user clicks “Save” button.</p>
+<p><strong>Outcome:</strong> The user is prompted to log in or sign up for an Epistem account if they have not already registered.</p></li>
+<li><p>(Interface) The system shows a window to name the map the user is currently working on.</p>
+<p><strong>Input from User:</strong> The user created an account/logged in.</p>
+<p><strong>Outcome:</strong> Once logged in, the user can name the map they are working on in order to save it.</p>
+<p><img src="images/paste-3.png" class="img-fluid"></p></li>
+<li><p>(Interface) The system automatically saves the user’s progress.</p>
+<p><strong>Input from User:</strong> The user named their map.</p>
+<p><strong>Outcome:</strong> Completed steps and the user’s current position are visible in the top-right corner of the map canvas.</p></li>
 </ol>
-<p><img src="images/luma-int-screenshot/Feat-1-name.png" class="img-fluid"></p>
 <p><img src="images/luma-int-screenshot/Feature-1-Save-Progress.png" class="img-fluid"></p>
 </section>
-<section id="feature-2-download-map" class="level2">
-<h2 class="anchored" data-anchor-id="feature-2-download-map">Feature 2: Download Map</h2>
+<section id="sec-map-generation-download-map" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-download-map">Feature 2: Download Map</h2>
 <p><strong>Overview</strong></p>
 <p>Once logged in, the user can download their generated map.</p>
 <p><img src="images/luma-int-screenshot/Feature-2-Download-Map.png" class="img-fluid"></p>
 <p><strong>Process</strong></p>
 <ol type="1">
-<li><p>The user downloads their map.</p></li>
-<li><p>The system sends an email containing the exported LULC map with a download link.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Success Notification
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The user receives an email from <a href="mailto:webdev@epistem.io">webdev@epistem.io</a> containing a download link to the GeoTIFF of the exported map</p>
-</div>
-</div></li>
+<li><p>(Interface) The system sends an email containing the exported LULC map with a download link.</p>
+<p><strong>Input from User:</strong> The user downloads their map.</p>
+<p><strong>Outcome:</strong> The user receives an email from <a href="mailto:webdev@epistem.io">webdev@epistem.io</a> containing a download link to the GeoTIFF of the exported map.</p></li>
 </ol>
 </section>
-<section id="feature-3-share-map" class="level2">
-<h2 class="anchored" data-anchor-id="feature-3-share-map">Feature 3: Share Map</h2>
+<section id="sec-map-generation-share-map" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-share-map">Feature 3: Share Map</h2>
 <p><strong>Overview</strong></p>
 <p>Once logged in, the user can share their generated map to another person with an email address.</p>
 <p><img src="images/luma-int-screenshot/Feature-3-Share-Map.png" class="img-fluid"></p>
 <p><strong>Process</strong></p>
 <ol type="1">
-<li><p>The user input recipient’s name and email address.</p></li>
-<li><p>The system sends and email to the recipient containing the exported LULC map with a download link.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Success Notification
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The recipient receives an email from <a href="mailto:webdev@epistem.io">webdev@epistem.io</a> containing a download link to the GeoTIFF of the exported map</p>
-</div>
-</div></li>
+<li><p>(Interface) The system sends an email to the recipient containing the exported LULC map with a download link.</p>
+<p><strong>Input from User:</strong> The user input recipient’s name and email address.</p>
+<p><strong>Outcome:</strong> The recipient receives an email from <a href="mailto:webdev@epistem.io">webdev@epistem.io</a> containing a download link to the GeoTIFF of the exported map.</p></li>
 </ol>
 <p><img src="images/luma-int-screenshot/Feat-3-share.png" class="img-fluid"></p>
 </section>
-<section id="feature-4-improve-accuracy" class="level2">
-<h2 class="anchored" data-anchor-id="feature-4-improve-accuracy">Feature 4: Improve Accuracy</h2>
+<section id="sec-map-generation-improve-accuracy" class="level2">
+<h2 class="anchored" data-anchor-id="sec-map-generation-improve-accuracy">Feature 4: Improve Accuracy</h2>
 <p><strong>Overview</strong></p>
 <p>The user can improve the accuracy of their generated map in two ways: by resetting the parameters in <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>, or by adding or editing the sample data in <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p>
 <p><img src="images/luma-int-screenshot/Feature-4-Improve-Accuracy.png" class="img-fluid"></p>
 <p><strong>Process</strong></p>
 <ol type="1">
-<li><p>The user clicks on “Improve Accuracy”.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Success Notification
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>A pop up window showing two methods of improving accuracy:</p>
+<li><p>(Interface) A pop up window showing two methods of improving accuracy.</p>
+<p><strong>Input from User:</strong> The user clicks on “Improve Accuracy”.</p>
+<p><strong>Outcome:</strong> A pop up window showing two methods of improving accuracy:</p>
 <ul>
-<li><p>”Reset Parameters”; continue to Process 2</p></li>
-<li><p>”Fix Training Data”; continue to Step 3 (coming soon)</p></li>
-</ul>
-</div>
-</div></li>
-<li><p>If the user clicks on ”Reset Parameters”, the system retrieves information from Step 4.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Success Notification
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The panel returns to the beginning of <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>, with all selected predictors still checked, and displays a message explaining that the user is in Improvement Mode.</p>
-</div>
-</div></li>
+<li><p>”Reset Parameters”; continue to Process 2.</p></li>
+<li><p>”Fix Training Data”; continue to Step 3 (coming soon).</p></li>
+</ul></li>
+<li><p>(Interface) The system retrieves information from <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p>
+<p><strong>Input from User:</strong> The user clicks on ”Reset Parameters”.</p>
+<p><strong>Outcome:</strong> The panel returns to the beginning of <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>, with all selected predictors still checked, and displays a message explaining that the user is in Improvement Mode.</p></li>
+</ol>
+</section>
+<section id="feature-5-donwload-pdf-report" class="level2">
+<h2 class="anchored" data-anchor-id="feature-5-donwload-pdf-report">Feature 5: Donwload PDF Report</h2>
+<p><strong>Overview</strong></p>
+<p>The user can download a PDF report of the map generated with the analysis in English or Bahasa Indonesia.</p>
+<p><img src="images/luma-int-screenshot/Feature-5-Download-PDF-report.png" class="img-fluid"></p>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) A pop up window showing two language options to download the report.</p>
+<p><strong>Input from User:</strong> The user clicks “Download PDF report”.</p>
+<p><strong>Outcome:</strong> A pop up window showing English or Bahasa Indonesia as language options for the user to download the report.</p></li>
+<li><p>(Interface) The system sends an email containing the PDF report.</p>
+<p><strong>Input from User:</strong> The user chose the language they want the report in and clicked “Download PDF report”.</p>
+<p><strong>Outcome:</strong> The user receives an email from <a href="mailto:webdev@epistem.io">webdev@epistem.io</a> containing a PDF of the generated report.</p></li>
 </ol>
 
 
@@ -2054,7 +2121,7 @@ ul.task-list li input[type="checkbox"] {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./interface_change_analysis.html" class="pagination-link" aria-label="2 Identify Change">
+      <a href="./interface_identify_change.html" class="pagination-link" aria-label="2 Identify Change">
         <span class="nav-page-text">2 Identify Change</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
