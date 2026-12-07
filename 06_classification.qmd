@@ -196,3 +196,5 @@ When the user [chose to use default classification scheme](@sec-user-select-exis
     :::
 
 2.  **Modular Probability-Layer Assembly (Planned / Fallback)**: Where [pre-generated probability maps](@sec-produce-prob-maps) are assembled dynamically rather than loaded from a hardened prebuilt asset, the system clips the probability stack to the AOI, discards unselected classes, assigns the final class via pixel-wise `argmax`, and applies rule-based post-classification cleanup.
+
+# References {.unnumbered}

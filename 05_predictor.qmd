@@ -378,3 +378,5 @@ In addition to Earth Engine-native `RFEGEE`, Module 5 provides `predictor.RFE_CV
 
 `RFE_CV.__init__()` validates all parameters via `_validate_inputs()`, raising a `TypeError` if `training_data` is not an `ee.FeatureCollection`/`pandas.DataFrame` or `step` is invalid, and a `ValueError` if `features` is empty, `n_features_to_select` is out of range, `step` is out of range, `cv < 2`, `n_trees < 1`, `max_depth < 1`, `min_samples_leaf < 1`, or `max_samples < 1`.
 :::
+
+# References {.unnumbered}

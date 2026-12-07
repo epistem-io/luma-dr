@@ -474,3 +474,5 @@ Band harmonization in this section includes band structures and relative radiome
 4.  For details on exporting to Google Cloud Storage, Google Drive, and direct download, refer to helper module
 
 5.  The system saved the satellite imagery as an object to be loaded in the next modules.
+
+# References {.unnumbered}

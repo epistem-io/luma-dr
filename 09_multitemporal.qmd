@@ -500,3 +500,5 @@ The core algorithm to correct implausible transition is Hidden Markov Model (HMM
 
     `compare_accuracy()` raises a `ValueError` if an `'error'` key is present in either `raw_results` or `corrected_results`.
     :::
+
+# References {.unnumbered}

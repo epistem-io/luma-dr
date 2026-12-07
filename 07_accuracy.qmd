@@ -249,3 +249,5 @@ This sub-step does not involve any operations from Luma Geospatial Engine.
 
     `compare_accuracy()` raises a `ValueError` if either `raw_results` or `corrected_results` contains an `'error'` entry.
     :::
+
+# References {.unnumbered}
