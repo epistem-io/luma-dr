@@ -415,7 +415,7 @@ Band harmonization in this section includes band structures and relative radiome
 
 ### LandTrendr FTV Temporal Segmentation Compositing (Optional) {#sec-mt-landtrendr-compositing}
 
-1.  As an alternative to independent per-period median composites, Module 1 provides optional temporal segmentation entry point, utilizing **LandTrendr** algorithm [@kennedy_implementation_2018] in Fitted-to-Vertex (FTV) mode. Refers to @sec-module-9 for further explanation.
+1.  As an alternative to independent per-period median composites, Module 1 provides optional temporal segmentation entry point, utilizing **LandTrendr** algorithm in Fitted-to-Vertex (FTV) mode [@kennedy_2010; @kennedy_implementation_2018] Refers to @sec-module-9 for further explanation.
 
 2.  The function validates that all configured periods use compatible 30 m harmonized sensors (`L4_SR`–`L9_SR`), resolves a continuous annual stack (auto-padding to at least `min_years=6` consecutive years, `>= 3` minimum), builds annual median composites with optional BRDF, topographic, and cross-sensor RMA corrections, prepends an inverted segmentation driver band (`driver_index`: `'NBR'` \[default\], `'NDVI'`, or `'NDMI'`), executes LandTrendr (or loads a pre-exported `lt_image`), and extracts despiked, gap-filled FTV surface reflectance composites across `['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2']` for every target period.
 
