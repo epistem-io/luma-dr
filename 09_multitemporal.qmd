@@ -24,7 +24,7 @@ After multiyear maps are generated, the module also supports **Post-Classificati
 | LULC classification scheme | Input from Other Modules | Class IDs, names, and colors from @sec-module-2 used to validate labels and name probability output bands. |
 | Predictor configuration | User's input / Input from Other Modules | Selected terrain, distance, spectral index [@montero_standardized_2023], and SAR predictors (@sec-module-5), plus DEM source (default `'NASADEM'`). |
 | Feature selection and classification settings | User's input / Input from Other Modules | Optional Recursive Feature Elimination (RFE) settings (including `enabled`, `n_features_to_select` / `min_features`, and `scoring='accuracy'`), classification type (`'soft'` multiprobability or `'hard'`), Random Forest hyperparameters (`ntrees=100`, `min_leaf=1`), optional Gaussian spatial smoothing, and optional log-loss evaluation (@sec-module-6). |
-| Validation datasets availability | User's input / Input from Other Modules | Optional per-period reference datasets from @sec-module-7, with optional `required_periods` enforcement (defaults to `[reference_period]`). |
+| Validation datasets availability | User's input / Input from Other Modules | Optional per-period reference datasets from @sec-module-7, with optional `required_periods` enforcement (defaults to `[reference_period]`) and optional historical validation backdating. |
 | Transition consistency matrix | User's input | Square lookup table (`from_id` × `to_id` supplied as a CSV file/string, DataFrame, or nested dictionary) defining allowed (`1` / `True` or weight `0.0–1.0`) versus forbidden (`0` / `False`) class transitions between consecutive periods. |
 | Consistency correction options and rules | User's input | Optional correction method (`'auto'`, `'hmm'`, or `'reclassify'`), reference period anchoring (`anchor_reference=True`), explicit transition override rules (`(from_id, to_id) -> target_id`), unmatched transition policy (`'to_future'` or `'keep'`), and 3×3 neighborhood spatial smoothing (`spatial_smoothing=False`, `spatial_weight=0.25`). |
 
@@ -33,7 +33,7 @@ After multiyear maps are generated, the module also supports **Post-Classificati
 1.  Harmonized satellite imagery composites for each period, either radiometrically matched median composites or despiked, gap-filled LandTrendr Fitted-to-Vertex (FTV) composites, together with the intersection of available optical bands (`common_bands`).
 2.  Period-aligned predictor stacks (`predictor_stacks`) and the shared feature list (`common_feature_bands`) across all periods.
 3.  Classified LULC maps for every mapping period (hard class map, plus per-class probability layers and pixel confidence when using soft multiprobability mode).
-4.  Per-period diagnostic reports covering sample separability, RFE feature rankings (optional), pixel-level LandTrendr observed versus fitted trajectory plots and tables (optional), model test metrics, and thematic accuracy results.
+4.  Per-period diagnostic reports covering sample separability, RFE feature rankings (optional), pixel-level LandTrendr observed versus fitted trajectory plots and tables (optional), model test metrics, thematic accuracy results, and PIF historical validation backdating retention summaries (optional).
 5.  Post-classification consistency outputs: transition cross-tabulation tables, spatial inconsistency masks and code rasters, temporally corrected LULC maps across periods, and pre- versus post-correction accuracy comparison metrics.
 
 # Process {.unnumbered}
@@ -324,23 +324,40 @@ LandTrendr (*Landsat-based detection of Trends in Disturbance and Recovery*) is 
 
 1.  Using independent validation datasets per period, the system runs thematic accuracy assessment across `period_order`, enforcing any `required_periods` (defaulting to `[reference_period]`) and safely skipping non-required periods that lack validation data.
 
+2.  **Advisory Historical Validation Backdating via PIF (`pif_backdate=True`)**: When historical periods lack independent ground-truth points, setting `pif_backdate=True` generates advisory historical validation points from the modern reference validation set (`validation_by_period[reference_period]`) using Pseudo-Invariant Feature (PIF) masking [@sujaswara_assessing_2026]:
+
+    -   Explicit validation datasets already supplied for historical periods are never overwritten.
+    -   For each target period lacking validation data, the system computes a PIF mask between the reference and target optical composites (`pif_metric` defaulting to the orchestrator's `'sid'`, or `'sam'`/`'sed'`; `pif_percentile` defaulting to `10.0%`), samples the reference validation points against that mask (`_is_pif == 1`), and retains only spectrally invariant points.
+    -   Users can optionally restrict backdating to structurally stable classes via `pif_stable_classes` (allowlist) or drop dynamic classes via `pif_exclude_classes` (mutually exclusive; no classes are excluded by default).
+    -   When `pif_compute_summary=True` (default), per-class and overall retention counts and rates (`original`, `candidate`, `retained`, `retention_rate`) are fetched in a single server-side `getInfo()` call and returned under `accuracy_result['pif_backdate']`.
+
     ::: callout-tip
     ## Related Functions
 
-    `multitemporal.MultitemporalAnalysis.assess_accuracy()`: Runs post-classification thematic accuracy across mapped periods using `self.classification_result['maps']`.
+    `multitemporal.MultitemporalAnalysis.assess_accuracy()`: Runs post-classification thematic accuracy across mapped periods using `self.classification_result['maps']`, with optional PIF historical validation backdating (`pif_backdate=True`).
+
+    `imagery_correction.PIF_Normalization.backdate_validation_samples()`: Retains reference validation points falling inside the PIF mask between `reference_image` and `target_image`, returning `{'validation_data', 'pif_mask', 'distance_image', 'retention_summary', 'advisory', 'metric', 'pif_percentile', 'stable_classes', 'exclude_classes'}`.
 
     `accuracy.thematic_accuracy.run_multitemporal_assessment()`: Evaluates per-period confusion matrices and accuracy metrics while enforcing required validation periods.
+    :::
+
+    ::: callout-caution
+    ## Feature Note
+
+    PIF validation backdating is an **advisory** historical check: it is most reliable for structurally stable land cover classes (such as mature forest, water, mangrove, and established urban areas) and less reliable for fast-cycling plantations or rotational croplands.
     :::
 
     ::: callout-important
     ## Error Handling Notification
 
-    `assess_accuracy()` raises a `RuntimeError` if called before `run_classification()`.
+    -   `assess_accuracy()` raises a `RuntimeError` if called before `run_classification()`, or if `pif_backdate=True` is requested before `acquire_imagery()` has populated `composites_result` (or if the reference composite is missing).
+    -   `assess_accuracy(pif_backdate=True)` raises a `ValueError` if `validation_by_period[reference_period]` is `None`.
+    -   `PIF_Normalization.backdate_validation_samples()` raises a `ValueError` if `reference_validation` is `None` or empty, if both `stable_classes` and `exclude_classes` are provided simultaneously, or if `metric` / `pif_percentile` fail validation.
     :::
 
 ## End-to-End Pipeline {#sec-mt-run-pipeline}
 
-1.  For automated execution, `run_pipeline()` chains imagery acquisition, training data loading, predictor computation, feature extraction, optional RFE (`rfe_config`, executed when `rfe_config.get('enabled', True)`), optional separability checking (`run_separability=True`), classification, and optional accuracy assessment (when `validation_by_period` is provided) in a single call, returning a dictionary consolidating the outputs of every stage.
+1.  For automated execution, `run_pipeline()` chains imagery acquisition, training data loading, predictor computation, feature extraction, optional RFE (`rfe_config`, executed when `rfe_config.get('enabled', True)`), optional separability checking (`run_separability=True`), classification, and optional accuracy assessment (when `validation_by_period` is provided, forwarding `pif_backdate`, `pif_exclude_classes`, and `pif_stable_classes` to `assess_accuracy()`) in a single call, returning a dictionary consolidating the outputs of every stage.
 
     ::: callout-tip
     ## Related Function

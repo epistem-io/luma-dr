@@ -232,12 +232,16 @@ This sub-step does not involve any operations from Luma Geospatial Engine.
 
 2.  **Required vs. Optional Periods**: Periods listed in `required_periods` (for example, `['baseline']`) are strictly validated, whereas non-required periods lacking validation data (or containing an empty GeoDataFrame) are safely recorded in `skipped_periods`. Each assessed period returns the exact `(success, results_dict)` tuple produced by `run_accuracy_assessment()`.
 
-3.  **Pre- vs. Post-Correction Accuracy Comparison**: After post-classification temporal consistency correction (@sec-mt-post-classification), `compare_accuracy()` quantifies the impact of correction on thematic accuracy by computing raw versus corrected Overall Accuracy (`oa_raw`, `oa_corrected`, `oa_delta`), Kappa (`kappa_raw`, `kappa_corrected`, `kappa_delta`), correct sample counts (`n_correct_raw`, `n_correct_corrected`, `n_total`), and per-class F1-score changes (`per_class_f1_delta`).
+3.  **Advisory Historical Validation Data**: When historical periods lack independent ground-truth data, Luma-GE can generate advisory historical validation points from the baseline validation dataset by retaining only points inside the Pseudo-Invariant Feature (PIF) mask between the reference and target optical composites [@sujaswara_assessing_2026], with optional `stable_classes` / `exclude_classes` filtering and per-class retention summaries (see @sec-mt-accuracy for orchestrator integration via `pif_backdate=True`).
+
+4.  **Pre- vs. Post-Correction Accuracy Comparison**: After post-classification temporal consistency correction (@sec-mt-post-classification), `compare_accuracy()` quantifies the impact of correction on thematic accuracy by computing raw versus corrected Overall Accuracy (`oa_raw`, `oa_corrected`, `oa_delta`), Kappa (`kappa_raw`, `kappa_corrected`, `kappa_delta`), correct sample counts (`n_correct_raw`, `n_correct_corrected`, `n_total`), and per-class F1-score changes (`per_class_f1_delta`).
 
     ::: callout-tip
     **Related Functions**
 
     `accuracy.thematic_accuracy.run_multitemporal_assessment()`: Runs thematic accuracy assessment across multiple mapping periods while enforcing `required_periods`, returning `{'per_period', 'assessed_periods', 'skipped_periods'}`.
+
+    `imagery_correction.PIF_Normalization.backdate_validation_samples()`: Generates advisory backdated validation points for a historical composite by filtering reference validation points through the PIF mask.
 
     `accuracy.thematic_accuracy.compare_accuracy()`: Compares raw and consistency-corrected accuracy assessment dictionaries, returning OA, Kappa, and per-class F1 deltas.
     :::
