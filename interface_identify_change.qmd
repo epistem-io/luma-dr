@@ -1,1 +1,1090 @@
 # 2 Identify Change {#sec-identify-change .unnumbered}
+
+# Bi-temporal Map Generation {#sec-identify-change-bitemporal}
+
+**Overview**
+
+In this workflow, the user produces bi-temporal Land Use and Land Cover (LULC) maps across two time frames simultaneously. Each step is presented as a panel on the left of the map canvas and progresses via the indicator at the top of the panel in number and step summary. To ensure usability regardless of technical knowhow, user cannot skip steps; each step unlocks the next only after the required input has been provided by the user and the Geospatial Engine (GE) confirms the corresponding output has been produced and saved.
+
+# Step 1: Basic Information {#sec-identify-change-basic-information}
+
+**Overview**
+
+On the stepper numbered 1 (Basic info), the user provide the inputs needed before any geospatial computation: where to map, the time frames the user wants to analyze, and from which satellite imagery sources.
+
+## Step 1.1: Geographic Area {#sec-identify-change-geographic-area}
+
+**Overview**
+
+This is the first required input in the Map Generation workflow where the user specify the geographic area they want to map by choosing one of three methods available: upload, draw area, or select an administrative boundary.
+
+### Step 1.1.a: Upload Area
+
+**Overview**
+
+The user uploads a polygon file to define the geographic boundary of the area they want to map.
+
+**Prerequisite to Occurring**
+
+1.  The user clicks "Upload area".
+
+**User Input to Interface**
+
+1.  The user uploads their own AOI file in `.zip` format that should include all required shapefile components (`.shp`, `.shx`, `.dbf`, `.prj`). The system also supports uploads of `.kml` or `.kmz` files.
+
+2.  The user chooses a spatial resolution from the selections (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).
+
+**Process**
+
+1.  (Interface) The system checks the `.shp` or `.kml` inside the `.zip` file.
+
+    **Input from User:** A polygon file in `.zip` format that includes all required shapefile components.
+
+    **Outcome:** If shapefile components pass validation, continue to Process 2.
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    If the shapefile components do not match, an error warning is displayed: 'No `.shp` file found in the `.zip` file.’
+    :::
+
+2.  (Interface) The system retrieves AOI file information.
+
+    **Outcome:** If all file information is correct, continue to Process 3.
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    If the file information cannot be found, an error warning is displayed: 'AOI not found’
+    :::
+
+3.  (Interface) The system retrieves AOI file area size information.
+
+    **Outcome:** If the area size information is within the maximum area allowed, continue to Process 4.
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    If the area size information is bigger than 2,000,000 ha, an error warning is displayed: 'Draw area exceeds maximum limit (2,000,000 ha)’
+    :::
+
+4.  (GE) The system validates the geometry of the AOI for both `.shp` and `.kml` using @sec-validation-of-shapefile-geometries.
+
+    **Input from Interface:** AOI for both `.shp` and `.kml` file formats.
+
+    **Outcome:** If GIS file completeness is validated, continue to Process 5.
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    If validation failed, an error warning is displayed: 'Geometry validation failed.'
+    :::
+
+5.  (Interface) The system returns the validated and processed shapefile.
+
+    **Input from GE:** Validated and processed shapefile.
+
+    **Outcome:** The system shows a confirmation when the AOI is loaded successfully by showing a pink box with the name of the file uploaded and the approximate size of the chosen area.
+
+6.  (Interface) The system activates the next step.
+
+    **Input from User:** A spatial resolution selection (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).
+
+    **Input from GE:** Validated and processed shapefile.
+
+    **Outcome:** "Confirm" button activated.
+
+7.  (Interface) The system redirected to the panel in the beginning of @sec-identify-change-basic-information with a pink box with a summary of input method, file/location, approximate area, and spatial resolution chosen.
+
+    **Input from User:** The user clicks "Confirm" button.
+
+    **Outcome:** The tick box next to Geographic Area turned into a green tick, the user is allowed to continue to @sec-identify-change-time-period.
+
+8.  (Interface) The uploaded file is deleted.
+
+    **Input from User:** The user clicks "Reselect area".
+
+    **Outcome:** All inputs are being reset, the user will be redirected to @sec-identify-change-basic-information.
+
+### Step 1.1.b: Draw Area
+
+**Overview**
+
+The user draws their area of interest directly on the map by creating borders of area they want to map. Each click adds a new side/edge (vertex) to the polygon, with a double-click to finish drawing and close the polygon. This is useful when the user does not have a prepared polygon file or wants to quickly define a simple area.
+
+**Prerequisite to Occurring**
+
+1.  The user clicks "Draw area".
+
+**User Input to Interface**
+
+1.  The user creates a series of clicks on the map to create a polygon.
+
+2.  The user chooses a spatial resolution from the selections (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).
+
+**Process**
+
+1.  (Interface) The system retrieves the AOI area size information.
+
+    **Input from User:** A series of clicks on the map to create a polygon.
+
+    **Outcome:** The system shows a confirmation when the AOI is loaded successfully by showing a pink box with the approximate drawn area size.
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    If the area size information is bigger than 2,000,000 ha, an error warning is displayed: 'Draw area exceeds maximum limit (2,000,000 ha)’
+    :::
+
+2.  (Interface) The system activates the next step.
+
+    **Input from User:** A spatial resolution selection (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).
+
+    **Input from GE:** Validated and processed shapefile.
+
+    **Outcome:** The "Confirm" button is activated.
+
+3.  (Interface) The system redirected to the panel in the beginning of @sec-identify-change-basic-information with a pink box with a summary of input method, file/location, approximate area, and spatial resolution chosen.
+
+    **Input from User:** The user clicks "Confirm" button.
+
+    **Outcome:** The tick box next to Geographic Area turned into a green tick, the user is allowed to continue to @sec-identify-change-time-period.
+
+4.  (Interface) The drawn polygon is deleted.
+
+    **Input from User:** The user clicks "Reselect area".
+
+    **Outcome:** All inputs are being reset, the user will be redirected to @sec-identify-change-basic-information.
+
+### Step 1.1.c: Administrative Boundaries
+
+**Overview**
+
+The user selects the area they want to map based on a drop down list of Indonesian regency administrative boundaries. Disclaimer about the data source (Badan Informasi Geospasial) is included with the data uploaded as GEE asset and the link provided and shared publicly. The system provides a preview of the selected boundary.
+
+**Prerequisite to Occurring**
+
+1.  The user clicks “Select district/city”.
+
+**User Input to Interface**
+
+1.  The user selects an AOI based on a drop down list of Indonesian regency administrative boundaries.
+
+2.  The user chooses a spatial resolution from the selections (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).
+
+**Process**
+
+1.  (GE) The system loads the related functions in @sec-aoi-from-administrative-boundary containing Indonesian administrative boundaries from Badan Informasi Geospasial and extracts the regency name and provide complete list of the available regencies for the user.
+
+    **Input from Interface:** "Select district/city" is selected in @sec-identify-change-geographic-area.
+
+    **Outcome:** List of regency/city names provided to the interface for drop down list.
+
+2.  (Interface) The system retrieves the AOI information from the selected administrative boundary selections.
+
+    **Input from User:** An administrative boundary selected by the user.
+
+    **Outcome:** Provide name of selected administrative boundary to Process 3.
+
+3.  (GE) The system converts selected polygon from @sec-aoi-from-administrative-boundary for visualization.
+
+    **Input from Interface:** Name of selected administrative boundary
+
+    **Outcome:** The system provides a preview of the selected boundary on the map canvas.
+
+4.  (Interface) The system activates the next step.
+
+    **Input from User:** A spatial resolution selection (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).
+
+    **Input from GE:** Selected administrative polygon from Process 2.
+
+    **Outcome:** "Confirm" button activated.
+
+5.  (Interface) The system redirected to the panel in the beginning of @sec-identify-change-basic-information with a pink box with a summary of input method, file/location, approximate area, and spatial resolution chosen.
+
+    **Input from User:** The user clicks "Confirm" button.
+
+    **Outcome:** The tick box next to Geographic Area turned into a green tick, the user is allowed to continue to @sec-identify-change-time-period.
+
+6.  (Interface) The selected administrative polygon is deleted.
+
+    **Input from User:** The user clicks "Reselect area".
+
+    **Outcome:** All inputs are being reset, the user will be redirected to Process 1.
+
+## Step 1.2: Time Periods {#sec-identify-change-time-period}
+
+**Overview**
+
+The user defines the two time periods for the land use and land cover maps they want to analyze or compare. The available options for time interval of the satellite imagery period are yearly (a single year) and custom date range.
+
+![](images/luma-int-identify-change-ss/Step1.2-by-year.png)
+
+![](images/luma-int-identify-change-ss/Step1.2-custom-date.png)
+
+**Prerequisite to Occurring**
+
+1.  The user completed @sec-identify-change-geographic-area.
+
+**User Input to Interface**
+
+1.  The user selects the time intervals they want to analyze (yearly or custom date range) for first time period (T1) and the second time period (T2).
+
+2.  The user further specifies the period by selecting the year (if yearly) or entering the start and end dates (if custom date range) that they want to map.
+
+**Process**
+
+1.  (Interface) The system provides input fields to specify time period for Map 1 and Map 2.
+
+    **Input from User:** Time Period section is clicked.
+
+    **Outcome 1:** Input fields of Time interval (with By year or Custom date range options) for Map 1 and Map 2 become available.
+
+    **Outcome 2:** A vertical slider appears on the map canvas to separate Map 1 and Map 2.
+
+2.  (Interface) The system provides input fields to specify time period based on selected time interval.
+
+    **Input from User:** A time interval selection ("By year" or "Custom date range").
+
+    **Outcome 1:** If "By year": The system shows the year selections from 1972 until current year in a form of a drop down list for Map 1 and Map 2. Continue to Process 2.
+
+    **Outcome 2:** If "Custom date range": The system provides calendar display to allow the user to choose specific start and end dates for Map 1 and Map 2. Continue to Process 2.
+
+3.  (Interface) Activating “Set time period for both maps” button.
+
+    **Input from User:** A year selection (1972–current year) or specific start and end dates have been inputted by user.
+
+    **Outcome 1:** "Set time period for both maps" button activated.
+
+    **Outcome 2:**
+
+    - One type of time interval has to be chosen for both maps, if the user has chosen "By year" for Map 1, they have to use it for Map 2 too, the same applies for "Custom date range".
+
+    - Time interval for Map 1 has to be earlier than Map 2.
+
+4.  (Interface) Confirming the two time periods input.
+
+    **Input from User:** "Set time period for both maps" button is clicked.
+
+    **Outcome:**
+
+    - The system shows a confirmation by showing the panel of the beginning of Step 1 with a pink box with a summary of the two time intervals, periods, satellite imagery date ranges selected.
+
+    - The tick box next to Time Period turned green, the user is allowed to continue to Step 1.3.
+
+    - A clickable “Change input” text also appears; if clicked, continue to Process 5.
+
+5.  (Interface) The system resets all input from @sec-identify-change-time-period.
+
+    **Input from User:** The user clicks "Change input" button.
+
+    **Outcome:** The user is brought back to the beginning of @sec-identify-change-time-period.
+
+## Step 1.3: Satellite Imagery {#sec-identify-change-satellite-imageries}
+
+**Overview**
+
+The user confirms default selection for satellite imagery sources and the maximum cloud coverage percentages for the two time periods or click change input to customize final input to the basic information.
+
+![](images/luma-int-identify-change-ss/Step1.3.png)
+
+**Prerequisite to Occurring**
+
+1.  The user completed @sec-identify-change-geographic-area and @sec-identify-change-time-period.
+
+2.  Landsat only available for the spatial resolution of 30 m x 30 m and 100 m x 100 m chosen in @sec-identify-change-geographic-area.
+
+3.  Sentinel-2 only available for the spatial resolution of 10 m x 10 m chosen in @sec-identify-change-geographic-area.
+
+4.  Sentinel-2 only available for the time period after the year 2015 chosen in @sec-identify-change-time-period.
+
+**User Input to Interface**
+
+1.  Most recent available satellite imagery source and 30% maximum cloudy area are chosen as default input. User is provided with the option to "Change input". If chosen, user can input 2 and 3 below.
+
+2.  The user selects the satellite imagery source from a drop down list.
+
+3.  The user selects the maximum cloudy area by dragging the slider to the desired number.
+
+**Process**
+
+1.  (Interface) The system provides input fields to specify satellite imagery for Map 1 and Map 2.
+
+    **Input from User:** Satellite Imagery section is clicked.
+
+    **Outcome:** Input fields of Satellite imagery sources and Maximum cloudy area for Map 1 and Map 2 become available.
+
+2.  (Interface) The system adjusts default satellite imagery source and other options according to time period input in @sec-identify-change-time-period.
+
+    **Input from User:** Selected years or date ranges for both maps in @sec-identify-change-time-period.
+
+    **Outcome 1:** The most recent available satellite imagery source is chosen as default (except for Landsat 7 due to a SLC failure), with the other options available in the drop down list.
+
+    **Outcome 2:** "Set satellite imagery for both maps" button is activated.
+
+3.  (Interface) The system requests the satellite imagery selected by user to the geospatial engine.
+
+    **Input from User:** The user clicks “Set satellite imagery for both maps” button.
+
+    **Outcome 1:** Continue to Process 4.
+
+    **Outcome 2:** A warning appears to remind the user that if they have selected Landsat for T1, they cannot select Sentinel-2 for T2, and vice versa.
+
+4.  (GE) The system runs the topographic correction functions in @sec-input-spatial-image-parameters to mitigate the influence of rugged terrain on surface reflectance data.
+
+    **Input from Interface:** Satellite imagery collections are selected.
+
+    **Outcome:** The system records the satellite imagery input and cloud coverage percentage.
+
+5.  (Interface) The system checks that all input from @sec-identify-change-geographic-area to @sec-identify-change-satellite-imagery has been provided as condition to activate the “Next” button.
+
+    **Input from User:** All user input required in @sec-identify-change-geographic-area to @sec-identify-change-satellite-imagery.
+
+    **Outcome 1:**
+
+    - The “Next” button is activated when all input fields are filled.
+
+    - The tick box next to Satellite Imagery turned into a green tick, the user is allowed to continue to @sec-identify-change-preview.
+
+    **Outcome 2:** The “Next” button remains deactivated when not all inputs are filled.
+
+6.  (Interface) System provides satellite imagery input fields.
+
+    **Input from User:** The user clicks “Change input” button.
+
+    **Outcome:** The system replaces summary box with input fields:
+
+    -  satellite imagery sources dropdown options for Map 1 and Map 2.
+
+    -  maximum cloudy area sliders for Map 1 and Map 2.
+
+    -  activated "Set satellite imagery for both maps" button.
+
+7.  (Interface) Change input confirmation.
+
+    **Input from User:**
+
+    -  The user inputs value for satellite imagery source and/or cloudy area percentage.
+
+    -  The user clicks "Set satellite imagery for both maps" button.
+
+    **Outcome:** Satellite imagery input summary is displayed in a pink box showing satellite imagery source and maximum cloudy area.
+
+![](images/luma-int-identify-change-ss/Step1.3-summary.png)
+
+## Step 1.4: Confirm and Preview {#sec-identify-change-preview}
+
+**Overview**
+
+After all input to basic information have been finalized, the user is presented with summary of input for final confirmation. The user confirms through clicking "View satellite imagery" which will trigger the system to retrieve all available scenes, removes cloudy pixels, and combines the rest into a single cloud-free composite image. This composite is the base image for all classification steps. Three visualization modes are generated: True Colour (RGB), False Colour Infrared, and Land/Water. A slider is available on the map canvas to compare the composites of the first and second time periods.
+
+![](images/luma-int-identify-change-ss/Step1.4.png)
+
+**Prerequisite to Occurring**
+
+1.  The user completed @sec-identify-change-geographic-area to @sec-identify-change-satellite-imageries.
+
+**User Input to Interface**
+
+1.   The user clicks “Next” to confirm summary of all inputs after @sec-identify-change-satellite-imageries.
+
+2.   The user clicks ”View satellite imagery” to initiate processing of satellite imagery.
+
+**Process**
+
+1.  (Interface) Summarizing basic information.
+
+    **Input from GE:** Collected basic information from previous steps.
+
+    **Outcome 1:** The user’s input summary is displayed in a pink box, showing the summary of user's input in @sec-identify-change-basic-information including area of interest, the time periods and satellite imagery for Map 1 and Map 2.
+
+    Two buttons appear:
+
+    -  ”Change Input”; if selected, continue to Process 2.
+
+    -  ”View Satellite Imageries”; if selected, continue to Process 3.
+
+::: callout-important
+## Error Handling Notification
+
+The system provides an error notification if no satellite images were found based on the user’s parameter. The user is prompted to change the cloud cover threshold or change the time period.
+:::
+
+2.  (Interface) The system specifies where to change input.
+
+    **Input from User:** The user clicks on one of the "Edit" (pencil icon) buttons that appear next to each of the input summary’s heading.
+
+    **Outcome:** The user will go back to the corresponding step for input of basic information with previous input displayed. Once the "Edit" (pencil) button is clicked, a pop up window appeared for user to choose to "Change Input" or "Discard Changes".
+
+3.  (Interface) The system processes the satellite image request.
+
+    **Input from User:** The user clicks on the "View Satellite Imagery" button.
+
+    **Outcome:** Continue to Process 4.
+
+4.  (GE) The system runs the functions to view the mosaic and composite for satellite imagery in @sec-mosaic-composite-imagery and visualize and save the processed satellite imagery by running functions in @sec-visualization-and-saving-data.
+
+    **Input from Interface:** Selected satellite image and cloud cover threshold.
+
+    **Outcome:** The system provides a preset of commonly used band combinations. Continue to Process 5.
+
+5.  (Interface) The system visualizes and saves the processed satellite imagery.
+
+    **Input from GE:** Collected satellite image information.
+
+    **Outcome:**
+
+    - A table of Generated Composite of Imagery Obtained appeared under the User’s Input Summary along with Cloud Coverage Statistic.
+
+    - Composite of satellite imagery appears on the base map, with default setting of true color (RGB).
+
+    - Layers option appears on the bottom right corner of the screen, includes:
+
+      - Mapping area; with polygon toggle.
+
+      - Composite of satellite imagery; with true color (RGB), false color infrared (NIR/Red/Green), land/water (NIR/SWIR1/RED) toggle options.
+
+      - LULC class; still disabled in this step.
+
+    - The user can then download the composite, leading to Process 6.
+
+    - "Next" button appears, which leads to @sec-identify-change-lulc-classification.
+
+6.  (Interface) The system downloads a `.zip` file containing satellite image composite.
+
+    **Input from User:** The user downloads composite of their choice.
+
+    **Outcome:** A `.zip` file containing satellite image composite is downloaded to user's local device.
+
+# Step 2: Land Use and Land Cover Classification {#sec-identify-change-lulc-classification}
+
+**Overview**
+
+On the stepper numbered 2 (Classes), the user defines the land use and land cover classes that will be mapped for both time periods. There are two main options: using the built-in Luma default classification scheme or uploading a custom classification scheme. The selected classes determine which training data will be used in the next step.
+
+![](images/luma-int-identify-change-ss/Step2.png)
+
+## Step 2.a: Own Classification {#sec-identify-change-lulc-own-classification}
+
+**Overview**
+
+The user creates their own classification scheme manually or by uploading a file.
+
+**Prerequisite to Occurring**
+
+1.  The user clicks “Own Classification”.
+
+**User Input to Interface**
+
+1.  The user clicks “Own Classification” to create their own classification scheme.
+
+**Process**
+
+1.  (Interface) The system shows two options within the "Own Classification" window: "Manual Input" and "Upload Classes".
+
+    **Input from User:** The user clicks "Own Classification".
+
+    **Outcome:** "Manual Input" and "Upload Classes" panels are activated.
+
+### Step 2.a.a: Manual Input {#sec-identify-change-manual-input}
+
+**Overview**
+
+The user inputs the land use and land cover classes they want to map. They need to type a class name and optionally pick a color for each class.
+
+**Prerequisite to Occurring**
+
+1.  The user clicks “Manual Input”.
+
+**User Input to Interface**
+
+1.  The user clicks "Add Class" button.
+
+2.  The user fills out LULC class name and selects class color.
+
+**Process**
+
+1.  (Interface) The system shows a table with No., LULC Class, and Class Color columns.
+
+    **Input from User:** The user clicks "Add Class" button.
+
+    **Outcome:** The LULC Class column is editable and 28 color options in Class Color column is activated.
+
+2.  (Interface) The system stores each class entry individually as it is added.
+
+    **Input from User:** The user enters LULC class name and pick a color out of 28 color options.
+
+    **Outcome:** Continue to Process 3.
+
+3.  (GE) The system validates class ID, name, and checks for uniqueness with the functions in @sec-user-entering-the-classification-manually.
+
+    **Input from Interface:** A list of class and color entries
+
+    **Outcome:** If validation is correct, continue to Process 4.
+
+4.  (Interface) The system summarizes all input.
+
+    **Input from GE:** Validated class IDs, classes and colors.
+
+    **Outcome:**
+
+    - All added classes are displayed in the class recorded table for preview
+    - Upload Classes option still available; if clicked, continue to @sec-identify-change-upload-classes Process 1
+    - Confirm LULC Class enabled; once clicked, all inputs are locked and a summary table is previewed, along with three options:
+      - "Edit" (pencil icon); continue to Process 5.
+      - "Download LULC classes (CSV)"; a `.csv` file containing the inputted classification scheme is downloaded to user’s local device.
+      - "Next"; continue to Process 8.
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    The system returns a validity flag with an error message if invalid
+    :::
+
+5.  (Interface) The system shows Edit mode.
+
+    **Input from User:** The user edits or deletes the classes in the summary table preview.
+
+    **Outcome:** Continue to Process 6.
+
+6.  (GE) The system validates input, assigns colors, sorts classes, and updates the next available ID by running the functions in @sec-user-entering-the-classification-manually.
+
+    **Input from Interface:** New class or color updates.
+
+    **Outcome:** If validation is correct, continue to Process 7.
+
+7.  (Interface) The system summarizes all input.
+
+    **Input from GE:** New validates class IDs, classes, and colors.
+
+    **Outcome:**
+
+    - A pink box showing the summary of all user's input in @sec-identify-change-lulc-classification appears on top of the panel.
+    - Each class row can be edited individually.
+    - New classes can be added with Add Class button.
+    - If all classes are deleted, back to the beginning of @sec-identify-change-lulc-classification.
+    - "Done" button appears; if clicked:
+      - "Next" button appears; continue to Process 9.
+      - "Download LULC classes (CSV)" appears; continue to Process 8.
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    The system returns a validity flag with an error message if invalid
+    :::
+
+8.  (GE) The system runs functions in @sec-saving-the-lulc-classification-table to save and download the final LULC classification scheme table.
+
+    **Input from User:** The user clicks "Download LULC classes (CSV)".
+
+    **Outcome:** A `.csv` file containing the inputted classification scheme is downloaded to user’s local device.
+
+9.  (Interface) The system saves all input and process to the next step.
+
+    **Input from User:** The user clicks on the "Next" button.
+
+    **Outcome:** The user will be directed to @sec-identify-change-sample-data.
+
+10. (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on the "Back" (chevron) button
+
+    **Outcome:** The panel of @sec-identify-change-satellite-imagery Process 7 is being shown. The user has to click the "Next" button to go back to the last edited panel in @sec-identify-change-lulc-classification.
+
+### Step 2.a.b: Upload Classes {#sec-map-generation-upload-classes}
+
+**Overview**
+
+The user downloads a classification template `.csv` file and uses it to list the land use and land cover classes they want to map. After filling the template, they need to upload the file to be used as the custom classification scheme.
+
+**Prerequisite to Occurring**
+
+1.  The user clicks “Upload Classes”.
+
+**User Input to Interface**
+
+1.  The user clicks "Upload Classes" button.
+
+2.  The user uploads the `.csv` file containing the classification scheme information containing at least three columns: a class ID (numeric identifier), a class name, and an optional hex color code specifying the display color for each class.
+
+**Process**
+
+1.  (Interface) The panel changed into Browse file for the user to upload the filled `.csv` file.
+
+    **Input from User:** The user downloads the `.csv` file containing the classification scheme information template.
+
+    **Outcome:** A `.csv` file containing classification scheme information template is downloaded to user’s local device.
+
+2.  (Interface) The system stores the file uploaded.
+
+    **Input from User:** The user uploads the `.csv` file containing the classification scheme information by browsing file or drag and drop the file.
+
+    **Outcome:** Continue to Process 3.
+
+3.  (GE) The system runs the functions in @sec-user-uploading-their-own-classification to automatically detects the column headers.
+
+    **Input from Interface:** `.csv` file containing the classification scheme information.
+
+    **Outcome:** Continue to Process 4.
+
+4.  (GE) The system performs several validation functions to the uploaded `.csv` to ensure IDs are numeric and unique, applies a set of distinct colors if no color code was provided by the user.
+
+    **Input from Interface:** Column headers of the`.csv` file are detected.
+
+    **Outcome:** Continue to Process 5.
+
+5.  (Interface) The system summarizes all input.
+
+    **Input from GE:** Validated `.csv` file.
+
+    **Outcome:** If the classification scheme file successfully uploaded:
+
+    - A pink box showing the summary of all user's input in @sec-identify-change-lulc-classification appears on top of the panel.
+
+    - A summary table of recorded classes with its ID number and color class appears.
+
+    - Manual Input option still available; if clicked, continue to @sec-identify-change-manual-input Process 2.
+
+    - Confirm LULC Class enabled, if clicked, a summary table is previewed, along with three options:
+
+      - "Edit classes"; continue to Process 6.
+      - "Download LUCL classes (CSV)"; continue to Process 7.
+      - "Next"; continue to Process 8.
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    The system returns a validity flag with an error message if:
+
+    - The class ID is not a valid number.
+
+    - There is a duplicate class ID.
+    :::
+
+6.  (Interface) The system shows that the user is in "Edit mode" with a line of direction and a "Done" button. "Rubbish bin" icons are next to color class column, each LULC class and color class cell can be edited.
+
+    **Input from User:** The user clicks on the "Edit" button.
+
+    **Outcome:** Each cell can be edited individually. The uploaded file can be deleted, if clicked, all inputs are being reset, back to the beginning of @sec-identify-change-lulc-classification.
+
+7.  (GE) The system runs functions in @sec-saving-the-lulc-classification-table to save and download the final LULC classification scheme table.
+
+    **Input from User:** The user clicks "Download LULC classes (CSV)".
+
+    **Outcome:** A `.csv` file containing the inputted classification scheme is downloaded to user’s local device.
+
+8.  (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on the "Next" button.
+
+    **Outcome:** The user will be directed to @sec-identify-change-sample-data.
+
+9.  (Interface) Th system saves all input.
+
+    **Input from User:** The user clicks on the "Back" (chevron) button.
+
+    **Outcome:** The panel of @sec-identify-change-satellite-imagery Process 3 is being shown. The user has to click the "Next" button to go back to the last edited panel in @sec-identify-change-lulc-classification.
+
+## Step 2.b: Default Classification
+
+**Overview**
+
+The user activates class options from default Luma land use and land cover classification scheme. The user is given the option to choose only a specific subset of the default classes, rather than being required to utilize the entire set.
+
+**Prerequisite to Occurring**
+
+1.  The user chose 100 m x 100 m spatial resolution in @sec-identify-change-geographic-area.
+
+2.  The user clicks “Default Classification”.
+
+**User Input to Interface**
+
+1.  The user clicks “Default Classification” to use Epistem classification scheme.
+
+2.  The user selects LULC classes from the existing classification scheme.
+
+**Process**
+
+1.  (Interface) The system shows subsets of Vegetation and Non-vegetation classes.
+
+    **Input from User:** The user clicks "Default Classification".
+
+    **Outcome:** Subsets of the default classes are activated.
+
+2.  (Interface) The classification table is being saved to the system.
+
+    **Input from User:** The user selects subsets of the default classes.
+
+    **Outcome:** "Confirm LULC Class" button is activated.
+
+3.  (GE) The system loads the selected classes from a dataset by running functions in @sec-user-select-existing-lulc-template.
+
+    **Input from Interface:** Selected classification scheme classes.
+
+    **Outcome:** The system shows a confirmation if the classification table is successfully saved to the system.
+
+4.  (Interface) The system summarizes all input.
+
+    **Input from GE:** Confirmed classification table.
+
+    **Outcome:**
+
+    - A pink box showing the summary of all user's input in @sec-identify-change-lulc-classification appears on top of the panel.
+    - A summary table of recorded classes with its ID number and color class appears.
+    - Two buttons appear:
+      - "Download LUCL classes (CSV)"; continue to Process 5.
+      - "Next"; continue to Process 6.
+
+5.  (GE) The system runs functions in @sec-saving-the-lulc-classification-table to save and download the final LULC classification scheme table.
+
+    **Input from User:** The user clicks "Download LULC classes (CSV)".
+
+    **Outcome:** A `.csv` file containing the inputted classification scheme is downloaded to user’s local device.
+
+6.  (Interface) The system saves all input and process the next step.
+
+    **Input from User:** The user clicks on the "Next" button.
+
+    **Outcome:** The user will be directed to @sec-identify-change-sample-data.
+
+7.  (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on the "Edit" button.
+
+    **Outcome:** The user will be directed to Process 2 with the selected classes toggles activated.
+
+8.  (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on the "Back" (chevron) button.
+
+    **Outcome:** The panel of @sec-identify-change-satellite-imagery Process 3 is being shown. The user has to click the "Next" button to go back to the last edited panel in @sec-identify-change-lulc-classification.
+
+# Step 3: Mapping Sample Data {#sec-identify-change-sample-data}
+
+**Overview**
+
+On the stepper numbered 3 (Samples), the user prepares the sample data for land use and land cover classification in their mapping area for both time periods. The user can upload existing data or create samples directly on Luma through on-screen sampling. In this step the Sample Data Summary selected in the previous step is also shown. The spectral separability of LULC classes is also being assessed in this step using sample data and near-cloud-free satellite imagery. Pairwise class separability is quantified using the Transformed Divergence (TD) method based on pixel-level spectral statistics, using only the spectral data from @sec-identify-change-basic-information.
+
+![](images/luma-int-identify-change-ss/Step3.png)
+
+**Prerequisite to Occurring**
+
+1.   The user completed @sec-identify-change-basic-information to @sec-identify-change-lulc-classification.
+
+**User Input to Interface**
+
+1.   The user selects which map they want to add sample data for (Map 1 or Map 2).
+
+**Process**
+
+1.  (Interface) The system prompted the user to select which time period they want to upload the sample data for.
+
+    **Input from User:** The user clicks “Next” in the last panel of @sec-identify-change-lulc-classification.
+
+    **Outcome:**
+
+    -  The panel shows two buttons for adding sample data to Map 1 or Map 2.
+
+    -  The sample data summary table appears at the bottom with classes added in @sec-identify-change-lulc-classification.
+
+2.  (Interface) The system directs user to the panel of Map 1 or Map 2 based on user input.
+
+    **Input from User:** The user clicks “Add samples for Map 1” or “Add samples for Map 2”.
+
+    **Outcome:** Two options for adding sample data become available:
+
+    -  Upload sample data; continue to @sec-identify-change-upload-sample-data.
+
+    -  On screen sampling; continue to @sec-identify-change-oss.
+
+## Step 3.a: Upload Sample Data {#sec-identify-change-upload-sample-data}
+
+**Overview**
+
+The user uploads their existing sample data in `.zip` file format.
+
+![](images/luma-int-identify-change-ss/Step3.a.png)
+
+**Prerequisite to Occurring**
+
+1.   The user selected Own Classification in @sec-identify-change-lulc-own-classification.
+
+2.  The user selected which Map 1 or Map 2 in @sec-identify-change-sample-data.
+
+3.   The user clicks “Upload Sample Data”.
+
+**User Input to Interface**
+
+1.   The user uploads a `.zip` file containing their sample data.
+
+**Process**
+
+1.  (Interface) The system shows a box for the user to upload their file.
+
+    **Input from User:** The user clicks “Upload Sample Data”.
+
+    **Outcome:** A box for uploading file appears, the user can click to browse their files or drag the file to upload.
+
+2.  (Interface) The system checks if there are any `.shp` file inside the `.zip` file.
+
+    **Input from User:** The user uploads the `.zip` file containing the sample data.
+
+    **Outcome:** Continue to Process 3.
+
+3.  (GE) The system runs sample_data.SyncTrainData.LoadTrainData(): to load the sample data into the system by conducting several checks.
+
+    **Input from Interface:** `.shp` sample data inside the `.zip` file.
+
+    **Outcome:** The system shows a confirmation if the sample data is successfully verified. Continue to Process 4.
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    The system provides an error notification if the system fails to conduct the sample data verification, along with the specific message at which step the validation failed.
+    :::
+
+4.  (Interface) The system returns the preview of the uploaded sample data on the map canvas and table of the uploaded sample data.
+
+    **Input from GE:** Verified sample data
+
+    **Outcome:**
+
+    -  A pink box indicating the uploaded file with its file size appears with a delete button; if clicked, continue to the beginning of Step 3.
+
+    -  A summary table of Sample Data Summary with ID number, LULC class name, colour class, number of samples, and buttons to view each class appears.
+
+    -  All sample points appear in the map canvas with each chosen color.
+
+    -  "Save & back to your maps" button is activated; if clicked, continue to Process 6.
+
+    -  "Back" button; if clicked, continue to Process 5.
+
+5.  (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on the "Back" (chevron) button.
+
+    **Outcome:** The panel of @sec-identify-change-lulc-own-classification summary table of recorded classes is being shown. The user has to click the "Next" button to go back to the last edited panel in @sec-identify-change-sample-data.
+
+6.  (Interface) The system shows the panel of Step 3 with a green tick on the box of Map 1 or Map 2, indicating samples successfully added to that map.
+
+    **Input from User:** The user clicks "Save & back to your maps" button.
+
+    **Outcome 1:** The second map without sample data is highlighted to prompt the user to add sample data to it.
+
+    **Outcome 2:** The “Next” button is disabled until the user adds sample data to both maps, either through uploading or on screen sampling.
+
+## Step 3.b: On Screen Sampling {#sec-identify-change-oss}
+
+**Overview**
+
+The user adds points or draws polygons directly on the interactive displayed map for all land use and land cover classes in their mapping area.
+
+**Prerequisite to Occurring**
+
+1.   The user clicks “On Screen Sampling”.
+
+### Step 3.b.a: Add Point
+
+**Overview**
+
+The user adds points on the interactive displayed map and input their land use and land cover class information.
+
+**Prerequisite to Occurring**
+
+1.   The user selected Own Classification in @sec-identify-change-lulc-own-classification.
+2.  The user clicks “Add point”.
+
+#### Step 3.b.a.a: Single Point Input {#sec-map-generation-single-point}
+
+**Overview**
+
+The user adds a point and assigns its corresponding land use and land cover class one by one from the drop down list.
+
+**Prerequisite to Occurring**
+
+1.   The user clicks “Single Point Input”.
+
+**User Input to Interface**
+
+1.   The user assigns new sample points one by one accordingly to the correct class.
+
+**Process**
+
+1.  (Interface) The system shows a confirmation that the pinned points have been loaded to the on-screen canvas, along with the number of sample data on the Summary Table.
+
+    **Input from User:** The user assigns a sample point on the map accordingly to the correct class from the drop down list.
+
+    **Outcome:**
+
+    -  The number of samples in the Summary Table increased based on user’s inputs.
+
+    -  "End Pointing" button enabled; if clicked, continue to Process 2.
+
+2.  (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on "End Pointing" button.
+
+    **Outcome:**
+
+    -  Back to @sec-identify-change-oss with Sample Data Summary table.
+
+    -  "Next" button activated; if clicked, continue to Process 3.
+
+3.  (Interface) The system records the user's input and shows the summary of @sec-identify-change-sample-data.
+
+    **Input from User:** The user clicks on "Next" button.
+
+    **Outcome:**
+
+    -  A pink box appears, showing the summary of Step 3 including the source of sample data user selected, points added on the map, and total samples and classes.
+
+    -  Recorded classes table is shown under the summary box.
+
+    -  Three buttons appear:
+
+      -  "Back button"; if clicked, continue to Process 4.
+
+      -  "Edit samples" button; if clicked, continue to Process 2.
+
+      -  "Save & back to your maps" button is activated; if clicked, continue to Process 5.
+
+4.  (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on the "Back" (chevron) button.
+
+    **Outcome:** The panel of @sec-identify-change-lulc-own-classification summary table of recorded classes is being shown. The user has to click the "Next" button to go back to the last edited panel in @sec-identify-change-sample-data.
+
+5.  (Interface) The system shows the panel of Step 3 with a green tick on the box of Map 1 or Map 2, indicating samples successfully added to that map.
+
+    **Input from User:** The user clicks "Save & back to your maps" button.
+
+    **Outcome 1:** The second map without sample data is highlighted to prompt the user to add sample data to it.
+
+    **Outcome 2:** The “Next” button is disabled until the user adds sample data to both maps, either through uploading or on screen sampling.
+
+#### Step 3.b.a.b: Bulk Point Input {#sec-identify-change-bulk-point}
+
+**Overview**
+
+The user adds multiple points (up to 10 points) at once and assigns the same land use and land cover class to all selected points.
+
+**Prerequisite to Occurring**
+
+1.  The user clicks “Bulk Point Input”.
+
+**User Input to Interface**
+
+1.  The user assign new sample points accordingly to the one class at a time.
+
+**Process**
+
+1.  (Interface) The system shows a confirmation that the pinned points have been loaded to the on-screen canvas, along with the number of sample data on the Summary Table.
+
+    **Input from User:** The user selects a class from the drop down list and assigns sample points on the map accordingly to the correct class.
+
+    **Outcome:**
+
+    -  The number of samples in the Summary Table increased based on user’s inputs.
+
+    -  "End Pointing" button enabled; if clicked, continue to Process 2.
+
+2.  (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on "End Pointing" button.
+
+    **Outcome:**
+
+    -  Back to @sec-identify-change-oss with Sample Data Summary table.
+
+    -  "Next" button activated; if clicked, continue to Process 3.
+
+3.  (Interface) The system records the user's input and shows the summary of @sec-identify-change-sample-data.
+
+    **Input from User:** The user clicks on "Next" button.
+
+    **Outcome:**
+
+    -  A pink box appears, showing the summary of Step 3 including the source of sample data user selected, points added on the map, and total samples and classes.
+
+    -  Recorded classes table is shown under the summary box.
+
+    -  Three buttons appear:
+
+      -  "Back button"; if clicked, continue to Process 4.
+
+      -  "Edit samples" button; if clicked, continue to Process 2.
+
+      -  "Save & back to your maps" button is activated; if clicked, continue to Process 5.
+
+4.  (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on the "Back" (chevron) button.
+
+    **Outcome:** The panel of @sec-identify-change-lulc-own-classification summary table of recorded classes is being shown. The user has to click the "Next" button to go back to the last edited panel in @sec-identify-change-sample-data.
+
+5.  (Interface) The system shows the panel of Step 3 with a green tick on the box of Map 1 or Map 2, indicating samples successfully added to that map.
+
+    **Input from User:** The user clicks "Save & back to your maps" button.
+
+    **Outcome 1:** The second map without sample data is highlighted to prompt the user to add sample data to it.
+
+    **Outcome 2:** The “Next” button is disabled until the user adds sample data to both maps, either through uploading or on screen sampling.
+
+### Step 3.b.b: Draw Area
+
+**Overview**
+
+This feature is coming soon.
+
+## Step 3.c: Separability Analysis {#sec-identify-change-separability-analysis}
+
+**Overview**
+
+The user is given the option to run a separability analysis of their sample data.
+
+![](images/luma-int-identify-change-ss/Step3.c.png)
+
+**Prerequisite to Occurring**
+
+1.  The user provided the sample data for land use and land cover classification in their mapping area through @sec-identify-change-upload-sample-data or @sec-identify-change-oss.
+
+**User Input to Interface**
+
+1.  Sample data through file upload or on-screen sampling.
+
+**Process**
+
+1.  (Interface) The system requests a selection for Spatial Resolution (m) and Maximum Pixels Per Class to the geospatial engine.
+
+    **Input from User:** The user clicks on the "Check Score" button to know their sample data quality.
+
+    **Outcome:** Continue to Process 2.
+
+2.  (GE) The system conducts the separability analysis by running the functions in @sec-module-4.
+
+    **Input from Interface:** Verified `.zip` file.
+
+    **Outcome:** The system displays a highlight of separability category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed. Continue to Process 3.
+
+3.  (Interface) The system returns the sample data quality result.
+
+    **Input from GE:** Sample data quality analysis result.
+
+    **Outcome:**
+
+    - Training Data Quality result for both maps appear, with its category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed.
+    - The user can choose several paths:
+      - "Edit samples" on each maps; the user is prompted to redo @sec-identify-change-upload-sample-data or @sec-identify-change-oss.
+      - "Next"; continue to @sec-identify-change-parameters.
+
+4.  (Interface) The system saves all input.
+
+    **Input from User:** The user clicks on the "Back" (chevron) button.
+
+    **Outcome:** The panel of @sec-identify-change-lulc-own-classification summary table of recorded classes is being shown. The user has to click the "Next" button to go back to the last edited panel in @sec-identify-change-sample-data.
+
+![](images/luma-int-identify-change-ss/Step3.c-result.png)
+
+# Step 4: Customize Mapping Parameters {#sec-identify-change-parameters}
+
+**Overview**

@@ -306,7 +306,7 @@ The user confirms default selection for satellite imagery source and the maximum
 
     **Input from User:** A selected year or date range in @sec-map-generation-time-period.
 
-    **Outcome:** The most recent available satellite imagery source is chosen as default, with the other options available in the drop down list.
+    **Outcome:** The most recent available satellite imagery source is chosen as default (except for Landsat 7 due to a SLC failure), with the other options available in the drop down list.
 
 2.  (Interface) The system provides satellite imagery input fields.
 
@@ -1252,13 +1252,13 @@ The user is given the option to adjust the classification model by adjusting the
 
     **Outcome:**
 
-    -  A pink box appears, showing the summary of Step 4 including the predictors selected, the score and notes of the separability analysis, random forest variable, and training/testing data split.
+    - A pink box appears, showing the summary of Step 4 including the predictors selected, the score and notes of the separability analysis, random forest variable, and training/testing data split.
 
-    -  "Download predictors" button is enabled on the predictors summary section; if clicked, continue to Process 8.
+    - "Download predictors" button is enabled on the predictors summary section; if clicked, continue to Process 8.
 
-    -  "Edit" button appears; if clicked, pencil icons appear next to each section so the user is able to edit whichever section in Step 4.
+    - "Edit" button appears; if clicked, pencil icons appear next to each section so the user is able to edit whichever section in Step 4.
 
-    -  "Next" button appears; if clicked, continue to @sec-map-generation-confirm-to-generate.
+    - "Next" button appears; if clicked, continue to @sec-map-generation-confirm-to-generate.
 
 8.  (Interface) The system delivers predictors to the user’s local device.
 
