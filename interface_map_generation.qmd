@@ -1088,7 +1088,7 @@ System recommends predictor selection based on availability and optimized select
 
     **Input from GE:** Progress and list of optimized predictor selection.
 
-    **Outcome:** The system presents available predictors as predictor options, with optimized predictor selection as pre-selected predictors for the user.
+    **Outcome:** The system presents available predictors as predictor options, with optimized predictor selection as pre-selected predictors for the user in the collapsed predictor categories.
 
 5.  (Interface) The system requests selected predictor to the geospatial engine.
 
@@ -1124,7 +1124,7 @@ This feature is coming soon.
 
 **Overview**
 
-The user is prompted to run the second separability analysis with the selected predictors as additional information from previous separability analysis ran in @sec-map-generation-sample-data.
+The user is prompted to run the separability analysis with the selected predictors as additional information to get the training data quality overview with and without predictors.
 
 **Prerequisite to Occurring**
 
@@ -1134,23 +1134,21 @@ The user is prompted to run the second separability analysis with the selected p
 
 1.  The user clicks Predictor Selection Quality.
 
-2.  The user has ran the first separability analysis in @sec-map-generation-sample-data.
-
 **Process**
 
-1.  (Interface) The system shows the first separability result on the left column, with a “Re-check score” button on the right column.
+1.  (Interface) The system shows the result of separability analysis without predictor on the top panel, with a “Check score” button on the bottom panel for running the separability analysis with predictors.
 
     **Input from User:** The user clicks ”Predictor Selection Quality”.
 
-    **Outcome:** The “Check score” button enabled on the right column for running the second separability analysis.
+    **Outcome:** The “Check score” button enabled on the bottom panel.
 
 2.  (Interface) The system requests execution of separability analysis for predictor selection.
 
-    **Input from User:** The user clicks “Re-check score”.
+    **Input from User:** The user clicks “Check score”.
 
     **Outcome:** Continue to Process 3.
 
-3.  (GE) The system conducts the second separability analysis with predictor selection as additional information from previous separability analysis.
+3.  (GE) The system conducts the separability analysis with predictor selection as additional information from previous separability analysis with functions in @sec-initialize-separability-analysis.
 
     **Input from Interface:** Additional predictor selections.
 
@@ -1162,7 +1160,7 @@ The user is prompted to run the second separability analysis with the selected p
 
     **Outcome:**
 
-    - The separability analysis result is displayed on the right column.
+    - The separability analysis result is displayed on the bottom panel.
 
     - The system asks the user if they are satisfied with the separability result. Two buttons appear:
 
@@ -1180,19 +1178,11 @@ The user is prompted to run the second separability analysis with the selected p
 
     - The tick box next to Predictor Selection turned into a green tick, the user is allowed to continue to @sec-map-generation-model-training.
 
-    - “Download predictors” button appear; if clicked, continue to Process 7.
-
 6.  (Interface) The system redirected the user to return to the selection of predictors.
 
     **Input from User:** The user clicks “Not satisfied “No, try other predictors”.
 
     **Outcome:** Continue to @sec-map-generation-default-predictors Process 5, with the previous predictors selected and separability result shown on top of the panel in a pink box.
-
-7.  (Interface) The system delivers predictors to the user’s local device.
-
-    **Input from User:** The user clicks "Download predictors".
-
-    **Outcome:** A `.tiff` file containing the predictors is downloaded to the user's local device.
 
 ## Step 4.3: Classification Model Training {#sec-map-generation-model-training}
 
@@ -1239,7 +1229,7 @@ The user is given the option to adjust the classification model by adjusting the
     **Outcome:** The Summary of LULC List Parameters shows the predictors selected and Random Forest Variable in a pink box. Two buttons appear:
 
     - "Change Input"; continue to Process 5.
-    - "Next"; continue to @sec-map-generation-confirm-to-generate.
+    - "Next"; continue to Process 7.
 
 5.  (Interface) "Edit" (pencil icon) appears next to each parameter.
 
@@ -1250,17 +1240,31 @@ The user is given the option to adjust the classification model by adjusting the
     - "Change Input"; all inputs being reset and back to the beginning of @sec-map-generation-parameters.
     - "Discard Changes"; stay in Process 5 with "Cancel Change" button activated.
 
-6.  (Interface) The system generates map with all input from @sec-map-generation-basic-information to @sec-map-generation-parameters.
-
-    **Input from User:** The user clicks on "Next" button.
-
-    **Outcome:** A pop up window appears with User’s Input Summary and Summary of LULC Class Compositions in pink boxes, with a "Generate Map" button. Continue to @sec-map-generation-final.
-
-7.  (Interface) The system saves all input.
+6.  (Interface) The system saves all input.
 
     **Input from User:** The user clicks on the "Back" (chevron) button.
 
     **Outcome:** The panel of @sec-map-generation-sample-data Sample Data Summary is being shown. The user has to click the "Next" button to go back to the last edited panel in @sec-map-generation-parameters.
+
+7.  (Interface) The system shows the summary input of Step 4.
+
+    **Input from User:** The user clicks on "Next" button.
+
+    **Outcome:**
+
+    -  A pink box appears, showing the summary of Step 4 including the predictors selected, the score and notes of the separability analysis, random forest variable, and training/testing data split.
+
+    -  "Download predictors" button is enabled on the predictors summary section; if clicked, continue to Process 8.
+
+    -  "Edit" button appears; if clicked, pencil icons appear next to each section so the user is able to edit whichever section in Step 4.
+
+    -  "Next" button appears; if clicked, continue to @sec-map-generation-confirm-to-generate.
+
+8.  (Interface) The system delivers predictors to the user’s local device.
+
+    **Input from User:** The user clicks "Download predictors".
+
+    **Outcome:** A `.tiff` file containing the predictors is downloaded to the user's local device.
 
 ![](images/luma-int-screenshot/Step-4-3-classification-model-training.png)
 
