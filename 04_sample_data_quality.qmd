@@ -2,32 +2,28 @@
 
 # Module Overview {.unnumbered}
 
-This module assesses the spectral separability of LULC classes using sample data and near-cloud-free satellite imagery. Pairwise class separability is quantified using the Transformed Divergence (TD) method based on pixel-level spectral statistics, using only the spectral data from Module 1.
+This module assesses the spectral and feature-space separability of LULC classes using training sample data and either spectral reflectance value (@sec-module-1) or selected predictor stacks (@sec-module-5). Pairwise class separability can be quantified using parametric metrics: **Transformed Divergence (TD)** (default) or **Jeffries–Matusita (JM)** distance. Meanwhile the non-parametric **Silhouette Score** isuse to quantified separability when predictor stacks is chosen**.**
 
-Since TD algorithms are parametric separability metric, non-parametric separability and visualization tools for sample data quality assessment are supported using Silouette Score, Principal Component Analysis (PCA) and t-SNE (t-distributed Stochastic Neighbor Embedding). PCA and t-SNE are data reduction. Both techniques are designed to transform high-dimensional data into a lower-dimensional space. These approach provides visualization for determining the cluster separability between various predictor used in the classification
+To diagnose high-dimensional feature spaces and compare candidate predictor subsets (for example, optical bands only versus full predictor stacks or RFECV-selected subsets), the module also provides predictor-set comparison, utilizing **Principal Component Analysis (PCA)** with biplot feature loadings and **t-SNE (t-distributed Stochastic Neighbor Embedding)**. For multitemporal workflow, multitemporal separability analysis across multiyear mapping periods (@sec-module-9) is also supported.
 
-This module is diagnostic only and does not produce inputs for subsequent modules. Its outputs support interpretation of class confusion and provide justification for feature enhancement in later stages of the workflow.
+This module is diagnostic only and does not produce required inputs for subsequent modules. Its outputs support interpretation of class confusion, sample refinement, and justification for feature engineering in later stages of the workflow.
 
 # Input {.unnumbered}
 
-+------------------------------------------+--------------------------+---------------------------------------------------------------------------------------------------+
-| Name of Input                            | Input Type               | Details                                                                                           |
-+==========================================+==========================+===================================================================================================+
-| Parameters for the separability analysis | User's input             | Contains:                                                                                         |
-|                                          |                          |                                                                                                   |
-|                                          |                          | -   Spatial resolution of the imagery from Module 1 can be adjusted for the separability analysis |
-|                                          |                          |                                                                                                   |
-|                                          |                          | -   Number of maximum pixels which the analysis will run for each pair of classes                 |
-+------------------------------------------+--------------------------+---------------------------------------------------------------------------------------------------+
-| Sample dataset                           | Input from Other Modules | Output from Module 3                                                                              |
-+------------------------------------------+--------------------------+---------------------------------------------------------------------------------------------------+
-| Near-cloud free satellite imagery        | Input from Other Modules | Output from Module 1                                                                              |
-+------------------------------------------+--------------------------+---------------------------------------------------------------------------------------------------+
+| Name of Input | Input Type | Details |
+|------------------------|------------------------|------------------------|
+| Parameters for separability and cluster analysis | User's input | Spatial resolution (`scale`, default `30` m), maximum sampled pixels per class (`max_pixels_per_class`, default `7000` for single-period or `5000` for multitemporal), separability metric (`'TD'`, `'JM'`, or `'SILHOUETTE'`), optional feature/band subset (`bands`), Silhouette distance metric (`'euclidean'`, `'cosine'`, or `'manhattan'`), and stratified subsampling cap (`max_samples`, default `5000` for Silhouette/PCA and `3000` for t-SNE) |
+| Candidate predictor subsets | User's input | Optional named mapping of band lists (`predictor_sets`) when comparing multiple feature sets via Silhouette analysis |
+| Sample dataset | Input from Other Modules | Single-period or per-period training datasets from @sec-module-3 |
+| Near-cloud-free satellite imagery or predictor stack | Input from Other Modules | Harmonized optical composite from @sec-module-1 or multi-band predictor stack from @sec-module-5 |
 
 # Output {.unnumbered}
 
-1.  Separability analysis result.
-2.  Spectral profile visualization and text description.
+1.  Sample count, class balance, and per-class pixel spectral/predictor statistics tables.
+2.  Pairwise and per-class separability reports (TD, JM, and/or Silhouette Score), including lowest-separability class pairs and Good/Weak/Poor summaries.
+3.  Predictor-set comparison summary table ranking candidate feature subsets.
+4.  Interactive and static visualizations of spectral distributions (histograms, boxplots, 2D/3D scatter plots) and high-dimensional projections (2D/3D t-SNE and PCA biplots with feature loadings).
+5.  Per-period multitemporal separability results (`per_period`, `analyzed_periods`, `skipped_periods`) for multiyear workflows.
 
 # Process {.unnumbered}
 
@@ -70,7 +66,7 @@ This sub-step does not involve any operations within the Luma Geospatial Engine.
     ::: callout-tip
     ## Related Function
 
-    `input_utils.shapefile_validator.convert_roi_gdf()`: to convert geodataframe into EE Feture Collection. The supported multi-geometries type for this conversions are MultiPoint and MultiPolygon.
+    `input_utils.EE_converter.convert_roi_gdf()`: Converts a GeoDataFrame into an Earth Engine `FeatureCollection`. The supported multi-geometry types for this conversion are `MultiPoint` and `MultiPolygon`.
     :::
 
     ::: callout-important
@@ -101,20 +97,18 @@ This sub-step does not involve any operations within the Luma Geospatial Engine.
     `sample_data_quality.sample_quality.get_sample_stats_df()` : to turn the statistic information into a dataframe format.
     :::
 
-### Extracting spectral and predictor value
+### Extracting spectral and predictor values
 
-1.  The system extracts the pixel-level spectral values for each sample data by sampling the composite image at the specified scale. The system also limits the maximum number of pixels per LULC class that will be extracted to avoid memory overload. Additionally, the sample
+1.  The system extracts pixel-level spectral or predictor values for each sample by sampling the composite or predictor image at the specified `scale` (default `30` m, `tileScale=16`). To avoid Earth Engine memory limits, classes exceeding `max_pixels_per_class` (default `7000`) are down-sampled server-side via random sorting prior to a single `getInfo()` call. For downstream non-parametric metrics and dimensionality-reduction projections, valid numeric feature columns are resolved automatically (supporting explicit `bands` subsets such as RFECV outputs) and large extracted tables are further reduced via proportional stratified subsampling across classes.
 
     ::: callout-tip
-    ## Related Function
+    ## Related Functions
 
-    `sample_data_quality.sample_quality.extract_spectral_values()` : to extract and compile spectral reflectance values for all sample data. The result is a dataframe containing band values for each sample data.
+    `sample_data_quality.sample_quality.extract_spectral_values()`: Extracts and compiles pixel-level band/predictor values across all training classes into a cleaned pandas DataFrame, applying per-class down-sampling when class counts exceed `max_pixels_per_class`.
 
-    `sample_data_quality.sample_quality.limit_samples_per_class()` : limits (down-samples) the number of sample data per class whenever the number of available samples exceeds the maximum pixel threshold with random sampling.
+    `sample_data_quality.sample_quality._get_feature_columns()`: Resolves valid numeric feature/predictor columns from the extracted DataFrame, honoring optional explicit `bands` subsets (e.g., post-RFECV bands).
 
-    `sample_data_quality.get_feature_column`: Resolve valid numeric feature/predictor columns from the DataFrame.
-
-    `sample_data_quality._stratified_subsample` : Perform stratified subsampling across classes so non-parametric metrics and embeddings execute quickly on large extracted pixel tables.
+    `sample_data_quality.sample_quality._stratified_subsample()`: Performs proportional stratified subsampling across classes (`max_samples`, default `5000`) so non-parametric metrics and embeddings execute quickly on large extracted pixel tables.
     :::
 
 ### Calculating the extracted spectral feature statistics {#sec-sample-pixel-stats}
@@ -124,53 +118,113 @@ This sub-step does not involve any operations within the Luma Geospatial Engine.
     ::: callout-tip
     ## Related Function
 
-    `sample_data_quality.sample_quality.sample_pixel_stats()` : calculates per-class spectral statistics (mean, std, min, max, median, count) for all bands.
+    `sample_data_quality.sample_quality.sample_pixel_stats()` : calculates per-class spectral statistics (mean, std, min, max, median, count) for all features.
 
     `sample_data_quality.sample_quality.get_sample_pixel_stats_df()` : converts the computed statistics into a dataframe.
     :::
 
 ### Calculating separability index {#sec-caluclate-separability-index}
 
-1.  The system computes the class-to-class separability using Transformed Divergence (TD).
+1.  Luma-GE computes pairwise class-to-class separability using the requested `method`:
 
-2.  The system generates a pairwise separability matrix and converts the results into a structured dataframe.
+    -   **Transformed Divergence (`'TD'`, default)**: Parametric metric in $[0, 2]$ based on class mean vectors and regularized covariance matrices ($10^{-6} I$ regularization with pseudo-inverse fallback).
+    -   **Jeffries–Matusita distance (`'JM'`)**: Parametric metric in $[0, 2]$ derived from the Bhattacharyya distance between class distributions.
+    -   **Silhouette Score (`'SILHOUETTE'`)**: Non-parametric metric in $[-1, +1]$ computed on standardized features (`StandardScaler`) for every 2-class pair without Gaussian assumptions or covariance inversion.
 
-3.  The system categorizes the number of good, weak, and poor class pairs as a summary for user.
+2.  The system formats the pairwise separability matrix into a deduplicated DataFrame sorted from lowest to highest separability, attaches human-readable class names and interpretation labels, and summarizes the count of Good, Weak/Marginal, and Poor class pairs:
 
-    ::: callout-tip
-    ## Related Function
-
-    `sample_data_quality.sample_quality.check_class_separability()`: calculates the pairwise separability values between classes using Transformed Divergence. The choice of using TD as the algorithm is still hard-coded.
-
-    `sample_data_quality.sample_quality.get_separability_df()`: converts separability results into a dataframe with class names and interpretation levels.
-
-    `sample_data_quality.sample_quality.lowest_separability()`: extracts the class pairs with the lowest separability scores.
-
-    `sample_data_quality.sample_quality.sum_separability()`: produces a summary report counting how many class pairs fall under good, weak, or poor separability categories.
-
-    `sample_data_quality.compute_silhouette_analysis`: Compute non-parametric Silhouette Score analysis on standardized predictor features. Evaluates how tightly grouped each class is relative to its nearest neighboring class in \[-1.0, +1.0\] without assuming Gaussian distributions or inverting covariance matrices.
-    :::
-
-## Visualization of Reference Data's Spectral Profile {#sec-spectral-profile-visualization}
-
-1.  The system provides four different visualization options of the spectral distributions and clustering.
+    -   **TD / JM thresholds**: Good ($\ge 1.8$), Weak/Marginal ($1.0 \le x < 1.8$), Poor ($< 1.0$).
+    -   **Silhouette thresholds**: Good ($\ge 0.50$), Weak/Marginal ($0.25 \le x < 0.50$), Poor ($< 0.25$).
 
     ::: callout-tip
     ## Related Functions
 
-    `sample_data_quality.spectral_plotter.plot_histogram()`: generates overlaid interactive histograms of selected bands showing class-wise frequency distributions
+    `sample_data_quality.sample_quality.check_class_separability()`: Calculates the pairwise separability matrix between classes using `'TD'` (default), `'JM'`, or `'SILHOUETTE'` over all bands or an explicit `bands` subset.
 
-    `sample_data_quality.spectral_plotter.plot_boxplot()`: creates interactive boxplots summarizing per-class band statistics (median, quartiles, outliers) for selected bands.
+    `sample_data_quality.sample_quality.transform_divergence()`: Computes Transformed Divergence between two class feature arrays.
 
-    `sample_data_quality.spectral_plotter.interactive_scatter_plot()`: produces an interactive 2D scatter plot of two bands with class coloring and hover details for exploring class clustering.
+    `sample_data_quality.sample_quality._jeffries_matusita_distance()`: Computes Jeffries–Matusita distance via Bhattacharyya distance between two class feature arrays.
 
-    `sample_data_quality.spectral_plotter.static_scatter_plot()`: renders a static 2D scatter plot with optional confidence ellipses
+    `sample_data_quality.sample_quality.separability_level()`: Categorizes a TD/JM (`0–2`) or Silhouette (`-1` to `+1`) score into Good, Weak/Marginal, or Poor separability.
 
-    `sample_data_quality.spectral_plotter.add_elipse()`: draws a confidence ellipse axis for a class’ 2D band distribution (used by `static_scatter_plot`).
+    `sample_data_quality.sample_quality.get_separability_df()`: Converts pairwise separability results into a sorted DataFrame with class names, metric values (`TD_Distance`, `JM_Distance`, or `Silhouette_Score`), and interpretation levels.
 
-    `sample_data_quality.spectral_plotter.scatter_plot_3d()`: builds an interactive 3D scatter plot to explore three-band feature space and rotate/zoom clusters.
+    `sample_data_quality.sample_quality.lowest_separability()`: Extracts the `top_n` (default `10`) class pairs with the lowest separability scores.
 
-    `sample_data_quality.compute_tsne_coordinates()`: Compute 2D or 3D t-SNE embedding coordinates on standardized predictor features. Returns a DataFrame containing TSNE_1, TSNE_2 (, TSNE_3) and class metadata.
+    `sample_data_quality.sample_quality.sum_separability()`: Produces a summary report counting total, Good, Weak, and Poor class pairs.
 
-    `sample_data_quality.compute_pca_coordinates()` : Compute PCA projection coordinates, explained variance ratios, and feature loadings on standardized predictor features.
+    `sample_data_quality.sample_quality.print_analysis_summary()`: Prints a formatted console summary of overall separability counts and the lowest-separability class pairs.
+    :::
+
+### Non-Parametric Silhouette Analysis and Predictor-Set Comparison {#sec-silhouette-predictor-comparison}
+
+1.  In addition to pairwise separability, the system computes a full non-parametric Silhouette analysis across all classes simultaneously on standardized features (with configurable distance `metric`: `'euclidean'` \[default\], `'cosine'`, or `'manhattan'`, and stratified subsampling capped at `max_samples=5000`). The analysis returns the `overall_score`, a per-class summary table (`Mean_Silhouette`, `Std_Silhouette`, `Min_Silhouette`, `Negative_Ratio` of potentially misclassified/overlapping samples with score $< 0$, and `Separability_Level`), and the pairwise Silhouette matrix.
+
+2.  To evaluate whether selected predictors or feature selection improve class separation, the system can compare multiple named candidate predictor subsets (for example, `Optical Only`, `Full Predictor Stack`, and `RFECV Selected`) on the same extracted sample DataFrame and rank them by `Overall_Silhouette`, while also reporting `Num_Bands`, `Mean_Pairwise_Silhouette`, `Min_Pairwise_Silhouette`, `Worst_Class_Pair`, and `Negative_Sample_Ratio`.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `sample_data_quality.sample_quality.compute_silhouette_analysis()`: Computes overall, per-class, and pairwise non-parametric Silhouette statistics on standardized features.
+
+    `sample_data_quality.sample_quality.get_class_silhouette_df()`: Returns the per-class Silhouette summary DataFrame sorted from lowest to highest `Mean_Silhouette`.
+
+    `sample_data_quality.sample_quality.compare_predictor_sets()`: Evaluates and ranks multiple candidate predictor subsets (`predictor_sets`) using Silhouette analysis.
+    :::
+
+### Multitemporal Separability Analysis {#sec-multitemporal-separability}
+
+1.  For multiyear LULC workflows (@sec-module-9, @sec-mt-separability), the system executes separability analysis across `N >= 2` periods using either harmonized optical composites (`get_multitemporal_composites()`) or aligned multiyear predictor stacks (`compute_multitemporal_predictors()`).
+
+2.  Only periods containing non-null, non-empty training data are evaluated (for example, only `reference_period` in Model Transfer mode, or every period in Batch mode); GeoDataFrame training sets are automatically converted to Earth Engine `FeatureCollection` objects via `EE_converter.convert_roi_gdf()`, and periods without training data are recorded under `skipped_periods`.
+
+3.  For each analyzed period, the system extracts pixel values (default `scale=30` m, `max_pixels_per_class=5000`), computes `separability_df` and `summary_df` using the requested `method` (`'TD'`, `'JM'`, or `'SILHOUETTE'`), and optionally attaches full Silhouette diagnostics (`include_silhouette=True`, `silhouette_metric='euclidean'`).
+
+    ::: callout-tip
+    ## Related Function
+
+    `sample_data_quality.sample_quality.run_multitemporal_separability()`: Static entry point running per-period separability analysis across multiyear composites or predictor stacks, returning `{'per_period', 'analyzed_periods', 'skipped_periods'}`.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `run_multitemporal_separability()` raises a `ValueError` if any period label in `period_order` is missing from `composites_by_period`.
+    :::
+
+## Visualization of Reference Data's Spectral Profile and Feature Space {#sec-spectral-profile-visualization}
+
+1.  **Band-Level Spectral Distributions and Scatter Plots**: Luma-GE provides interactive and static plots to inspect per-class band distributions, overlap, and clustering across selected optical bands or predictors.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `sample_data_quality.spectral_plotter.plot_histogram()`: Generates overlaid interactive Plotly histograms of selected bands (`max_bands=3`, `bins=30`) showing class-wise frequency distributions.
+
+    `sample_data_quality.spectral_plotter.plot_boxplot()`: Creates interactive Plotly boxplots summarizing per-class band statistics (median, quartiles, outliers) for selected bands (`max_bands=5`).
+
+    `sample_data_quality.spectral_plotter.interactive_scatter_plot()`: Produces an interactive 2D Plotly scatter plot of two bands with class coloring and hover details for exploring class clustering.
+
+    `sample_data_quality.spectral_plotter.static_scatter_plot()`: Renders a static Matplotlib 2D scatter plot with optional confidence ellipses.
+
+    `sample_data_quality.spectral_plotter.add_elipse()`: Draws a confidence ellipse (`n_std=2`) for a class's 2D band distribution (used by `static_scatter_plot()`).
+
+    `sample_data_quality.spectral_plotter.scatter_plot_3d()`: Builds an interactive 3D Plotly scatter plot to explore three-band feature space and rotate/zoom clusters.
+    :::
+
+2.  **High-Dimensional Feature-Space Projections (t-SNE and PCA)**: When analyzing multi-band predictor stacks beyond 2–3 bands, the system standardizes the value all selected predictors (`StandardScaler`), performs stratified subsampling, and projects samples into 2D or 3D space:
+
+    -   **t-SNE**: Computes non-linear 2D or 3D embeddings (`n_components=2` or `3`, `perplexity=30.0` automatically clamped for small sample sizes, PCA initialization, `max_samples=3000`) and renders interactive plot (`interactive=True`) or static plots.
+    -   **PCA Biplot**: Computes linear 2D or 3D principal component projections (`max_samples=5000`), explained variance ratios, and ranked feature loadings, optionally overlaying the top predictor loading arrows (`show_loadings=True`, `top_n_loadings=8`) in 2D mode to reveal which predictors drive class separation.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `sample_data_quality.sample_quality.compute_tsne_coordinates()`: Computes 2D or 3D t-SNE embedding coordinates on standardized predictor features, returning a DataFrame with `TSNE_1`, `TSNE_2` (and `TSNE_3`) plus class metadata.
+
+    `sample_data_quality.spectral_plotter.plot_tsne()`: Renders an interactive Plotly or static Matplotlib 2D/3D t-SNE scatter plot from extracted sample features.
+
+    `sample_data_quality.sample_quality.compute_pca_coordinates()`: Computes PCA projection coordinates, explained variance ratios, and ranked feature loadings on standardized predictor features.
+
+    `sample_data_quality.spectral_plotter.plot_pca()`: Renders an interactive Plotly or static Matplotlib 2D/3D PCA projection with optional 2D predictor loading arrows (biplot).
     :::

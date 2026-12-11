@@ -2,21 +2,23 @@
 
 # Module Overview {.unnumbered}
 
-This module performs a comprehensive thematic accuracy assessment of the land cover map using an independent ground reference data. The framework for this module are based on the publication, *Good Practices for Estimating Area and Assessing Accuracy of Land Change*, by [Olofsson et al 2014](https://doi.org/10.1016/j.rse.2014.02.015). This framework separates accuracy assessment into three major components, namely sampling design, response design, and analysis. The Luma-GE only adapt the sampling design and analysis components. Since the response design consist of protocols and guideline in obtaining the ground reference data, this component are currently not implemented.
+This module performs a comprehensive thematic accuracy assessment of single-period and multiyear (@sec-module-9) land cover maps using independent ground reference data. The framework for this module is based on *Good Practices for Estimating Area and Assessing Accuracy of Land Change* by @olofsson_good_2014, adapting its sampling design and analysis components (response design protocols for field data collection are not yet supported). The implementation of this this modules is adapted from AcaTama QGIS plugins, see @Llano_2026 for detail reference. Module 7 supports multitemporal thematic accuracy assessment across `N >= 2` periods and pre- versus post-correction accuracy comparison to evaluate post-classification consistency corrections (@sec-mt-post-classification).
 
 # Input {.unnumbered}
 
-| Name of input       | Input type               | Details              |
-|---------------------|--------------------------|----------------------|
-| Validation map      | User's input             | In shapefile format. |
-| Classified LULC map | Input from Other Modules | Module 6             |
+| Name of input | Input type | Details |
+|-----------------------|------------------------|------------------------|
+| Ground Reference dataset(s) | User's input | Single-period or per-period ground reference data (shapefile, `.geojson`, `.gpkg`, `.kml`, GeoDataFrame, `ee.FeatureCollection`, or Earth Engine asset ID) |
+| Assessment parameters | User's input | Optional spatial scale (`scale=30` m), confidence level (`confidence=0.95`), class field (`class_property`), and `required_periods` for multitemporal workflows |
+| Classified LULC map(s) | Input from Other Modules | Single-period map from @sec-module-6 or multiyear maps from @sec-module-9 |
 
 # Output {.unnumbered}
 
-- Confusion matrix.
-- Thematic accuracy metrics: Overall Accuracy (OA), Kappa Coefficient, Producer's Accuracy (PA), User's Accuracy (UA).
-- Reference data sites (optional, for users who do not have reference data, the system will generate reference data sites for them to label outside Luma-GE).
-- Spatial distribution of error
+-   Confusion matrix and sample counts (`n_total`, `n_correct`).
+-   Thematic accuracy metrics: Overall Accuracy (OA) with confidence interval, Kappa Coefficient, Producer's Accuracy (PA), User's Accuracy (UA), F1-scores, and formatted display summary.
+-   Reference data sites (optional, for users who do not have reference data, the system will generate stratified reference data sites for labeling outside Luma-GE).
+-   Spatial distribution of error (point-level correctness flagging and HTML pop-ups).
+-   Multitemporal per-period accuracy results (`per_period`, `assessed_periods`, `skipped_periods`) and pre- versus post-correction accuracy deltas (`oa_delta`, `kappa_delta`, `per_class_f1_delta`).
 
 # Process {.unnumbered}
 
@@ -28,60 +30,56 @@ The system validates availability of the required inputs.
 
 ### Selecting The Workflow
 
-Two workflow are available for Module 7. The first workflow is design for the user who did not have reference data. The second workflow is for the user who already have a reference data.
-
-For each workflow, the geospatial engine perform the following operation
+Two workflow are available for Module 7. The first workflow is design for the user who did not have reference data. The second workflow is for the user who already have a reference data. For each workflow, the geospatial engine perform the following operation
 
 ### Generate Reference Sample Workflow
 
 This workflow consist of two steps, steps, namely sample size calculation and sample allocation. The result of each steps is how many minimum sample required for each class and the location for the samples.
 
-**Sample Size Calculation**
+#### **Sample Size Calculation**
 
-Sample size calculation for stratified random sample is calculated using the formula provided by [Cochran (1977, Eq. (5.25))](https://scholar.google.com/scholar_lookup?title=Sampling%20techniques&publication_year=1977&author=W.G.%20Cochran). The samples are proportionally allocated for each strata (class), resulting in balance sample allocation. The key steps for sample size calculation is as follows:
+Sample size calculation for stratified random sample is calculated using the formula provided by @cochran_sampling_1977 [Eq. 5.25]. The samples are proportionally allocated for each strata (class), resulting in balance sample allocation. The key steps for sample size calculation is as follows:
 
-1.  Calculate stratum standard deviation: `Si = √(Ui × (1 - Ui))`
+1.  Calculate stratum standard deviation:
 
-    Where:
+    $$S_i = \sqrt{U_i (1 - U_i)}$$
 
-    Si = standard deviation for stratum i
+    Where $S_i$ is the standard deviation for stratum $i$, and $U_i$ is the expected user's accuracy for class $i$.
 
-    Ui = expected accuracy for class
+2.  Calculate stratum weight:
 
-2.  Calculate stratum weight: `Wi = Ni / N`
+    $$W_i = \frac{N_i}{N}$$
 
-    Wi = weight of stratum i
+    Where $W_i$ is the weight of stratum $i$, $N_i$ is the number of pixels in class $i$, and $N$ is the total number of pixels.
 
-    Ni = Number of pixels in class i
+3.  Calculate total sample size:
 
-    N = Total number of pixels
+    $$n = \left(\frac{\sum_{i} W_i S_i}{\text{SE}}\right)^2$$
 
-3.  Calculate total sample size: `n = (Σ(Wi × Si) / SE)²`
+    Where $n$ is the total required sample size, and $\text{SE}$ is the desired standard error of the estimated overall accuracy.
 
-    n = Total required samples
+4.  Allocate samples per stratum:
 
-    SE = desire standard error
+    $$n_i = n \cdot \frac{W_i S_i}{\sum_{j} W_j S_j}$$
 
-4.  Allocate sample per stratum `ni = n × (Wi × Si) / Σ(Wi × Si)`
-
-    ni = Number of samples for stratum i
+    Where $n_i$ is the number of samples allocated to stratum $i$.
 
 ::: callout-tip
-## Related Function
+**Related Function**
 
-`sample_size_calculator.get_pixel_count_per_class:` calculate pixel count for each class using earth engine's reducer
+`accuracy.sample_size_calculator.get_pixel_counts_per_class()`: Calculates pixel counts for each class using Earth Engine's `frequencyHistogram()` reducer (`scale=30` m, `tileScale=4`) with automatic exponential-backoff retries (`max_retries=3`, `initial_backoff=1.0`) for transient memory/timeout errors, automatically selecting the `'classification'` band when present.
 
-`sample_size_calculator.validate_sample_size_inputs:` Input validation prior to main sample size calculation
+`accuracy.sample_size_calculator.validate_sample_size_inputs()`: Validates expected accuracies and target standard error prior to sample size calculation.
 
-`sample_size_calculator.calculate_strata_sample:` Main function that calculate sample size for each class
+`accuracy.sample_size_calculator.calculate_strata_sample()`: Calculates total and per-stratum required sample sizes.
 :::
 
-**Sample Allocation**
+#### **Sample Allocation**
 
 The required sample for each class is allocated in the area of interest using `ee.Image.stratifiedSample()` . The sample size are based on the sample size calculation result. The feature collection from this process only contain class ID for each land cover class. Class name will be added in the future update. The user are able to download the samples, therefore they can labeled the sample outside Luma GE. Current function only support shapefiles.
 
 ::: callout-tip
-## Related Function
+**Related Function**
 
 `sample_size_calculator.generate_stratified_samples:` Generate the reference samples based sample size calculation
 
@@ -93,7 +91,7 @@ The required sample for each class is allocated in the area of interest using `e
 1.  The system verifies if the `.shp` of the validation map is the uploaded inside the `.zip` file.
 
     ::: callout-important
-    ## Error Handling Notification
+    **Error Handling Notification**
 
     The system provides an error notification if the `.shp` file is not found inside the `.zip` file.
     :::
@@ -101,13 +99,13 @@ The required sample for each class is allocated in the area of interest using `e
 2.  The system conducts geometry fixes on the uploaded validation map.
 
     ::: callout-tip
-    ## Related Function
+    **Related Function**
 
     `input_utils.shapefile_validator.validate_and_fix_geometry():`to validate and fix geometries issues.
     :::
 
     ::: callout-important
-    ## Error Handling Notification
+    **Error Handling Notification**
 
     An error message is displayed if the system failed to run `validate_and_fix_geometry()`.
     :::
@@ -115,13 +113,13 @@ The required sample for each class is allocated in the area of interest using `e
 3.  The system converts the validation map from `.gdf` data into Earth Engine Feature Collection format
 
     ::: callout-tip
-    ## Related Function
+    **Related Function**
 
     `input_utils.shapefile_validator.convert_roi_gdf()`: to convert geodataframe into EE Feture Collection. The supported multi-geometries type for this conversions are MultiPoint and MultiPolygon.
     :::
 
     ::: callout-important
-    ## Error Handling Notification
+    **Error Handling Notification**
 
     An error message is displayed if the system failed to run `convert_roi_gdf()`.
     :::
@@ -131,7 +129,7 @@ The required sample for each class is allocated in the area of interest using `e
 1.  The system performs a thematic accuracy assessment by validating inputs, sampling the classified LULC map at reference points.
 
     ::: callout-tip
-    ## Related Functions
+    **Related Functions**
 
     `accuracy.thematic_accuracy.validate_assessment_inputs()`: checks whether the classified LULC map, validation map, LULC ID class field, and pixel size parameter meet the required conditions before the assessment runs. This function is used in `run_accuracy_assessment()`.
 
@@ -142,49 +140,69 @@ The required sample for each class is allocated in the area of interest using `e
     `accuracy.thematic_accuracy._calculate_f1_scores()`: Calculates the F1 score for each class using the producer's and user's accuracy values. This function is used in `run_accuracy_assessment()`.
 
     `accuracy.thematic_accuracy.run_accuracy_assessment()`: Executes the full thematic accuracy workflow, including validation, sampling (`sampleRegions()`), metric extraction (`errorMatrix()`), confidence interval calculation, and compilation of final results.
+
+    `accuracy.thematic_accuracy.format_accuracy_summary()`: Formats raw decimal metrics from `run_accuracy_assessment()` into display-ready percentage and interval strings (`overall_accuracy`, `kappa`, `confidence_interval`, `sample_size`).
     :::
 
-2.  Thematic Accuracy Metrics
+2.  Accuracy Metrics
 
-    Several accuracy metrics is calculated to provide comprehensive report of the map's thematic quality.
+    Several accuracy metrics is calculated to provide comprehensive report of the model's predictive capability as well as map's thematic quality.
 
-    - **Overall Accuracy**
+    -   **Overall Accuracy (OA)**
 
-      Overall Accuracy (OA): Sum of the major diagonal (correctly classified pixels) divided by the total pixels in the entire confusion matrix
+        Sum of the major diagonal (correctly classified samples) divided by the total number of validation samples in the confusion matrix:
 
-      `OA = Σ(n_ii) / N`
+        $$\text{OA} = \frac{\sum_{i} n_{ii}}{N}$$
 
-    - **Kappa Coefficient**
+    -   **Kappa Coefficient (**$\kappa$)
 
-      Kappa coefficient is statistical test generated from the error matrix. Kappa coefficient show how well the classification performed as compared to just randomly assigning values. Kappa value range from -1 to 1, in which the value of 0 indicate that the classification is no better than a random classification. The negative value indicate that the classification is worse than random classification. The value closer to 1 indicate that the classification is better than random classification.
+        Statistical measure of agreement derived from the error matrix, evaluating how well the classification performs compared to random assignment (ranging from $-1$ to $1$, where $0$ indicates agreement no better than chance and values approaching $1$ indicate strong agreement):
 
-      `κ = (Po - Pe) / (1 - Pe) Po = Σ(n_ii) / N Pe = Σ(n_i+ × n_+i) / N²`
+        $$\kappa = \frac{P_o - P_e}{1 - P_e}, \quad P_o = \frac{\sum_{i} n_{ii}}{N}, \quad P_e = \frac{\sum_{i} n_{i+} \, n_{+i}}{N^2}$$
 
-      Where:
+        Where $P_o$ is the observed agreement ($\text{OA}$), and $P_e$ is the expected agreement by chance.
 
-      Po = Observed Aggreement (OA)
+    -   **Producer's Accuracy (Recall / Sensitivity)**
 
-      Pe = Expected agreement by chance
+        Class-level accuracy answering *"What fraction of actual reference class* $i$ was correctly mapped?":
 
-    - **Producers's Accuracy (Recall/Sensitivity)**
+        $$\text{PA}_i = \frac{n_{ii}}{n_{i+}}$$
 
-      One of the class level accuracy metric, which answer the question, *"What fraction of actual class was correctly mapped?”*
+        Where $n_{ii}$ is the number of correctly classified samples for class $i$, and $n_{i+}$ is the total reference samples for class $i$ (row sum).
 
-      `PA_i = n_ii / n_i+`
+    -   **User's Accuracy (Precision)**
 
-      Where:
+        Class-level accuracy answering *"What fraction of pixels predicted as class* $i$ actually belong to class $i$?":
 
-      `n_ii` = correctly classified samples for class i `n_i+` = total reference samples for class i (row sum)
+        $$\text{UA}_i = \frac{n_{ii}}{n_{+i}}$$
 
-    - **User's Accuracy (Precision)**
+        Where $n_{ii}$ is the number of correctly classified samples for class $i$, and $n_{+i}$ is the total predicted samples for class $i$ (column sum).
 
-      One of the class level error metric, which answer the question *"What fraction of predicted class i is actually class i?”*
+    -   **F1-Score**
 
-      `UA_i = n_ii / n_+i`
+        Harmonic mean of Producer's Accuracy and User's Accuracy for class $i$:
 
-      Where:
+        $$F_{1,i} = \frac{2 \, \text{PA}_i \, \text{UA}_i}{\text{PA}_i + \text{UA}_i}$$
 
-      `n_ii` = correctly classified samples for class i `n_+i` = total predicted samples for class i (column sum)
+    -   **Geometric Mean (G-mean)**
+
+        Class-balanced accuracy metric particularly useful when LULC classes are imbalanced, since it penalizes models that achieve high overall accuracy while performing poorly on minority classes. In Luma-GE, per-class and overall G-mean are computed during held-out model evaluation in @sec-module-6 (`classification.Generate_LULC.evaluate_model()`):
+
+        -   *Per-class G-mean* (`gmean_per_class`): geometric mean of recall ($\text{PA}_i$) and precision ($\text{UA}_i$) for class $i$ (set to $0$ when either $\text{PA}_i = 0$ or $\text{UA}_i = 0$):
+
+            $$\text{G-mean}_i = \sqrt{\text{PA}_i \cdot \text{UA}_i}$$
+
+        -   *Overall G-mean* (`overall_gmean`): geometric mean across all $K$ classes with $\text{G-mean}_i > 0$, evaluated in log-space for numerical stability (set to $0$ if no class has a positive G-mean):
+
+            $$\text{G-mean}_{\text{overall}} = \exp\!\left(\frac{1}{K} \sum_{i : \text{G-mean}_i > 0} \ln(\text{G-mean}_i)\right)$$
+
+    -   **Multi-Class Cross-Entropy Loss (Log Loss)**
+
+        Probabilistic calibration metric measuring how closely a soft classifier's predicted class probabilities match the true ground-truth labels, without hardening predictions via `argmax`. Unlike Overall Accuracy, Log Loss strongly penalizes confident wrong predictions and rewards well-calibrated probabilities—making it especially informative when downstream HMM post-classification consistency analysis (@sec-mt-post-classification) consumes log-probabilities. In Luma-GE, Log Loss is computed in @sec-module-6 (`classification.Generate_LULC.compute_log_loss()` for server-side `MULTIPROBABILITY` models via `evaluate_model(..., include_log_loss=True)`, and `classification.compute_log_loss_from_arrays()` for client-side probability arrays, which automatically normalizes scaled rows whose sums exceed `1.5`):
+
+        $$\mathcal{L}_{\text{CE}} = -\frac{1}{N} \sum_{n=1}^{N} \ln\!\left(\operatorname{clip}\!\left(\hat{p}_{n,\, y_n},\, \varepsilon,\, 1 - \varepsilon\right)\right)$$
+
+        Where $N$ is the number of validation samples, $\hat{p}_{n,\, y_n}$ is the predicted probability assigned to the true class $y_n$ for sample $n$, and $\varepsilon = 10^{-6}$ (`eps=1e-6`) clips probabilities to $[\varepsilon,\, 1 - \varepsilon]$ to prevent $\ln(0)$. Lower values indicate better probability calibration (approaching $0$ for accurate, confident predictions).
 
 ### Spatial Distribution of Error
 
@@ -197,7 +215,7 @@ This function provide reference data flagging for visualizing the spatial error 
 3.  Generate a pop-up html with comprehensive information regarding the status of the corresponding reference sites
 
 ::: callout-tip
-## Related Function
+**Related Function**
 
 `accuracy.validation_error_flag.classify_validation_points()`: core function to perform correctness flagging to the classification map
 
@@ -207,3 +225,33 @@ This function provide reference data flagging for visualizing the spatial error 
 ### Reviewing the thematic accuracy result
 
 This sub-step does not involve any operations from Luma Geospatial Engine.
+
+## Multitemporal Thematic Accuracy Assessment and Pre/Post-Correction Comparison {#sec-multitemporal-accuracy}
+
+1.  **Multiyear Thematic Accuracy Assessment**: For multitemporal workflows (@sec-module-9, @sec-mt-accuracy), the system evaluates each period's classified map (`maps_by_period`) against its corresponding ground-truth validation source (`validation_by_period`), accepting `ee.FeatureCollection` objects, `GeoDataFrame`s, local vector file paths (`.shp`, `.geojson`, `.gpkg`, `.kml`), or Earth Engine asset IDs (converting GeoDataFrames and local files automatically via `EE_converter.convert_roi_gdf()`).
+
+2.  **Required vs. Optional Periods**: Periods listed in `required_periods` (for example, `['baseline']`) are strictly validated, whereas non-required periods lacking validation data (or containing an empty GeoDataFrame) are safely recorded in `skipped_periods`. Each assessed period returns the exact `(success, results_dict)` tuple produced by `run_accuracy_assessment()`.
+
+3.  **Advisory Historical Validation Data**: When historical periods lack independent ground-truth data, Luma-GE can generate advisory historical validation points from the baseline validation dataset by retaining only points inside the Pseudo-Invariant Feature (PIF) mask between the reference and target optical composites [@sujaswara_assessing_2026], with optional `stable_classes` / `exclude_classes` filtering and per-class retention summaries (see @sec-mt-accuracy for orchestrator integration via `pif_backdate=True`).
+
+4.  **Pre- vs. Post-Correction Accuracy Comparison**: After post-classification temporal consistency correction (@sec-mt-post-classification), `compare_accuracy()` quantifies the impact of correction on thematic accuracy by computing raw versus corrected Overall Accuracy (`oa_raw`, `oa_corrected`, `oa_delta`), Kappa (`kappa_raw`, `kappa_corrected`, `kappa_delta`), correct sample counts (`n_correct_raw`, `n_correct_corrected`, `n_total`), and per-class F1-score changes (`per_class_f1_delta`).
+
+    ::: callout-tip
+    **Related Functions**
+
+    `accuracy.thematic_accuracy.run_multitemporal_assessment()`: Runs thematic accuracy assessment across multiple mapping periods while enforcing `required_periods`, returning `{'per_period', 'assessed_periods', 'skipped_periods'}`.
+
+    `imagery_correction.PIF_Normalization.backdate_validation_samples()`: Generates advisory backdated validation points for a historical composite by filtering reference validation points through the PIF mask.
+
+    `accuracy.thematic_accuracy.compare_accuracy()`: Compares raw and consistency-corrected accuracy assessment dictionaries, returning OA, Kappa, and per-class F1 deltas.
+    :::
+
+    ::: callout-important
+    **Error Handling Notification**
+
+    `run_multitemporal_assessment()` raises a `ValueError` if any period in `required_periods` is missing from `maps_by_period` or lacks ground-truth data in `validation_by_period`.
+
+    `compare_accuracy()` raises a `ValueError` if either `raw_results` or `corrected_results` contains an `'error'` entry.
+    :::
+
+# References {.unnumbered}

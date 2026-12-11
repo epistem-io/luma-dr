@@ -1,0 +1,521 @@
+# Multiyear Land Use Land Cover Mapping {#sec-module-9}
+
+# Module Overview {.unnumbered}
+
+This module coordinates Land Use and Land Cover (LULC) mapping across two or more time periods so historical and baseline maps share consistent preprocessing, feature sets, and classification outputs. It ties together imagery acquisition (@sec-module-1), training data management (@sec-module-3), sample separability diagnostics (@sec-module-4), predictor engineering (@sec-module-5), supervised classification (@sec-module-6), and thematic accuracy assessment (@sec-module-7) into a single multiyear workflow.
+
+Depending on the user input, the module automatically operates in one of two modes:
+
+-   **Model Transfer mode**: When training samples exist only for a single anchor period (typically the latest `baseline` period), the system harmonizes imagery across periods, aligns the shared spectral bands and predictors, trains one classifier on the reference period, and transfers that model to all other periods.
+-   **Batch mode**: When independent training samples are provided for every period, each period is split, trained, and evaluated separately while still sharing consistent preprocessing, predictor stacking, and reporting.
+
+After multiyear maps are generated, the module also supports **Post-Classification Consistency Analysis and Correction** to detect and resolve ecologically impossible land cover transitions across consecutive periods (for example, built-up settlements reverting to primary forest) using a transition consistency matrix, spatial cross-tabulation, and either probability-driven Hidden Markov Model (HMM / Viterbi) inference or rule-based reclassification.
+
+# Input {.unnumbered}
+
+| Name of Input | Input Type | Details |
+|------------------------|------------------------|------------------------|
+| Area of Interest (AOI) | User's input / Input from Other Modules | Geographic boundary from @sec-module-1 within which multiyear imagery, predictors, and classifications are processed. |
+| Mapping period definitions | User's input | At least two period configurations (YYYY or DD-MM-YYYY), each defining a unique label, start and end dates, satellite sensor, and optional cloud-cover, spatial scale (default `30` m), or Cloud Score+ threshold |
+| Reference period label | User's input | Which period use as 'reference', typically recent year (baseline). Use for radiometric correction and histogram matching reference (default `'baseline'`) training source in Model Transfer mode. |
+| Harmonization and compositing options | User's input | Flags controlling Landsat cross-sensor harmonization (`harmonize_landsat=True`), BRDF normalization (`apply_brdf=False`), topographic correction (`apply_topo_correction=False`), aerosol band removal (`drop_aerosol=True`), sensor alignment (`harmonize_sensors=True`), histogram matching (`histogram_match=True`), radiometric matching mode and Pseudo-Invariant Feature settings (`radiometric_matching=None`, `pif_metric='sid'`, `pif_percentile=10.0`), reducer (`'median'`), and target resolution (`scale=30`). |
+| Temporal segmentation options | User's input | Optional settings to build despiked, gap-filled composites via temporal segmentation (`temporal_segmentation=False`, `segmentation_method='landtrendr'`), breakpoint driver index (`segmentation_driver_index='NBR'`), minimum continuous annual window (`min_segmentation_years=6`), custom LandTrendr parameters (`segmentation_params=None`), or a pre-exported LandTrendr array asset (`lt_image=None`). |
+| Training datasets availability | User's input / Input from Other Modules | Training data from @sec-module-3 mapped by period label: either one dataset on the reference period (Model Transfer) or one dataset per period (Batch). |
+| LULC classification scheme | Input from Other Modules | Class IDs, names, and colors from @sec-module-2 used to validate labels and name probability output bands. |
+| Predictor configuration | User's input / Input from Other Modules | Selected terrain, distance, spectral index [@montero_standardized_2023], and SAR predictors (@sec-module-5), plus DEM source (default `'NASADEM'`). |
+| Feature selection and classification settings | User's input / Input from Other Modules | Optional Recursive Feature Elimination (RFE) settings (including `enabled`, `n_features_to_select` / `min_features`, and `scoring='accuracy'`), classification type (`'soft'` multiprobability or `'hard'`), Random Forest hyperparameters (`ntrees=100`, `min_leaf=1`), optional Gaussian spatial smoothing, and optional log-loss evaluation (@sec-module-6). |
+| Validation datasets availability | User's input / Input from Other Modules | Optional per-period reference datasets from @sec-module-7, with optional `required_periods` enforcement (defaults to `[reference_period]`) and optional historical validation backdating. |
+| Transition consistency matrix | User's input | Square lookup table (`from_id` × `to_id` supplied as a CSV file/string, DataFrame, or nested dictionary) defining allowed (`1` / `True` or weight `0.0–1.0`) versus forbidden (`0` / `False`) class transitions between consecutive periods. |
+| Consistency correction options and rules | User's input | Optional correction method (`'auto'`, `'hmm'`, or `'reclassify'`), reference period anchoring (`anchor_reference=True`), explicit transition override rules (`(from_id, to_id) -> target_id`), unmatched transition policy (`'to_future'` or `'keep'`), and 3×3 neighborhood spatial smoothing (`spatial_smoothing=False`, `spatial_weight=0.25`). |
+
+# Output {.unnumbered}
+
+1.  Harmonized satellite imagery composites for each period, either radiometrically matched median composites or despiked, gap-filled LandTrendr Fitted-to-Vertex (FTV) composites, together with the intersection of available optical bands (`common_bands`).
+2.  Period-aligned predictor stacks (`predictor_stacks`) and the shared feature list (`common_feature_bands`) across all periods.
+3.  Classified LULC maps for every mapping period (hard class map, plus per-class probability layers and pixel confidence when using soft multiprobability mode).
+4.  Per-period diagnostic reports covering sample separability, RFE feature rankings (optional), pixel-level LandTrendr observed versus fitted trajectory plots and tables (optional), model test metrics, thematic accuracy results, and PIF historical validation backdating retention summaries (optional).
+5.  Post-classification consistency outputs: transition cross-tabulation tables, spatial inconsistency masks and code rasters, temporally corrected LULC maps across periods, and pre- versus post-correction accuracy comparison metrics.
+
+# Process {.unnumbered}
+
+## Period Configuration and Initialization {#sec-mt-period-config}
+
+1.  Luma-GE normalizes each period entry into a structured configuration (`PeriodConfig`) containing unique identifier (label, date window, sensor identifier, cloud-cover limit)
+
+2.  Period definitions are validated to ensure at least two periods are provided with unique identifier, then sorted chronologically by start date while recording the resulting `period_order`.
+
+3.  The orchestrator (`MultitemporalAnalysis`) stores the AOI, verified period definitions, `reference_period`, shared harmonization/compositing defaults (including `radiometric_matching`, `pif_metric='sid'`, and `pif_percentile=10.0`), and temporal segmentation settings (`temporal_segmentation=False`, `segmentation_method='landtrendr'`, `segmentation_driver_index='NBR'`, `segmentation_params`, and `min_segmentation_years=6`) for downstream steps.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.PeriodConfig`: Dataclass holding a single mapping period's label, date range, sensor, cloud cover, order index, scale, and Cloud Score+ threshold (`to_dict()` exports a plain dictionary).
+
+    `multitemporal.normalize_period_configs()`: Validates that at least two uniquely labeled periods exist and sorts them chronologically into `(ordered_configs, period_order)`.
+
+    `multitemporal.MultitemporalAnalysis`: Main orchestrator class coordinating all multiyear mapping stages across `N >= 2` periods.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    -   `normalize_period_configs()` raises a `ValueError` if `periods` is not a dictionary or sequence, has fewer than 2 periods, contains a period without a `'label'`, or has duplicate labels.
+    -   `MultitemporalAnalysis.__init__()` raises a `ValueError` if `aoi` is `None` or if `reference_period` is not present among the configured period labels.
+    :::
+
+## Multiyear Imagery Acquisition and Harmonization {#sec-mt-imagery}
+
+### Standard Multiyear Compositing and Radiometric Matching {#sec-mt-standard-compositing}
+
+1.  When `temporal_segmentation=False` (default) or when temporal segmentation automatically falls back due to sensor or date-window incompatibility, Luma-GE retrieves and preprocesses optical satellite collections and perform normalization ensuring compatible imagery across the mapping epochs. The normalization in Luma includes the following methods:
+
+    -   **Bidirectional Reflectance Distribution Function** (BRDF): since different satellite sensors have different viewing angles, in which affect how spectral reflectance is recorded, BRDF models how a surface reflects light across different illumination and viewing angles. Therefore, this model normalize brightness differences between satellite sensor, orbit, and acquisition dates. The code of BRDF correction is adapted from @poortinga_mapping_2019, with parameters proposed by @roy_general_2016 (Landsat) and @roy_examination_2017 and @roy_adjustment_2017 (Sentinel-2).
+
+    -   **Topographic correction**: Rugged terrain affects the transmission process of solar radiation between the sun–surface–sensors. Topographic correction are additional pre-processing for satellite imagery to mitigate the influence of rugged terrain on surface reflectance data. Luma implement a modified sun-canopy-sensor (SCS+C) first proposed by @soenen_scsc_2005, with the code adapted from @poortinga_mapping_2019.
+
+    -   **Histogram Matching**: Histogram matching is a quick and easy way to calibrate one imagery to another. This calibration did not physically alter the spectral properties of the corrected imagery, but transforming it so that the cumulative distribution function (CDF) of values in each band matches the CDF of bands in another image.
+
+    -   **Pseudo Invariant Feature (PIF) Matching**. PIF matching is a relative radiometric normalization technique used to align the brightness and spectral values of different satellite. This approach works by identifying pseudo invariant features, or area with minimal spectral changes, and applying a linear transformation to the entire image based on spectral differences between these area
+
+2.  The collections are composited per period and harmonized across sensors:
+
+    -   Non-shared bands such as `AEROSOL` are dropped when configured (`drop_aerosol=True`).
+    -   The optical band intersection (`common_bands`) across all periods is resolved so multi-sensor combinations (such as Landsat MSS paired with Landsat OLI or Sentinel-2) share compatible spectral bands.
+    -   When `histogram_match=True` (or when a specific `radiometric_matching` mode with `pif_metric` and `pif_percentile` is configured), non-reference composites are radiometrically aligned against the `reference_period` composite within the AOI to reduce cross-sensor and cross-year tonal differences before predictor calculation.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.MultitemporalAnalysis.acquire_imagery()`: Runs multiyear collection retrieval and builds either standard harmonized composites or LandTrendr FTV composites, returning `optical_data`, `composites`, `period_order`, and `common_bands`.
+
+    `data_acquisition.Reflectance_Data.get_multitemporal_optical_data()`: Retrieves and preprocesses optical collections for all periods with optional Landsat harmonization, BRDF correction, and topographic correction.
+
+    `data_acquisition.final_Image.get_multitemporal_composites()`: Builds per-period composites, aligns shared optical bands, and applies CDF histogram or PIF-based radiometric matching relative to the reference period.
+    :::
+
+### Temporal Segmentation Compositing via LandTrendr FTV (Optional) {#sec-mt-temporal-segmentation}
+
+LandTrendr (*Landsat-based detection of Trends in Disturbance and Recovery*) is a spectral-temporal segmentation algorithms useful for change detection in a time series of moderate resolution satellite imagery (primarily Landsat). Landtrendr is also use for generating trajectory-based spectral time series data, harmonized across sensor as well as accounting inter-annual noise. Further reading for landtrendr implementation in google earth engine can be found here: [![](https://emapr.github.io/LT-GEE/imgs/favicon.ico){alt=""}1 Introduction \| LT-GEE Guide](https://emapr.github.io/LT-GEE/introduction.html).
+
+1.  When `temporal_segmentation=True`, Luma-GE replaces independent per-period median composites with temporally smoothed, gap-filled **Fitted-to-Vertex (FTV)** reflectance composites derived from a continuous annual time series using Google Earth Engine's native **LandTrendr** algorithm (`ee.Algorithms.TemporalSegmentation.LandTrendr`), first proposed by @kennedy_2010 and implemented in Google Earth Engine @kennedy_implementation_2018. Because temporal segmentation fits a piece-wise linear trajectory through the multiyear spectral history of each pixel, transient cloud/haze spikes and data gaps in individual years are suppressed while genuine land cover disturbances and recoveries are preserved.
+
+2.  Before running LandTrendr, the system validates the segmentation configuration:
+
+    -   It confirms that `segmentation_method` is `'landtrendr'`.
+    -   It checks whether all configured periods use compatible 30 m harmonized sensors (Landsat 4–9 Surface Reflectance) and evaluates the annual span (`min_segmentation_years=6` by default, auto-padding the continuous annual window when needed).
+    -   If the period configuration is incompatible (for example, when using Sentinel-2 10 m or historical Landsat MSS sensors), the system logs a warning explaining the reason and automatically falls back to standard multiyear median compositing (@sec-mt-standard-compositing).
+
+3.  When compatible, the system builds the continuous annual collection stack (`build_annual_collection()`) using the maximum `cloud_cover` threshold across configured periods, automatically selecting optimal Landsat sensors per year to avoid Landsat 7 SLC-off striping once Landsat 8/9 are operational (using Landsat 7 only as a 2012 bridge between Landsat 5 and Landsat 8) and applying optional corrections: BRDF normalization, then SCSc topographic correction, then Landsat TM/ETM+ to OLI cross-sensor harmonization [@roy_characterization_2016], before prepending the inverted `segmentation_driver_index` (`'NBR'` \[default\], `'NDVI'`, or `'NDMI'`).
+
+4.  The system then runs LandTrendr (`run_landtrendr()`, using `DEFAULT_LANDTRENDR_PARAMS`: `maxSegments=6`, `spikeThreshold=0.9`, `vertexCountOvershoot=3`, `preventOneYearRecovery=True`, `recoveryThreshold=0.25`, `pvalThreshold=0.05`, `bestModelProportion=0.75`, `minObservationsNeeded=6`, or user overrides in `segmentation_params`; or loads a pre-exported `lt_image` array asset if supplied). It extracts the FTV surface reflectance composite for each target period across `['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2']` via linear vertex interpolation, unmasks any pixels lacking sufficient observations back to the raw annual median composite, and skips post-FTV CDF histogram matching. Period date and sensor metadata are recorded into `optical_data` so downstream SAR predictors inherit each period's date range cleanly.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `temporal_segmentation.LandTrendr_fit.validate_and_resolve_window()`: Validates whether the configured periods and sensors are compatible with LandTrendr FTV compositing and resolves the continuous annual segmentation window.
+
+    `temporal_segmentation.LandTrendr_fit.build_annual_collection()`: Builds the annual harmonized surface reflectance `ee.ImageCollection` with automatic Landsat-7 SLC-off avoidance, optional BRDF/SCSc/RMA corrections, and the prepended inverted segmentation driver band.
+
+    `temporal_segmentation.LandTrendr_fit.run_landtrendr()`: Executes `ee.Algorithms.TemporalSegmentation.LandTrendr` on the annual collection using `DEFAULT_LANDTRENDR_PARAMS` (or custom `lt_params`).
+
+    `temporal_segmentation.LandTrendr_fit.extract_fitted_year()`: Extracts a single target year's FTV optical bands from the LandTrendr result via vertex linear interpolation, with raw-composite fallback unmasking.
+
+    `temporal_segmentation.LandTrendr_fit.extract_fitted_composites()`: Extracts FTV composites for all configured mapping periods in a multiyear workflow.
+
+    `temporal_segmentation.LandTrendr_fit.generate_multitemporal_composites()`: Full `LandTrendr_fit` entry point chaining window validation, annual stack building, LandTrendr execution (or `lt_image` loading), and FTV composite extraction.
+
+    `data_acquisition.final_Image.get_landtrendr_composites()`: Module 1 entry point delegating multitemporal LandTrendr FTV compositing to `temporal_segmentation.LandTrendr_fit.generate_multitemporal_composites()`.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `acquire_imagery()` raises a `ValueError` if `temporal_segmentation=True` and `segmentation_method` is not `'landtrendr'`. Incompatible sensor combinations or date windows do not raise an exception; instead, they log a warning and fall back to standard median compositing.
+    :::
+
+### Visualizing Pixel-Level Temporal Trajectories {#sec-mt-plot-trajectory}
+
+1.  After running `acquire_imagery()` with `temporal_segmentation=True`, users can inspect how LandTrendr smoothed the spectral history at any geographic location (`(lon, lat)` tuple or `ee.Geometry.Point`).
+
+2.  The trajectory plotter extracts the annual time series at the target point and plots the raw observed reflectance alongside the LandTrendr FTV fitted trajectory for the requested `bands` (defaulting to `('SWIR1',)`, as SWIR1 is sensitive to canopy structure and less prone to high-biomass saturation than NIR), optionally including the segmentation driver index (`show_driver=True`) and vertical markers for the target mapping years (`show_target_years=True`). It returns both the matplotlib figure and the extracted time-series DataFrame `(fig, df)`.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.MultitemporalAnalysis.plot_landtrendr_trajectory()`: Samples and plots observed versus LandTrendr FTV fitted spectral trajectories at a point location, returning `(fig, df)`.
+
+    `temporal_segmentation.LandTrendr_fit.plot_trajectory_from_result()`: Extracts pixel time-series values from the LandTrendr compositing result and renders the trajectory plot.
+
+    `temporal_segmentation.LandTrendr_fit.sample_pixel_trajectory()`: Samples annual observed and LandTrendr FTV fitted values (plus vertex flags) at a point location into a pandas DataFrame.
+
+    `temporal_segmentation.LandTrendr_fit.plot_pixel_trajectory()`: Renders the LT-GEE style observed-versus-fitted trajectory figure with vertex markers and optional target-year shading.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `plot_landtrendr_trajectory()` raises a `RuntimeError` if called before `acquire_imagery()` has populated `composites_result`.
+    :::
+
+## Training Data Loading and Workflow Mode Detection {#sec-mt-training-mode}
+
+1.  The system validates the supplied per-period training sources against the LULC classification scheme and AOI, checking minimum class sample counts (`min_samples=20` by default).
+
+2.  Based on which periods contain valid training data, the system automatically sets the workflow `mode` to either `'model_transfer'` (only `reference_period` has training data) or `'batch'` (all periods have training data) and clears any cached feature-extraction state. Existing training data validation workflow remain the same
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.MultitemporalAnalysis.load_training_data()`: Loads and validates 1-or-`N` period training sources and records the detected workflow mode (`'model_transfer'` or `'batch'`).
+
+    `sample_data.SyncTrainData.LoadMultitemporalTrainData()`: Validates multiyear training datasets against `landcover_df` and `aoi_geometry` and determines the workflow mode.
+    :::
+
+## Multiyear Predictor Availability and Stack Generation {#sec-mt-predictors}
+
+### Checking Predictor Availability Across Periods {#sec-mt-predictor-availability}
+
+1.  Before computing covariates, the system can evaluate which registered predictors (spectral indices, terrain, distance, and radar) are supported across every configured period's sensor and date range.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.MultitemporalAnalysis.check_predictor_availability()`: Evaluates predictor availability across all configured periods.
+
+    `predictor.predictor_catalog.check_multitemporal_availability()`: Checks catalog support across every period's sensor and date window.
+    :::
+
+### Filtering Compatible Spectral Indices {#sec-mt-index-filtering}
+
+1.  Because older Landsat sensors may omit bands required by certain indices (for example, Landsat MSS lacks `BLUE`, `SWIR1`, and `SWIR2`), the system maps standardized Luma band names to Awesome Spectral Indices (`spyndex`) [@montero_standardized_2023] band codes and partitions requested indices into `compatible_indices` and `skipped_indices`.
+
+2.  When computing indices on a single composite image, custom index coefficients (or catalog defaults) are validated before index computation.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.filter_compatible_indices()`: Splits requested spectral indices into `(compatible_indices, skipped_indices)` based on the bands present in `available_bands`.
+
+    `multitemporal.compute_single_image_indices()`: Computes compatible spectral indices directly on a single composite `ee.Image` using validated custom or default coefficients.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `compute_single_image_indices()` raises a `ValueError` if user-supplied coefficients for a compatible index fail `validate_coefficients()`. Unrecognized or band-incompatible indices are logged as warnings and placed in `skipped_indices`.
+    :::
+
+### Computing Unified Multiyear Predictor Stacks {#sec-mt-compute-predictors}
+
+1.  Static landscape layers such as terrain (`elevation`, `slope`, `aspect`, `landform` ) and distance metrics (`dist_roads`, `dist_coast`, `dist_settlement`) are computed once for the AOI and shared across all periods.
+
+2.  For each period, the system stacks the optical bands (restricted to `common_bands` when aligned), static terrain/distance layers, and compatible spectral indices. When neither CDF nor PIF radiometric matching was applied (`histogram_matched=False` and `radiometric_matching not in ('cdf', 'pif')`), the period does not use an unscaled Sentinel-2 collection (`S2_SR`/`S2`, whose composite is scaled by `0.0001` to `[0, 1]` while raw collections retain `0–10000` DN), and all six standard optical bands (`BLUE`, `GREEN`, `RED`, `NIR`, `SWIR1`, `SWIR2`) are present alongside raw collections, indices are computed across the image collection; otherwise they are computed directly from the period's harmonized composite image so indices never bypass PIF/CDF matching or mix DN and surface reflectance scales.
+
+3.  If Sentinel-1 or ALOS PALSAR [@mullissa_sentinel_2021] predictors are requested, each sensor is retrieved for every period's date window. SAR bands are added only when valid imagery is returned for **all** periods; if any period lacks coverage, those SAR bands are dropped across all periods so every stack maintains identical input bands.
+
+4.  Finally, the system intersects band names across all period stacks to produce `common_feature_bands`.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.MultitemporalAnalysis.compute_predictors()`: Orchestrator wrapper that builds predictor stacks for all periods using the acquired composites and optical collections.
+
+    `multitemporal.compute_multitemporal_predictors()`: Computes static terrain/distance layers once, calculates compatible spectral indices and all-period SAR layers, and returns `predictor_stacks`, `feature_bands`, `common_feature_bands`, `compatible_indices`, and `skipped_indices`.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    -   `MultitemporalAnalysis.compute_predictors()` raises a `RuntimeError` if called before `acquire_imagery()`.
+    -   `compute_multitemporal_predictors()` raises a `ValueError` if fewer than 2 periods are supplied.
+    :::
+
+## Sample Quality, Feature Extraction, and Feature Selection {#sec-mt-quality-rfe}
+
+### Multiyear Separability Assessment {#sec-mt-separability}
+
+1.  The system evaluates class separability (Transformed Divergence by default, with optional Silhouette analysis) on periods that have training data using either the raw harmonized composites (`use_predictors=False`) or the computed predictor stacks (`use_predictors=True`).
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.MultitemporalAnalysis.check_separability()`: Runs multiyear separability diagnostics on raw composites or computed predictor stacks for periods with training data.
+
+    `sample_data_quality.sample_quality.run_multitemporal_separability()`: Computes per-period separability metrics (and optional Silhouette scores) across the configured `period_order`.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `check_separability()` raises a `RuntimeError` if called before `acquire_imagery()` (when neither composites nor predictors exist) or before `load_training_data()`.
+    :::
+
+### Feature Extraction and Stratified Random Split {#sec-mt-feature-extraction}
+
+1.  Training samples are split into training and validation sets (default `train_ratio=0.7` using stratified sampling) and pixel values are extracted from the period predictor stacks:
+
+    -   In **Model Transfer** mode, splitting and pixel sampling occur once on `reference_period` using `common_feature_bands`.
+    -   In **Batch** mode, splitting and pixel sampling are executed independently for every period.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.MultitemporalAnalysis.extract_features()`: Resolves the effective workflow mode and extracts stratified training/test pixel feature collections.
+
+    `classification.FeatureExtraction.extract_multitemporal_samples()`: Performs single-period or multi-period stratified splitting and `ee.Image` pixel sampling across `predictor_stacks`.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `extract_features()` raises a `RuntimeError` if called before `compute_predictors()` or before `load_training_data()`.
+    :::
+
+### Recursive Feature Elimination with Cross Validation (Optional) {#sec-mt-rfe}
+
+1.  If feature selection is requested, the system runs cross-validated Recursive Feature Elimination (`RFE_CV`, supporting `scoring='accuracy'` and target feature count via `n_features_to_select` or `min_features`) to prune low-importance predictors:
+
+    -   By default (`per_period_rfe=False`, or whenever `mode_used == 'model_transfer'`), RFE runs once on the `reference_period` training split over `common_feature_bands`, then subsets **all** periods' predictor stacks to that unified feature list so cross-period feature schemas remain identical.
+    -   In Batch mode with `per_period_rfe=True`, RFE is fit separately per period and each period stack is subset to its own selected features.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.MultitemporalAnalysis.run_feature_selection()`: Executes unified or per-period `RFE_CV` and updates `predictor_stacks`, `feature_bands`, and `common_feature_bands` in place.
+
+    `predictor.RFE_CV`: Cross-validated Random Forest Recursive Feature Elimination estimator used to rank and select predictor subsets.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    -   `run_feature_selection()` raises a `ValueError` if both `min_features` and `n_features_to_select` are provided with conflicting values.
+    -   It raises a `RuntimeError` if called before `compute_predictors()`, or if automatic `extract_features()` execution fails to produce a feature extraction result.
+    :::
+
+## Multiyear Classification, Accuracy, and Full Pipeline {#sec-mt-classification-accuracy}
+
+### Generating Multiyear LULC Maps {#sec-mt-classification}
+
+1.  If pixel features have not yet been extracted, the orchestrator runs `extract_features()` automatically.
+
+2.  The classifier trains a Random Forest model (default `ntrees=100`, `classification_type='soft'`, `soft_mode='multiprobability'`, `probability_scale=100`) and generates LULC maps across every period:
+
+    -   In **Model Transfer** mode, one classifier is trained on `reference_period` using `common_feature_bands` and applied to all remaining periods.
+    -   In **Batch** mode, each period trains and applies its own classifier.
+
+3.  When `spatial_smoothing=True`, probability bands are smoothed with a Gaussian kernel (`smoothing_radius`, `smoothing_sigma`) prior to class assignment. When `include_log_loss=True`, probability calibration is evaluated alongside confusion-matrix metrics.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.MultitemporalAnalysis.run_classification()`: Triggers feature extraction if needed and delegates multiyear classification to `Generate_LULC`.
+
+    `classification.Generate_LULC.classify_multitemporal()`: Trains and applies Random Forest classification across `predictor_stacks` in Model Transfer or Batch mode, returning maps, probability band names, and evaluation metrics.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `run_classification()` raises a `RuntimeError` if called before `compute_predictors()`.
+    :::
+
+### Assessing Thematic Accuracy Across Periods {#sec-mt-accuracy}
+
+1.  Using independent validation datasets per period, the system runs thematic accuracy assessment across `period_order`, enforcing any `required_periods` (defaulting to `[reference_period]`) and safely skipping non-required periods that lack validation data.
+
+2.  **Advisory Historical Validation Backdating via PIF (`pif_backdate=True`)**: When historical periods lack independent ground-truth points, setting `pif_backdate=True` generates advisory historical validation points from the modern reference validation set (`validation_by_period[reference_period]`) using Pseudo-Invariant Feature (PIF) masking [@sujaswara_assessing_2026]:
+
+    -   Explicit validation datasets already supplied for historical periods are never overwritten.
+    -   For each target period lacking validation data, the system computes a PIF mask between the reference and target optical composites (`pif_metric` defaulting to the orchestrator's `'sid'`, or `'sam'`/`'sed'`; `pif_percentile` defaulting to `10.0%`), samples the reference validation points against that mask (`_is_pif == 1`), and retains only spectrally invariant points.
+    -   Users can optionally restrict backdating to structurally stable classes via `pif_stable_classes` (allowlist) or drop dynamic classes via `pif_exclude_classes` (mutually exclusive; no classes are excluded by default).
+    -   When `pif_compute_summary=True` (default), per-class and overall retention counts and rates (`original`, `candidate`, `retained`, `retention_rate`) are fetched in a single server-side `getInfo()` call and returned under `accuracy_result['pif_backdate']`.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `multitemporal.MultitemporalAnalysis.assess_accuracy()`: Runs post-classification thematic accuracy across mapped periods using `self.classification_result['maps']`, with optional PIF historical validation backdating (`pif_backdate=True`).
+
+    `imagery_correction.PIF_Normalization.backdate_validation_samples()`: Retains reference validation points falling inside the PIF mask between `reference_image` and `target_image`, returning `{'validation_data', 'pif_mask', 'distance_image', 'retention_summary', 'advisory', 'metric', 'pif_percentile', 'stable_classes', 'exclude_classes'}`.
+
+    `accuracy.thematic_accuracy.run_multitemporal_assessment()`: Evaluates per-period confusion matrices and accuracy metrics while enforcing required validation periods.
+    :::
+
+    ::: callout-caution
+    ## Feature Note
+
+    PIF validation backdating is an **advisory** historical check: it is most reliable for structurally stable land cover classes (such as mature forest, water, mangrove, and established urban areas) and less reliable for fast-cycling plantations or rotational croplands.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    -   `assess_accuracy()` raises a `RuntimeError` if called before `run_classification()`, or if `pif_backdate=True` is requested before `acquire_imagery()` has populated `composites_result` (or if the reference composite is missing).
+    -   `assess_accuracy(pif_backdate=True)` raises a `ValueError` if `validation_by_period[reference_period]` is `None`.
+    -   `PIF_Normalization.backdate_validation_samples()` raises a `ValueError` if `reference_validation` is `None` or empty, if both `stable_classes` and `exclude_classes` are provided simultaneously, or if `metric` / `pif_percentile` fail validation.
+    :::
+
+## End-to-End Pipeline {#sec-mt-run-pipeline}
+
+1.  For automated execution, `run_pipeline()` chains imagery acquisition, training data loading, predictor computation, feature extraction, optional RFE (`rfe_config`, executed when `rfe_config.get('enabled', True)`), optional separability checking (`run_separability=True`), classification, and optional accuracy assessment (when `validation_by_period` is provided, forwarding `pif_backdate`, `pif_exclude_classes`, and `pif_stable_classes` to `assess_accuracy()`) in a single call, returning a dictionary consolidating the outputs of every stage.
+
+    ::: callout-tip
+    ## Related Function
+
+    `multitemporal.MultitemporalAnalysis.run_pipeline()`: Executes the complete multiyear LULC workflow from imagery acquisition through optional accuracy assessment and returns all stage outputs.
+    :::
+
+## Post-Classification Consistency Analysis and Correction {#sec-mt-post-classification}
+
+Independent per-period classifications as well as transferred models influenced by residual atmospheric noise and seasonal phenological effect can produce spurious, ecologically implausible LULC trajectories over time. For example, urban settlements converting back into primary forest. To address this issue, Luma-GE post-classification consistency workflow evaluates consecutive classification maps against domain-defined ecological transition rules to resolve these temporal inconsistencies. deterministic rules.
+
+The core algorithm to correct implausible transition is Hidden Markov Model (HMM). HMM corrects ecologically implausible land cover transitions by treating the initial classifications as imperfect, noisy observations rather than the definitive truth [@gong_using_2017]. By utilizing user define transition rule, HMM assigned high likelihood to plausible changes as stable states, while implausible changes are penalized with near-zero transition probabilities. Since posterior class probability information exist, HMM can assign conflicting pixels with its runner-up class eliminating implausible transitions [@hermosilla_disturbance_2018].
+
+### Validating the Transition Consistency Matrix {#sec-mt-validate-matrix}
+
+1.  The user supplies a transition matrix covering all active LULC class IDs (`from_id` in rows, `to_id` in columns) as a CSV file path, CSV text/bytes, `pandas.DataFrame`, or nested dictionary.
+
+2.  The system normalizes each cell into a numerical transition weight between `0.0` and `1.0`:
+
+    -   Values greater than `0.0` (including `1`, `True`, `'yes'`, or `'allowed'`, as well as continuous prior weights such as `0.8`) indicate plausible transitions.
+    -   Values equal to `0.0` (including `0`, `False`, `'no'`, or `'forbidden'`) indicate impossible transitions.
+
+3.  The validator checks that every `(from_id, to_id)` pair is defined across the active class list and returns a standardized dictionary containing the validity flag (`valid`), any `missing_pairs`, the normalized `matrix_df`, the boolean lookup (`binary_matrix`), and the continuous weights (`weight_matrix`).
+
+    ::: callout-tip
+    ## Related Functions
+
+    `post_classification.consistency_analysis`: Main class handling transition matrix validation, cross-tabulation, and multiyear consistency correction (also lazily exported at the package top level).
+
+    `post_classification.consistency_analysis.validate_transition_matrix()`: Parses and validates a `from_id` × `to_id` transition matrix against `class_ids`, returning both binary and weighted transition structures.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    -   `validate_transition_matrix()` raises a `ValueError` if `class_ids` is empty, if a class ID is boolean, or if any cell weight is `NaN` or outside `[0.0, 1.0]`.
+    -   A `FileNotFoundError` is raised if a file path is provided for `matrix` but does not exist on disk.
+    -   Downstream cross-tabulation and correction methods raise a `ValueError` if the matrix is missing any `(from_id, to_id)` pairs.
+    :::
+
+### Cross-Tabulating Transitions and Mapping Spatial Inconsistencies {#sec-mt-cross-tabulate}
+
+1.  To inspect changes between an earlier map (`historical_map`) and a later map (`baseline_map`), the system encodes each pixel's transition as a single integer code (`past_class * multiplier + future_class`, where `multiplier` is a power of 10 scaled to the maximum class ID, at least `1000`) and computes a server-side frequency histogram within the AOI.
+
+2.  Each observed transition code is decoded back into `from_id` and `to_id`, attached to human-readable class names (`from_name`, `to_name`), converted into pixel counts and physical area (`area_m2`), and flagged with `is_consistent` based on the validated matrix.
+
+3.  Alongside the full summary table (`transitions_df`) and the subset of forbidden transitions (`inconsistent_transitions`), the system generates two spatial layers in Earth Engine:
+
+    -   `inconsistent_mask`: a self-masked binary raster (`1`) pinpointing pixels where forbidden transitions occur.
+    -   `inconsistent_code_image`: a raster preserving the encoded `from_id`/`to_id` transition code at every inconsistent pixel for visual inspection.
+
+    ::: callout-tip
+    ## Related Function
+
+    `post_classification.consistency_analysis.cross_tabulate()`: Computes server-side transition pixel counts, areas, filtered inconsistent transition tables, and spatial inconsistency masks between `past_map` and `future_map`.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `cross_tabulate()` raises a `ValueError` if `aoi` is `None` or if `consistency_matrix` is missing any required class pairs.
+    :::
+
+### Correcting Impossible Transitions Between Two Periods {#sec-mt-correct-pair}
+
+1.  When correcting a pair of consecutive maps (`historical_map` and `baseline_map`), Luma-GE first checks for per-class soft probability bands on `historical_map` (matching explicit `prob_band_map` entries, scheme-based `prob_<Class_Name>` bands, or numeric `prob_<id>` bands). When `method='auto'`, it automatically selects probability-based HMM correction if probability bands exist, or falls back to rule-based reclassification for hard maps.
+
+2.  **Primary Method: Probability-Based HMM / Viterbi Correction (`method='hmm'`)**:
+
+    In standard hard classification, only the single winning class (`argmax`) is kept at each pixel, discarding how confident the classifier was about its second- or third-best candidate. If a borderline pixel is classified as *Built-up* in 2015 (e.g., 48% *Built-up*, 45% *Bare Land*) and *Forest* in 2025, a deterministic rule has to overwrite one of the dates without knowing the pixel's spectral probabilities.
+
+    The **Hidden Markov Model (HMM)** approach [@abercrombie_improving_2016; @gong_using_2017] solves this by treating the true land cover class at each time step as an unobserved ("hidden") state and combining two sources of evidence in log-probability space for every pixel:
+
+    -   **Emission log-likelihood (classifier + spatial evidence)**: Each class's scaled Random Forest probability (`0..probability_scale`, default `100.0`) is divided by `probability_scale`, clamped to a minimum floor (`1e-6`) to avoid $\ln(0)$, and converted to its natural logarithm $\ln P_t(c_i)$. When `spatial_smoothing=True`, the system also computes the fraction of surrounding pixels in a 3×3 window (`ee.Kernel.square(1)`) belonging to each class and adds $\alpha \cdot \text{Neighborhood}_t(c_i)$ (`spatial_weight`, default `0.25`) to suppress isolated salt-and-pepper noise.
+    -   **Transition log-score (domain matrix evidence)**: Each weight $W_{i,j}$ from the validated transition matrix is converted into a log-transition score $\ln W_{i,j}$. Allowed transitions with $W_{i,j} = 1.0$ add `0.0` (no penalty), lower-weight plausible transitions ($0 < W_{i,j} < 1$) add a proportional negative offset, and forbidden transitions ($W_{i,j} = 0.0$) receive a severe negative penalty (`-1e6`) that effectively rules them out.
+
+    Depending on `anchor_reference`, the two-period HMM is solved in one of two ways:
+
+    -   **Anchored pairwise MAP inference (`anchor_reference=True`, default)**: The later reference map (`baseline_map`, typically the baseline year with the strongest training data) is held fixed. For a pixel whose fixed future class is $c_j$, the system evaluates every candidate past class $c_i$ by summing its emission score and the transition score from $c_i \rightarrow c_j$: $$\text{Score}(c_i \mid c_j) = \ln P_{\text{past}}(c_i) + \alpha \cdot \text{Neighborhood}_{\text{past}}(c_i) + \ln W_{i, j}$$ The pixel in `historical_map` is assigned the class $c_i$ that maximizes this sum. If the pixel's original past class already forms an allowed transition into $c_j$, it remains unchanged; if the original transition is forbidden (penalized by `-1e6`), the pixel shifts to the **next most probable past class** that is allowed to transition into $c_j$. As a safeguard, if a future class $c_j$ has zero allowed incoming transitions in the matrix, the pixel retains $c_j$.
+    -   **Joint 2-step Viterbi decoding (`anchor_reference=False`)**: Neither map is held fixed. Both `historical_map` and `baseline_map` must provide soft probability bands, and the system searches across all $(c_i, c_j)$ pairs to maximize $\text{Emission}_{\text{past}}(c_i) + \ln W_{i,j} + \text{Emission}_{\text{future}}(c_j)$, allowing a high-confidence past pixel to correct an uncertain future pixel when needed.
+    -   **Optional manual rule overrides**: If explicit user `rules` (`{(from_id, to_id): target_id}` or `'from->to': target_id`) are also supplied, they are applied after HMM decoding on any pixel whose original `(past, future)` pair matches a rule [@hermosilla_disturbance_2018].
+
+3.  **Secondary Method — Rule-Based Reclassification (`method='reclassify'`)**:
+
+    -   Operates directly on discrete `'classification'` bands without requiring soft probabilities.
+    -   Pixels matching explicit `rules` are remapped to their specified `target_id`.
+    -   Remaining forbidden transitions (optionally restricted to `selected_transitions`) are either snapped to the later period's class (`unmatched_policy='to_future'`, default) or left unchanged (`unmatched_policy='keep'`).
+
+4.  When `compute_stats=True` and `aoi` is provided, the system summarizes the correction in Earth Engine by counting how many pixels changed class (`corrected_pixel_count`) and how many forbidden transition pixels remain (`remaining_inconsistent_count`).
+
+    ::: callout-tip
+    ## Related Functions
+
+    `post_classification.consistency_analysis.correct_inconsistencies()`: Resolves impossible transitions between `past_map` and `future_map` via anchored HMM, joint 2-step Viterbi, or rule-based reclassification, and returns the corrected map(s) and pixel change counts.
+
+    `post_classification.consistency_analysis._emission_log_probs()`: Converts scaled per-class probability bands into log-likelihood bands and optionally blends 3×3 neighborhood class proportions.
+
+    `post_classification.consistency_analysis._log_transition_matrix()`: Converts the `from_id` × `to_id` weight matrix into log-transition scores with `-1e6` penalty on forbidden transitions.
+
+    `post_classification.consistency_analysis._run_hmm_anchored_pair()`: Executes transition-constrained Maximum A Posteriori (MAP) inference on `past_map` while holding `future_map` fixed.
+
+    `post_classification.consistency_analysis._run_rule_reclassify_pair()`: Applies deterministic rule-based reclassification and `unmatched_policy` handling to discrete `past_map` and `future_map` bands.
+
+    `post_classification.consistency_analysis._apply_rules_override()`: Applies explicit `(from_id, to_id) -> target_id` overrides onto the decoded classification image.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `correct_inconsistencies()` raises a `ValueError` if:
+
+    -   `method` is not `'auto'`, `'hmm'`, or `'reclassify'`.
+    -   `method='hmm'` is explicitly requested when `past_map` lacks soft probability bands.
+    -   `anchor_reference=False` is used in HMM mode when `future_map` lacks soft probability bands.
+    -   `unmatched_policy` is not `'to_future'` or `'keep'`, or a key in `rules` is not a `(from_id, to_id)` tuple or `'from->to'` / `'from,to'` string.
+    :::
+
+### Propagating Correction Across a Multiyear Sequence {#sec-mt-correct-sequence}
+
+1.  For timelines with two or more chronologically ordered maps (`period_order`, from oldest $t_0$ to newest $t_{T-1}$), the system propagates consistency constraints across the entire sequence using one of two strategies:
+
+    -   **Anchored backward cascade (`anchor_reference=True`, default)**: The most recent map (`period_order[-1]`) is held fixed as the baseline anchor, and the system steps backward through each adjacent pair ($t_{T-2} \rightarrow t_{T-3} \rightarrow \dots \rightarrow t_0$). At each step, the newly corrected map for period $t + 1$ becomes the fixed future anchor used to correct period $t$. This guarantees that earlier historical maps remain consistent with the baseline map and with every intermediate period.
+    -   **Joint** $N$-period Viterbi decoding (`anchor_reference=False`): When soft probability bands are present on every period in `period_order`, the system runs the dynamic-programming **Viterbi algorithm** across all $T$ periods simultaneously to find the single most probable end-to-end class trajectory $(c_0, c_1, \dots, c_{T-1})$ at each pixel in two passes:
+        1.  **Forward pass (accumulating path scores and backpointers)**: Starting at $t = 0$ with $V_0(c_i) = \text{Emission}_0(c_i)$, the algorithm steps chronologically from $t = 1$ to $T - 1$. For each candidate class $c_j$ at period $t$, it computes the best cumulative log-score reachable from any predecessor class $c_i$ at period $t - 1$: $$V_t(c_j) = \text{Emission}_t(c_j) + \max_{c_i} \bigl( V_{t-1}(c_i) + \ln W_{i, j} \bigr)$$ At each step $t$, it also stores a multi-band **backpointer image** recording which predecessor class $c_i$ achieved that maximum score for each state $c_j$.
+        2.  **Backward pass (backtracing the winning sequence)**: At the final period $T - 1$, the algorithm selects the class index with the highest total score $\arg\max_{c_j} V_{T-1}(c_j)$ and follows the stored backpointer bands backward from $t = T - 2$ down to $0$ to reconstruct the globally optimal class for every period (followed by any explicit rule overrides from newest to oldest). Unlike backward cascading, joint Viterbi allows strong classifier confidence in earlier and later periods to jointly correct an uncertain or cloudy intermediate period.
+
+2.  The method returns `corrected_maps` ordered by `period_order`, the effective `method_used` (`'hmm'`, `'reclassify'`, `'mixed'`, or `'hmm_joint_viterbi'`), and per-pair correction summaries (`pair_summaries`).
+
+    ::: callout-tip
+    ## Related Functions
+
+    `post_classification.consistency_analysis.correct_multitemporal_sequence()`: Applies anchored backward pairwise correction or joint $N$-period Viterbi decoding across all periods in `period_order`.
+
+    `post_classification.consistency_analysis._run_viterbi_sequence()`: Executes the forward cumulative-score pass and backward backpointer trace across an ordered sequence of soft probability maps.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `correct_multitemporal_sequence()` raises a `ValueError` if `period_order` contains fewer than 2 periods, if any period label in `period_order` is missing from `maps_by_period`, or if `method='hmm'` with `anchor_reference=False` is missing probability bands on any period.
+    :::
+
+### Comparing Accuracy Before and After Consistency Correction {#sec-mt-compare-accuracy}
+
+1.  When independent validation data is available for a corrected period, the thematic accuracy dictionary from the uncorrected map (`raw_results`) can be compared against the thematic accuracy dictionary from the consistency-corrected map (`corrected_results`).
+
+2.  The comparison reports before-and-after Overall Accuracy (`oa_raw`, `oa_corrected`, `oa_delta`), Kappa coefficient (`kappa_raw`, `kappa_corrected`, `kappa_delta`), total and correctly classified validation sample counts (`n_total`, `n_correct_raw`, `n_correct_corrected`), and per-class F1 score changes (`per_class_f1_delta`).
+
+    ::: callout-tip
+    ## Related Function
+
+    `accuracy.thematic_accuracy.compare_accuracy()`: Computes Overall Accuracy, Kappa, sample count, and per-class F1 deltas between raw and post-classification corrected accuracy assessment results.
+    :::
+
+    ::: callout-important
+    ## Error Handling Notification
+
+    `compare_accuracy()` raises a `ValueError` if an `'error'` key is present in either `raw_results` or `corrected_results`.
+    :::
+
+# References {.unnumbered}
