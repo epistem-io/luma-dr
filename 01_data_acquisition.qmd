@@ -2,7 +2,7 @@
 
 # Module Overview {.unnumbered}
 
-The output of this module is near cloud-free satellite imagery that corresponds to the user-defined Area of Interest (AOI), which is essential for generating accurate and reliable land use and land cover (LULC) datasets. This module emphasizes the generation of pre-processed and corrected satellite imagery, supporting Landsat 1–9 and Sentinel-2. The pre-processing workflows incorporates cloud masking, band and value standardization, radiometric and topographic corrections (cross-sensor harmonization, BRDF c-factor normalization, and SCSc terrain correction), single-period compositing, and multitemporal harmonized compositing (CDF histogram matching, Pseudo-Invariant Feature normalization, and optional LandTrendr Fitted-to-Vertex temporal segmentation for @sec-module-9).
+The output of this module is near cloud-free satellite imagery that corresponds to the user-defined Area of Interest (AOI), which is essential for generating accurate and reliable land use and land cover (LULC) datasets. This module emphasizes the generation of pre-processed and corrected satellite imagery, supporting Landsat 1–9 and Sentinel-2. The pre-processing workflows incorporates cloud masking, band and value standardization, radiometric and topographic corrections (cross-sensor harmonization, BRDF c-factor normalization, and SCSc terrain correction), single-period compositing, and multitemporal harmonized compositing (Pseudo-Invariant Feature normalization, and optional LandTrendr temporal segmentation for @sec-module-9).
 
 # Input {.unnumbered}
 
@@ -180,27 +180,27 @@ In addition to user define upload the system supports the selection of AOI from 
 
     -   For Sentinel-2 imagery, cloud masking is implemented using Cloud Score+ quality assessment processor. This approach use weakly deep learning approach to grade the quality of individual image pixels and assign per-pixel quality assessment scores. This masking approach is conducted using link collection function in GEE, since Cloud Score+ collection have the same id and `system:index` properties as the individual Sentinel-2 image collection. Cloud Score+ produce more accurate cloud masking compared to other cloud masking approach such as s2cloudless and QA60. Methodological description of Cloud Score+ can be found in @pasquarella_all_2023.
 
-    ::: callout-tip \## Related Functions
+    ::: callout-note
+    **Related Function**
 
     `data_acquisition.Reflectance_Data.mask_landsat_sr()`: Mask clouds, shadows and cirrus for Landsat Collection 2 SR using QA_PIXEL band with confidence threshold
 
-    `data_acquisition.Reflectance_Data.mask_s2_clouds()`: Mask cloudy, hazy, and cirrus-affected pixels in a Sentinel-2 image using Cloud Score+ algorithm :::
+    `data_acquisition.Reflectance_Data.mask_s2_clouds()`: Mask cloudy, hazy, and cirrus-affected pixels in a Sentinel-2 image using Cloud Score+ algorithm
+    :::
 
     -   For Landsat imagery, value scaling is implemented to convert the raw digital numbers (DNs) into physically meaningful surface reflectance values. A scale factor 0.0000275 and offset -0.2 are applied, as defined in the Landsat Collection 2 Surface Reflectance metadata. This conversion standardize the reflectance values to a range of approximately 0 to 1, enabling accurate comparison and analysis across different scenes and sensors.
+
+    -   The spectral band is standardized according to the semantic names of the band itself. The common naming convention shared across the Luma-GE pipeline, enabling downstream modules to reference bands by semantic name rather than sensor specific identifiers.
 
         ::: callout-tip
         ## Related Functions
 
         `data_acquisition.Reflectance_Data.apply_scale_factors()`: to apply Landsat collection 2 scaling factors using the following formula: Digital Number (DN) \* scale_factor + offset. The scale factor will only be applied to optical bands.
+
+        `data_acquisition.Reflectance_Data.rename_landsat_bands()`: to standardize Landsat Surface Reflectance (SR) band names based on sensor type. From 'SR_B*' or 'B*' to 'NIR', 'GREEN', etc.
+
+        `data_acquisition.Reflectance_Data.rename_s2_bands()`: Rename Sentinel 2 SR bands to standardized semantic names (i.e B5 to RED_EDGE1)
         :::
-
-    -   The spectral band is standardized according to the semantic names of the band itself. The common naming convention shared across the Luma-GE pipeline, enabling downstream modules to reference bands by semantic name rather than sensor specific identifiers.
-
-    ::: callout-tip \## Related Functions
-
-    `data_acquisition.Reflectance_Data.rename_landsat_bands()`: to standardize Landsat Surface Reflectance (SR) band names based on sensor type. From 'SR_B*' or 'B*' to 'NIR', 'GREEN', etc.
-
-    `data_acquisition.Reflectance_Data.rename_s2_bands()`: Rename Sentinel 2 SR bands to standardized semantic names (i.e B5 to RED_EDGE1) :::
 
 4.  The system then use the same parameter in `optical_data` and use it to search collection 2 TOA data and (except for Landsat 1-3) select the thermal band. The selected thermal band is then stacked with multi-spectral band from SR data. Since band 11, contain larger calibration uncertainty, only band 10 is used. No additional pre-processing is conducted for thermal band since digital number value alone is considered satisfactory for discriminating land cover features.
 

@@ -2,7 +2,7 @@
 
 # Module Overview {.unnumbered}
 
-This module assesses the spectral and feature-space separability of LULC classes using training sample data and either spectral reflectance value (@sec-module-1) or selected predictor stacks (@sec-module-5). Pairwise class separability can be quantified using parametric metrics: **Transformed Divergence (TD)** (default) or **Jeffries–Matusita (JM)** distance. Meanwhile the non-parametric **Silhouette Score** isuse to quantified separability when predictor stacks is chosen**.**
+This module assesses the spectral and feature-space separability of LULC classes using training sample data and either spectral reflectance value (@sec-module-1) or selected predictor stacks (@sec-module-5). To quantified pairwise spectral separability, Luma-GE supports two widely use metrics, namely **Transformed Divergence (TD)** (default) and **Jeffries–Matusita (JM)** distance. **Silhouette Score** is use to quantified separability when spectral reflectance band is combine with various predictors.
 
 To diagnose high-dimensional feature spaces and compare candidate predictor subsets (for example, optical bands only versus full predictor stacks or RFECV-selected subsets), the module also provides predictor-set comparison, utilizing **Principal Component Analysis (PCA)** with biplot feature loadings and **t-SNE (t-distributed Stochastic Neighbor Embedding)**. For multitemporal workflow, multitemporal separability analysis across multiyear mapping periods (@sec-module-9) is also supported.
 
@@ -129,7 +129,7 @@ This sub-step does not involve any operations within the Luma Geospatial Engine.
 
     -   **Transformed Divergence (`'TD'`, default)**: Parametric metric in $[0, 2]$ based on class mean vectors and regularized covariance matrices ($10^{-6} I$ regularization with pseudo-inverse fallback).
     -   **Jeffries–Matusita distance (`'JM'`)**: Parametric metric in $[0, 2]$ derived from the Bhattacharyya distance between class distributions.
-    -   **Silhouette Score (`'SILHOUETTE'`)**: Non-parametric metric in $[-1, +1]$ computed on standardized features (`StandardScaler`) for every 2-class pair without Gaussian assumptions or covariance inversion.
+    -   **Silhouette Score (`'SILHOUETTE'`)**: Non-parametric metric in $[-1, +1]$ computed on standardized features (`StandardScaler`) for every 2-class pair without Gaussian assumptions or covariance inversion. Further reading for silhouette analysis computation logic can be found in @Clabaut_2026 and @Rousseeuw_1987
 
 2.  The system formats the pairwise separability matrix into a deduplicated DataFrame sorted from lowest to highest separability, attaches human-readable class names and interpretation labels, and summarizes the count of Good, Weak/Marginal, and Poor class pairs:
 
