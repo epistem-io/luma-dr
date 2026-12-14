@@ -37,7 +37,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
 <link href="./interface_identify_change.html" rel="next">
-<link href="./placeholders/module08_placeholder.html" rel="prev">
+<link href="./09_multitemporal.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -188,7 +188,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./03_sample_data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -200,13 +200,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05_predictor.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06_classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,6 +219,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./placeholders/module08_placeholder.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_multitemporal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></a>
   </div>
 </li>
       </ul>
@@ -590,7 +596,7 @@ ul.task-list li input[type="checkbox"] {
 <ol type="1">
 <li><p>(Interface) The system adjusts default satellite imagery source and other options according to time period input in <a href="#sec-map-generation-time-period" class="quarto-xref"><span>Step 1.2: Time Period</span></a>.</p>
 <p><strong>Input from User:</strong> A selected year or date range in <a href="#sec-map-generation-time-period" class="quarto-xref"><span>Step 1.2: Time Period</span></a>.</p>
-<p><strong>Outcome:</strong> The most recent available satellite imagery source is chosen as default, with the other options available in the drop down list.</p></li>
+<p><strong>Outcome:</strong> The most recent available satellite imagery source is chosen as default (except for Landsat 7 due to a SLC failure), with the other options available in the drop down list.</p></li>
 <li><p>(Interface) The system provides satellite imagery input fields.</p>
 <p><strong>Input from User:</strong> The user clicks “Change input” button.</p>
 <p><strong>Outcome:</strong> The system replaces summary box with input fields:</p>
@@ -741,7 +747,7 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Outcome:</strong></p>
 <ul>
 <li>All added classes are displayed in the class recorded table for preview</li>
-<li>Upload Classes option still available; if clicked, continue to <a href="#sec-map-generation-upload-classes" class="quarto-xref"><span>Step 2.a.b: Upload Classes</span></a> Process 1</li>
+<li>Upload Classes option still available; if clicked, continue to <a href="interface_identify_change.html#sec-map-generation-upload-classes" class="quarto-xref"><span>Step 2.a.b: Upload Classes</span></a> Process 1</li>
 <li>Confirm LULC Class enabled; once clicked, all inputs are locked and a summary table is previewed, along with three options:
 <ul>
 <li>“Edit” (pencil icon); continue to Process 5.</li>
@@ -1150,7 +1156,7 @@ ul.task-list li input[type="checkbox"] {
 <li>Delete the uploaded file; all input in <a href="#sec-map-generation-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a> is deleted and continue to the beginning of <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</li>
 <li>On Screen Sampling:
 <ul>
-<li>Single Point Input; continue to <a href="#sec-map-generation-single-point" class="quarto-xref"><span>Step 3.b.a.a: Single Point Input</span></a>.</li>
+<li>Single Point Input; continue to <a href="interface_identify_change.html#sec-map-generation-single-point" class="quarto-xref"><span>Step 3.b.a.a: Single Point Input</span></a>.</li>
 <li>Bulk Point Input; continue to <a href="#sec-map-generation-bulk-point" class="quarto-xref"><span>Step 3.b.a.b: Bulk Point Input</span></a>.</li>
 </ul></li>
 <li>Next; continue to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</li>
@@ -1201,7 +1207,7 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Outcome:</strong> The system returns progress and list of optimized selection.</p></li>
 <li><p>(Interface) The system retrieves progress, available predictors, and optimized predictor selection.</p>
 <p><strong>Input from GE:</strong> Progress and list of optimized predictor selection.</p>
-<p><strong>Outcome:</strong> The system presents available predictors as predictor options, with optimized predictor selection as pre-selected predictors for the user.</p></li>
+<p><strong>Outcome:</strong> The system presents available predictors as predictor options, with optimized predictor selection as pre-selected predictors for the user in the collapsed predictor categories.</p></li>
 <li><p>(Interface) The system requests selected predictor to the geospatial engine.</p>
 <p><strong>Input from User:</strong> The user further selects predictor, either following recommended/pre-selections or adding/removing certain predictors.</p>
 <p><strong>Outcome:</strong> Continue to Process 6.</p></li>
@@ -1226,32 +1232,31 @@ ul.task-list li input[type="checkbox"] {
 <section id="step-4.1.c-predictor-selection-quality" class="level3">
 <h3 class="anchored" data-anchor-id="step-4.1.c-predictor-selection-quality">Step 4.1.c: Predictor Selection Quality</h3>
 <p><strong>Overview</strong></p>
-<p>The user is prompted to run the second separability analysis with the selected predictors as additional information from previous separability analysis ran in <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p>
+<p>The user is prompted to run the separability analysis with the selected predictors as additional information to get the training data quality overview with and without predictors.</p>
 <p><strong>Prerequisite to Occurring</strong></p>
 <ol type="1">
 <li>The user selected predictors in <a href="#sec-map-generation-predictors" class="quarto-xref"><span>Step 4.1: Predictor Selection</span></a>.</li>
 </ol>
 <p><strong>User Input to Interface</strong></p>
 <ol type="1">
-<li><p>The user clicks Predictor Selection Quality.</p></li>
-<li><p>The user has ran the first separability analysis in <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+<li>The user clicks Predictor Selection Quality.</li>
 </ol>
 <p><strong>Process</strong></p>
 <ol type="1">
-<li><p>(Interface) The system shows the first separability result on the left column, with a “Re-check score” button on the right column.</p>
+<li><p>(Interface) The system shows the result of separability analysis without predictor on the top panel, with a “Check score” button on the bottom panel for running the separability analysis with predictors.</p>
 <p><strong>Input from User:</strong> The user clicks ”Predictor Selection Quality”.</p>
-<p><strong>Outcome:</strong> The “Check score” button enabled on the right column for running the second separability analysis.</p></li>
+<p><strong>Outcome:</strong> The “Check score” button enabled on the bottom panel.</p></li>
 <li><p>(Interface) The system requests execution of separability analysis for predictor selection.</p>
-<p><strong>Input from User:</strong> The user clicks “Re-check score”.</p>
+<p><strong>Input from User:</strong> The user clicks “Check score”.</p>
 <p><strong>Outcome:</strong> Continue to Process 3.</p></li>
-<li><p>(GE) The system conducts the second separability analysis with predictor selection as additional information from previous separability analysis.</p>
+<li><p>(GE) The system conducts the separability analysis with predictor selection as additional information from previous separability analysis with functions in <a href="04_sample_data_quality.html#sec-initialize-separability-analysis" class="quarto-xref"><span>Initialize the Separability Analysis</span></a>.</p>
 <p><strong>Input from Interface:</strong> Additional predictor selections.</p>
 <p><strong>Outcome:</strong> The system returns the separability result.</p></li>
 <li><p>(Interface) The system displays result of separability analysis according to visualization requirement.</p>
 <p><strong>Input from GE:</strong> The separability analysis result.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
-<li><p>The separability analysis result is displayed on the right column.</p></li>
+<li><p>The separability analysis result is displayed on the bottom panel.</p></li>
 <li><p>The system asks the user if they are satisfied with the separability result. Two buttons appear:</p>
 <ul>
 <li><p>”Yes, continue”; continue to Process 5.</p></li>
@@ -1264,14 +1269,10 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li><p>The summary of predictor selection quality are shown in a pink box.</p></li>
 <li><p>The tick box next to Predictor Selection turned into a green tick, the user is allowed to continue to <a href="#sec-map-generation-model-training" class="quarto-xref"><span>Step 4.3: Classification Model Training</span></a>.</p></li>
-<li><p>“Download predictors” button appear; if clicked, continue to Process 7.</p></li>
 </ul></li>
 <li><p>(Interface) The system redirected the user to return to the selection of predictors.</p>
 <p><strong>Input from User:</strong> The user clicks “Not satisfied “No, try other predictors”.</p>
 <p><strong>Outcome:</strong> Continue to <a href="#sec-map-generation-default-predictors" class="quarto-xref"><span>Step 4.1.a: Default Predictors</span></a> Process 5, with the previous predictors selected and separability result shown on top of the panel in a pink box.</p></li>
-<li><p>(Interface) The system delivers predictors to the user’s local device.</p>
-<p><strong>Input from User:</strong> The user clicks “Download predictors”.</p>
-<p><strong>Outcome:</strong> A <code>.tiff</code> file containing the predictors is downloaded to the user’s local device.</p></li>
 </ol>
 </section>
 </section>
@@ -1305,7 +1306,7 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Outcome:</strong> The Summary of LULC List Parameters shows the predictors selected and Random Forest Variable in a pink box. Two buttons appear:</p>
 <ul>
 <li>“Change Input”; continue to Process 5.</li>
-<li>“Next”; continue to <a href="#sec-map-generation-confirm-to-generate" class="quarto-xref"><span>Step 4.4: Confirm to Generate Map</span></a>.</li>
+<li>“Next”; continue to Process 7.</li>
 </ul></li>
 <li><p>(Interface) “Edit” (pencil icon) appears next to each parameter.</p>
 <p><strong>Input from User:</strong> The user clicks on “Change Input”.</p>
@@ -1314,12 +1315,21 @@ ul.task-list li input[type="checkbox"] {
 <li>“Change Input”; all inputs being reset and back to the beginning of <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</li>
 <li>“Discard Changes”; stay in Process 5 with “Cancel Change” button activated.</li>
 </ul></li>
-<li><p>(Interface) The system generates map with all input from <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p>
-<p><strong>Input from User:</strong> The user clicks on “Next” button.</p>
-<p><strong>Outcome:</strong> A pop up window appears with User’s Input Summary and Summary of LULC Class Compositions in pink boxes, with a “Generate Map” button. Continue to <a href="#sec-map-generation-final" class="quarto-xref"><span>Step 5: Map Generation</span></a>.</p></li>
 <li><p>(Interface) The system saves all input.</p>
 <p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
 <p><strong>Outcome:</strong> The panel of <a href="#sec-map-generation-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a> Sample Data Summary is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p></li>
+<li><p>(Interface) The system shows the summary input of Step 4.</p>
+<p><strong>Input from User:</strong> The user clicks on “Next” button.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>A pink box appears, showing the summary of Step 4 including the predictors selected, the score and notes of the separability analysis, random forest variable, and training/testing data split.</p></li>
+<li><p>“Download predictors” button is enabled on the predictors summary section; if clicked, continue to Process 8.</p></li>
+<li><p>“Edit” button appears; if clicked, pencil icons appear next to each section so the user is able to edit whichever section in Step 4.</p></li>
+<li><p>“Next” button appears; if clicked, continue to <a href="#sec-map-generation-confirm-to-generate" class="quarto-xref"><span>Step 4.4: Confirm to Generate Map</span></a>.</p></li>
+</ul></li>
+<li><p>(Interface) The system delivers predictors to the user’s local device.</p>
+<p><strong>Input from User:</strong> The user clicks “Download predictors”.</p>
+<p><strong>Outcome:</strong> A <code>.tiff</code> file containing the predictors is downloaded to the user’s local device.</p></li>
 </ol>
 <p><img src="images/luma-int-screenshot/Step-4-3-classification-model-training.png" class="img-fluid"></p>
 </section>
@@ -1369,7 +1379,7 @@ ul.task-list li input[type="checkbox"] {
 <li><p>(Interface) The system requests to run map generation processes.</p>
 <p><strong>Input from User:</strong> The user clicks “Generate map”.</p>
 <p><strong>Outcome:</strong> Continue to Process 2.</p></li>
-<li><p>(GE) The system runs functions in <a href="06_classification.html" class="quarto-xref"><span>6&nbsp; LULC Map Generation</span></a>.</p>
+<li><p>(GE) The system runs functions in <a href="06_classification.html" class="quarto-xref"><span>6&nbsp; Land Use Land Cover Classification</span></a>.</p>
 <p><strong>Input from Interface:</strong> All user’s input from <a href="#sec-map-generation-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> to <a href="#sec-map-generation-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</p>
 <p><strong>Outcome:</strong></p>
 <ul>
@@ -2116,8 +2126,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./placeholders/module08_placeholder.html" class="pagination-link" aria-label="Post Classification Analysis">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span>
+      <a href="./09_multitemporal.html" class="pagination-link" aria-label="Multiyear Land Use Land Cover Mapping">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

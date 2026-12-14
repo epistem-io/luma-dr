@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>3&nbsp; Sample Data Generation – Luma Development Reference</title>
+<title>3&nbsp; Sample Data Generation and Management – Luma Development Reference</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -89,7 +89,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./03_sample_data.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./03_sample_data.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -188,7 +188,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./03_sample_data.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -200,13 +200,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05_predictor.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06_classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,6 +219,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./placeholders/module08_placeholder.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_multitemporal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></a>
   </div>
 </li>
       </ul>
@@ -268,9 +274,10 @@ ul.task-list li input[type="checkbox"] {
   <ul class="collapse">
   <li><a href="#sec-verify-sample-data" id="toc-sec-verify-sample-data" class="nav-link" data-scroll-target="#sec-verify-sample-data"><span class="header-section-number">3.1.1</span> Verifying Sample Data from User’s Input</a></li>
   </ul></li>
-  <li><a href="#user-use-default-classification-scheme" id="toc-user-use-default-classification-scheme" class="nav-link" data-scroll-target="#user-use-default-classification-scheme"><span class="header-section-number">3.2</span> User Use Default Classification Scheme</a>
+  <li><a href="#sec-multitemporal-sample-data" id="toc-sec-multitemporal-sample-data" class="nav-link" data-scroll-target="#sec-multitemporal-sample-data"><span class="header-section-number">3.2</span> Multitemporal Training Data Handling and Mode Routing</a></li>
+  <li><a href="#user-use-default-classification-scheme" id="toc-user-use-default-classification-scheme" class="nav-link" data-scroll-target="#user-use-default-classification-scheme"><span class="header-section-number">3.3</span> User Use Default Classification Scheme</a>
   <ul class="collapse">
-  <li><a href="#sec-produce-prob-maps" id="toc-sec-produce-prob-maps" class="nav-link" data-scroll-target="#sec-produce-prob-maps"><span class="header-section-number">3.2.1</span> Probability map generation using modular mapping approach</a></li>
+  <li><a href="#sec-produce-prob-maps" id="toc-sec-produce-prob-maps" class="nav-link" data-scroll-target="#sec-produce-prob-maps"><span class="header-section-number">3.3.1</span> Probability map generation using modular mapping approach</a></li>
   </ul></li>
   </ul></li>
   </ul>
@@ -279,9 +286,9 @@ ul.task-list li input[type="checkbox"] {
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./03_sample_data.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./03_sample_data.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span id="sec-module-3" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span></h1>
+<h1 class="title"><span id="sec-module-3" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></h1>
 </div>
 
 
@@ -300,7 +307,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="module-overview" class="level1 unnumbered">
 <h1 class="unnumbered">Module Overview</h1>
-<p>To be developed.</p>
+<p>This module manages training sample data for supervised LULC classification across both single-period (<a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a>) and multiyear (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>) workflows. It loads user-supplied training samples from local shapefiles, GeoDataFrames, or Google Earth Engine <code>FeatureCollection</code> assets; standardizes coordinate reference systems (<code>EPSG:4326</code>); filters samples spatially to the Area of Interest (<a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a>); validates class labels against the classification scheme (<a href="02_classification_scheme.html" class="quarto-xref"><span>Chapter 2</span></a>); checks per-class sample sufficiency; and supports stratified train/validation splitting. For multiyear workflows, it also validates <code>1</code>-or-<code>N</code> per-period training datasets and automatically routes downstream modules into either <strong>Model Transfer</strong> or <strong>Batch</strong> mode.</p>
 </section>
 <section id="input" class="level1 unnumbered">
 <h1 class="unnumbered">Input</h1>
@@ -321,34 +328,44 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>User’s sample data</td>
 <td>User’s Input</td>
-<td></td>
+<td>Single-period or per-period training datasets (<code>.shp</code> file path, Earth Engine asset ID <code>users/</code> or <code>projects/</code>, <code>GeoDataFrame</code>, or <code>ee.FeatureCollection</code>)</td>
 </tr>
 <tr class="even">
+<td>Multitemporal training options</td>
+<td>User’s Input</td>
+<td>Optional <code>period_order</code>, <code>reference_period</code> (default <code>'baseline'</code>), <code>class_field</code>, <code>use_class_ids=True</code>, and <code>min_samples=20</code> when validating training data across <code>N &gt;= 2</code> periods (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>)</td>
+</tr>
+<tr class="odd">
 <td>Default sample data</td>
 <td>System’s Input</td>
 <td>RESTORE+ sample data</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>LULC classification class table</td>
 <td>Input from Other Modules</td>
-<td>Output from Module 2</td>
-</tr>
-<tr class="even">
-<td>AOI</td>
-<td>Input from Other Modules</td>
-<td>Output from Module 1</td>
+<td>Output from <a href="02_classification_scheme.html" class="quarto-xref"><span>Chapter 2</span></a></td>
 </tr>
 <tr class="odd">
+<td>AOI</td>
+<td>Input from Other Modules</td>
+<td>Output from <a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a></td>
+</tr>
+<tr class="even">
 <td>Near-cloud free satellite imagery</td>
 <td>Input from Other Modules</td>
-<td>Output from Module 1</td>
+<td>Output from <a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a></td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="output" class="level1 unnumbered">
 <h1 class="unnumbered">Output</h1>
-<p>Statistical analyses of the sample data.</p>
+<ol type="1">
+<li>Validated, CRS-standardized (<code>EPSG:4326</code>), AOI-filtered training dataset(s) and validation report (<code>total_points</code>, <code>valid_points</code>, <code>points_after_class_filter</code>, <code>invalid_classes</code>, <code>insufficient_samples</code>, and <code>warnings</code>).</li>
+<li>Per-class sample summary and sufficiency tables (<code>summary_df</code>, <code>total_samples</code>, and <code>insufficient_df</code>).</li>
+<li>Stratified training and validation partitions (when splitting via <code>SplitTrainData.SplitProcess()</code>).</li>
+<li>Multitemporal training payload (<code>mode</code>, <code>reference_period</code>, <code>period_order</code>, <code>provided_periods</code>, <code>training_by_period</code>, and <code>validation_summary</code>) routing downstream modules into <code>'model_transfer'</code> or <code>'batch'</code> mode (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>).</li>
+</ol>
 </section>
 <section id="process" class="level1 unnumbered">
 <h1 class="unnumbered">Process</h1>
@@ -359,10 +376,10 @@ ul.task-list li input[type="checkbox"] {
 <li><p>Once the input format data is validated, the system runs <a href="#sec-verify-sample-data" class="quarto-xref"><span>Section 3.1.1</span></a></p></li>
 <li><p>The system loads the sample data after verifying the upload</p>
 <ul>
-<li>Check the initial sample count and conduct sample filtering based on its geometry, making sure all of the sample is located inside the area of interest</li>
-<li>Handle a large dataset by stratified sampling so that the sample does not exceed 5000 features, and maintain class distribution representation</li>
-<li>Convert the shapefile into a geodataframe</li>
-<li>Updates the class field identifier in the training data dictionary.</li>
+<li>Check the initial sample count and conduct sample filtering based on its geometry, making sure all of the sample is located inside the area of interest. If AOI filtering yields zero features inside the AOI, an empty GeoDataFrame is returned with a <code>'No training data found in AOI'</code> warning rather than falling back to unfiltered samples.</li>
+<li>Handle large Earth Engine asset datasets (<code>&gt; 6000</code> features) by stratified sampling (targeting up to 5000 features) to maintain class distribution representation.</li>
+<li>Convert the shapefile or Earth Engine asset into a GeoDataFrame in <code>EPSG:4326</code> (automatically reprojecting non-<code>EPSG:4326</code> shapefiles or assuming <code>EPSG:4326</code> with a warning when CRS metadata is missing).</li>
+<li>Updates the class field identifier in the training data dictionary, with an optional <code>raise_on_error=False</code> flag (enabled in <code>LoadMultitemporalTrainData()</code> for strict multiyear validation).</li>
 </ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -374,7 +391,8 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>sample_data.SyncTrainData.LoadTrainData():</code> to load the sample data into the system by conducting several checks</p>
+<p><code>sample_data.SyncTrainData.LoadTrainData()</code>: Loads training sample data from an Earth Engine asset or local shapefile, applies AOI filtering and CRS normalization, and returns the standardized training dictionary and validation report.</p>
+<p><code>sample_data.SplitTrainData.SplitProcess()</code>: Splits training data into stratified training and validation partitions (default <code>TrainSplitPct=0.7</code>), automatically falling back to an unstratified split with a warning if the class column contains missing values, fewer than 2 classes, or a class with fewer than 2 samples.</p>
 </div>
 </div></li>
 </ol>
@@ -388,7 +406,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The main issue is that the original stratified sampling algorithm made sequential&nbsp;<code>.getInfo()</code>&nbsp;calls for each class label when calculating class sizes and extracting features, which could cause browser crashes or exceed Earth Engine quotas when processing large datasets (5000+ features). The improved implementation consolidates all server-side computations into a single aggregated request, keeping all operations on the server side until the final&nbsp;<code>.getInfo()</code>&nbsp;call, thus avoiding excessive client-server communication and quota limitations.</p>
+<p>The original stratified sampling algorithm made sequential&nbsp;<code>.getInfo()</code>&nbsp;calls for each class label when calculating class sizes and extracting features, which could cause browser crashes or exceed Earth Engine quotas when processing large datasets (5000+ features). The improved implementation consolidates all server-side computations into a single aggregated request, keeping all operations on the server side until the final&nbsp;<code>.getInfo()</code>&nbsp;call, thus avoiding excessive client-server communication and quota limitations.</p>
 </div>
 </div>
 <section id="sec-verify-sample-data" class="level3" data-number="3.1.1">
@@ -408,7 +426,7 @@ ul.task-list li input[type="checkbox"] {
 <p><code>sample_data.SyncTrainData.SetClassField():</code> Set the class name field for sample data.</p>
 </div>
 </div></li>
-<li><p>The system validates class labels in the sample dataset by filtering out class values that do not exist in the classification scheme from <a href="@sec-module-2">Module 2</a>, and updates the sample data and validation report accordingly.</p>
+<li><p>The system validates class labels in the sample dataset (supporting both <code>GeoDataFrame</code> and <code>ee.FeatureCollection</code> inputs) by filtering out class values that do not exist in the classification scheme from <a href="02_classification_scheme.html" class="quarto-xref"><span>Chapter 2</span></a>—matching against <code>landcover_df['ID']</code> when <code>use_class_ids=True</code> or <code>landcover_df['LULC_Type']</code> when <code>use_class_ids=False</code>—and updates the sample data and validation report accordingly.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -419,10 +437,10 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>sample_data.SyncTrainData.ValidClass():</code> Validate classes in sample data.</p>
+<p><code>sample_data.SyncTrainData.ValidClass():</code> Validates class labels in a <code>GeoDataFrame</code> or <code>ee.FeatureCollection</code> against the classification scheme and filters out invalid classes.</p>
 </div>
 </div></li>
-<li><p>The system checks the number of sample data for each class. The minimum required sample size per class is currently hard-coded at 20.</p>
+<li><p>The system checks the number of sample data for each class. The minimum required sample size per class defaults to <code>min_samples=20</code>.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -433,7 +451,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>sample_data.SyncTrainData.CheckSufficiency():</code> Check if there are sufficient samples per class.</p>
+<p><code>sample_data.SyncTrainData.CheckSufficiency():</code> Checks whether each class meets the minimum sample count (<code>min_samples=20</code>) and records under-represented classes in <code>insufficient_samples</code>.</p>
 </div>
 </div></li>
 <li><p>The system filters the training samples so only those that spatially overlap the AOI remain, updates validation counts, and records warnings if AOI filtering fails.</p>
@@ -447,7 +465,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>sample_data.SyncTrainData.FilterTrainAoi():</code> Check if there are sufficient samples per class.</p>
+<p><code>sample_data.SyncTrainData.FilterTrainAoi():</code> Spatially filters <code>GeoDataFrame</code> training samples against the AOI using an <code>'intersects'</code> spatial join, reprojecting CRS if needed and deduplicating multi-polygon overlaps.</p>
 </div>
 </div></li>
 <li><p>The system generates a summary table of the user’s uploaded sample data. The summary includes:</p>
@@ -468,17 +486,63 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>sample_data.SyncTrainData.TrainDataRaw():</code> Check if there are sufficient sample data per class.</p>
+<p><code>sample_data.SyncTrainData.TrainDataRaw():</code> Compiles the per-class sample summary DataFrame (<code>ID</code>, <code>LULC_class</code>, <code>Sample_Count</code>, <code>Percentage</code>), total sample count, and insufficient-class diagnostic table (<code>&lt; 20</code> samples).</p>
 </div>
 </div></li>
 </ol>
 </section>
 </section>
-<section id="user-use-default-classification-scheme" class="level2" data-number="3.2">
-<h2 data-number="3.2" class="anchored" data-anchor-id="user-use-default-classification-scheme"><span class="header-section-number">3.2</span> User Use Default Classification Scheme</h2>
+<section id="sec-multitemporal-sample-data" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="sec-multitemporal-sample-data"><span class="header-section-number">3.2</span> Multitemporal Training Data Handling and Mode Routing</h2>
+<p>For multiyear LULC workflows across <code>N &gt;= 2</code> periods (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>, <a href="09_multitemporal.html#sec-mt-training-mode" class="quarto-xref"><span>Section 9.3</span></a>), Module 3 validates per-period training sources against a shared classification scheme and automatically determines whether downstream modules run in <strong>Model Transfer</strong> or <strong>Batch</strong> mode:</p>
+<ol type="1">
+<li><p><strong>Accepted Per-Period Sources</strong>: The system accepts a <code>training_sources</code> dictionary keyed by period label (<code>period_order</code>), where each period’s entry may be a local shapefile path (<code>.shp</code>), an Earth Engine asset ID (<code>users/</code> or <code>projects/</code>), a <code>GeoDataFrame</code>, an <code>ee.FeatureCollection</code>, or <code>None</code>.</p></li>
+<li><p><strong>Automatic Workflow Mode Detection</strong>:</p>
+<ul>
+<li><strong>Model Transfer (<code>mode='model_transfer'</code>)</strong>: Selected when only <code>reference_period</code> (default <code>'baseline'</code>) contains non-empty training data.</li>
+<li><strong>Batch (<code>mode='batch'</code>)</strong>: Selected when every period in <code>period_order</code> contains non-empty training data.</li>
+</ul></li>
+<li><p><strong>Per-Period Standardization and Validation</strong>: For each provided period, the system loads the source (invoking <code>LoadTrainData()</code> with <code>raise_on_error=True</code> for file/asset paths), normalizes <code>GeoDataFrame</code> CRS to <code>EPSG:4326</code>, resolves <code>class_field</code> (auto-detecting <code>'class_id'</code> or <code>'kelas'</code> for GeoDataFrames, or <code>'class_id'</code>, <code>'ID_Kelas'</code>, <code>'kelas'</code>, <code>'ID'</code> for <code>ee.FeatureCollection</code>), filters samples to the AOI (<code>filterBounds()</code> for <code>ee.FeatureCollection</code>, <code>FilterTrainAoi()</code> for <code>GeoDataFrame</code>), validates labels against <code>landcover_df</code> via <code>ValidClass(use_class_ids=use_class_ids)</code>, and flags classes below <code>min_samples</code> (default <code>20</code>, via <code>CheckSufficiency()</code> for GeoDataFrames or server-side <code>aggregate_histogram()</code> for <code>ee.FeatureCollection</code>).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>sample_data.SyncTrainData.LoadMultitemporalTrainData()</code>: Loads and validates <code>1</code>-or-<code>N</code> per-period training datasets against <code>landcover_df</code> and <code>aoi_geometry</code>, returning <code>{'mode', 'reference_period', 'period_order', 'provided_periods', 'training_by_period', 'validation_summary'}</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>LoadMultitemporalTrainData()</code> raises a <code>ValueError</code> if:</p>
+<ul>
+<li><code>training_sources</code> is empty or not a dictionary, or <code>period_order</code> contains fewer than 2 periods.</li>
+<li><code>training_sources</code> contains period labels absent from <code>period_order</code>, or <code>reference_period</code> is not in <code>period_order</code>.</li>
+<li>No periods have training data, a single dataset is provided for a period other than <code>reference_period</code>, or partial training data is provided (neither 1 reference period nor all <code>N</code> periods).</li>
+<li>An unsupported training source type is supplied, or an explicit <code>class_field</code> is not found in an <code>ee.FeatureCollection</code>’s properties.</li>
+</ul>
+<p>File or Earth Engine asset loading errors are also re-raised directly (<code>raise_on_error=True</code>).</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="user-use-default-classification-scheme" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="user-use-default-classification-scheme"><span class="header-section-number">3.3</span> User Use Default Classification Scheme</h2>
 <p>This workflow is activated only when the user selects the default classification scheme in Module 2. Its purpose is to enable users without their own training data to generate an LULC map. LULC map generation under the default classification scheme uses a modular mapping approach.</p>
-<section id="sec-produce-prob-maps" class="level3" data-number="3.2.1">
-<h3 data-number="3.2.1" class="anchored" data-anchor-id="sec-produce-prob-maps"><span class="header-section-number">3.2.1</span> Probability map generation using modular mapping approach</h3>
+<section id="sec-produce-prob-maps" class="level3" data-number="3.3.1">
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="sec-produce-prob-maps"><span class="header-section-number">3.3.1</span> Probability map generation using modular mapping approach</h3>
 <p>This section describes the process for generating the probability maps required as input for producing an LULC map when the user selects the default classification scheme. This process runs only once and is not repeated each time a user selects the default classification scheme workflow.</p>
 <ol type="1">
 <li><p>A default training dataset is generated using stratified random sampling across Indonesia’s regions (Sumatra, Kalimantan, Nusa Tenggara, Jawa-Bali, Maluku, Sulawesi, and Papua). Rather than following the conventional approach of labeling training data directly with final LULC classes, each point in this dataset is instead labeled with information on a set of land cover elements, referred to hereafter as “primitives.”</p></li>

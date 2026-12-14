@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -77,6 +96,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -188,7 +236,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./03_sample_data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -200,13 +248,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05_predictor.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06_classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,6 +267,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./placeholders/module08_placeholder.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_multitemporal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></a>
   </div>
 </li>
       </ul>
@@ -274,7 +328,9 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#spatial-distribution-of-error" id="toc-spatial-distribution-of-error" class="nav-link" data-scroll-target="#spatial-distribution-of-error"><span class="header-section-number">7.2.5</span> Spatial Distribution of Error</a></li>
   <li><a href="#reviewing-the-thematic-accuracy-result" id="toc-reviewing-the-thematic-accuracy-result" class="nav-link" data-scroll-target="#reviewing-the-thematic-accuracy-result"><span class="header-section-number">7.2.6</span> Reviewing the thematic accuracy result</a></li>
   </ul></li>
+  <li><a href="#sec-multitemporal-accuracy" id="toc-sec-multitemporal-accuracy" class="nav-link" data-scroll-target="#sec-multitemporal-accuracy"><span class="header-section-number">7.3</span> Multitemporal Thematic Accuracy Assessment and Pre/Post-Correction Comparison</a></li>
   </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
@@ -302,15 +358,15 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="module-overview" class="level1 unnumbered">
 <h1 class="unnumbered">Module Overview</h1>
-<p>This module performs a comprehensive thematic accuracy assessment of the land cover map using an independent ground reference data. The framework for this module are based on the publication, <em>Good Practices for Estimating Area and Assessing Accuracy of Land Change</em>, by <a href="https://doi.org/10.1016/j.rse.2014.02.015">Olofsson et al 2014</a>. This framework separates accuracy assessment into three major components, namely sampling design, response design, and analysis. The Luma-GE only adapt the sampling design and analysis components. Since the response design consist of protocols and guideline in obtaining the ground reference data, this component are currently not implemented.</p>
+<p>This module performs a comprehensive thematic accuracy assessment of single-period and multiyear (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>) land cover maps using independent ground reference data. The framework for this module is based on <em>Good Practices for Estimating Area and Assessing Accuracy of Land Change</em> by <span class="citation" data-cites="olofsson_good_2014">Olofsson et al. (<a href="#ref-olofsson_good_2014" role="doc-biblioref">2014</a>)</span>, adapting its sampling design and analysis components (response design protocols for field data collection are not yet supported). The implementation of this this modules is adapted from AcaTama QGIS plugins, see <span class="citation" data-cites="Llano_2026">Llano et al. (<a href="#ref-Llano_2026" role="doc-biblioref">2026</a>)</span> for detail reference. Module 7 supports multitemporal thematic accuracy assessment across <code>N &gt;= 2</code> periods and pre- versus post-correction accuracy comparison to evaluate post-classification consistency corrections (<a href="09_multitemporal.html#sec-mt-post-classification" class="quarto-xref"><span>Section 9.8</span></a>).</p>
 </section>
 <section id="input" class="level1 unnumbered">
 <h1 class="unnumbered">Input</h1>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 30%">
-<col style="width: 37%">
-<col style="width: 31%">
+<col style="width: 32%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -321,14 +377,19 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td>Validation map</td>
+<td>Ground Reference dataset(s)</td>
 <td>User’s input</td>
-<td>In shapefile format.</td>
+<td>Single-period or per-period ground reference data (shapefile, <code>.geojson</code>, <code>.gpkg</code>, <code>.kml</code>, GeoDataFrame, <code>ee.FeatureCollection</code>, or Earth Engine asset ID)</td>
 </tr>
 <tr class="even">
-<td>Classified LULC map</td>
+<td>Assessment parameters</td>
+<td>User’s input</td>
+<td>Optional spatial scale (<code>scale=30</code> m), confidence level (<code>confidence=0.95</code>), class field (<code>class_property</code>), and <code>required_periods</code> for multitemporal workflows</td>
+</tr>
+<tr class="odd">
+<td>Classified LULC map(s)</td>
 <td>Input from Other Modules</td>
-<td>Module 6</td>
+<td>Single-period map from <a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a> or multiyear maps from <a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a></td>
 </tr>
 </tbody>
 </table>
@@ -336,10 +397,11 @@ ul.task-list li input[type="checkbox"] {
 <section id="output" class="level1 unnumbered">
 <h1 class="unnumbered">Output</h1>
 <ul>
-<li>Confusion matrix.</li>
-<li>Thematic accuracy metrics: Overall Accuracy (OA), Kappa Coefficient, Producer’s Accuracy (PA), User’s Accuracy (UA).</li>
-<li>Reference data sites (optional, for users who do not have reference data, the system will generate reference data sites for them to label outside Luma-GE).</li>
-<li>Spatial distribution of error</li>
+<li>Confusion matrix and sample counts (<code>n_total</code>, <code>n_correct</code>).</li>
+<li>Thematic accuracy metrics: Overall Accuracy (OA) with confidence interval, Kappa Coefficient, Producer’s Accuracy (PA), User’s Accuracy (UA), F1-scores, and formatted display summary.</li>
+<li>Reference data sites (optional, for users who do not have reference data, the system will generate stratified reference data sites for labeling outside Luma-GE).</li>
+<li>Spatial distribution of error (point-level correctness flagging and HTML pop-ups).</li>
+<li>Multitemporal per-period accuracy results (<code>per_period</code>, <code>assessed_periods</code>, <code>skipped_periods</code>) and pre- versus post-correction accuracy deltas (<code>oa_delta</code>, <code>kappa_delta</code>, <code>per_class_f1_delta</code>).</li>
 </ul>
 </section>
 <section id="process" class="level1 unnumbered">
@@ -352,28 +414,27 @@ ul.task-list li input[type="checkbox"] {
 <h2 data-number="7.2" class="anchored" data-anchor-id="sec-thematic-accuracy-assessment"><span class="header-section-number">7.2</span> Thematic Accuracy Assessment</h2>
 <section id="selecting-the-workflow" class="level3" data-number="7.2.1">
 <h3 data-number="7.2.1" class="anchored" data-anchor-id="selecting-the-workflow"><span class="header-section-number">7.2.1</span> Selecting The Workflow</h3>
-<p>Two workflow are available for Module 7. The first workflow is design for the user who did not have reference data. The second workflow is for the user who already have a reference data.</p>
-<p>For each workflow, the geospatial engine perform the following operation</p>
+<p>Two workflow are available for Module 7. The first workflow is design for the user who did not have reference data. The second workflow is for the user who already have a reference data. For each workflow, the geospatial engine perform the following operation</p>
 </section>
 <section id="generate-reference-sample-workflow" class="level3" data-number="7.2.2">
 <h3 data-number="7.2.2" class="anchored" data-anchor-id="generate-reference-sample-workflow"><span class="header-section-number">7.2.2</span> Generate Reference Sample Workflow</h3>
 <p>This workflow consist of two steps, steps, namely sample size calculation and sample allocation. The result of each steps is how many minimum sample required for each class and the location for the samples.</p>
-<p><strong>Sample Size Calculation</strong></p>
-<p>Sample size calculation for stratified random sample is calculated using the formula provided by <a href="https://scholar.google.com/scholar_lookup?title=Sampling%20techniques&amp;publication_year=1977&amp;author=W.G.%20Cochran">Cochran (1977, Eq. (5.25))</a>. The samples are proportionally allocated for each strata (class), resulting in balance sample allocation. The key steps for sample size calculation is as follows:</p>
+<section id="sample-size-calculation" class="level4" data-number="7.2.2.1">
+<h4 data-number="7.2.2.1" class="anchored" data-anchor-id="sample-size-calculation"><span class="header-section-number">7.2.2.1</span> <strong>Sample Size Calculation</strong></h4>
+<p>Sample size calculation for stratified random sample is calculated using the formula provided by <span class="citation" data-cites="cochran_sampling_1977">Cochran (<a href="#ref-cochran_sampling_1977" role="doc-biblioref">1977</a>, Eq. 5.25)</span>. The samples are proportionally allocated for each strata (class), resulting in balance sample allocation. The key steps for sample size calculation is as follows:</p>
 <ol type="1">
-<li><p>Calculate stratum standard deviation: <code>Si = √(Ui × (1 - Ui))</code></p>
-<p>Where:</p>
-<p>Si = standard deviation for stratum i</p>
-<p>Ui = expected accuracy for class</p></li>
-<li><p>Calculate stratum weight: <code>Wi = Ni / N</code></p>
-<p>Wi = weight of stratum i</p>
-<p>Ni = Number of pixels in class i</p>
-<p>N = Total number of pixels</p></li>
-<li><p>Calculate total sample size: <code>n = (Σ(Wi × Si) / SE)²</code></p>
-<p>n = Total required samples</p>
-<p>SE = desire standard error</p></li>
-<li><p>Allocate sample per stratum <code>ni = n × (Wi × Si) / Σ(Wi × Si)</code></p>
-<p>ni = Number of samples for stratum i</p></li>
+<li><p>Calculate stratum standard deviation:</p>
+<p><span class="math display">\[S_i = \sqrt{U_i (1 - U_i)}\]</span></p>
+<p>Where <span class="math inline">\(S_i\)</span> is the standard deviation for stratum <span class="math inline">\(i\)</span>, and <span class="math inline">\(U_i\)</span> is the expected user’s accuracy for class <span class="math inline">\(i\)</span>.</p></li>
+<li><p>Calculate stratum weight:</p>
+<p><span class="math display">\[W_i = \frac{N_i}{N}\]</span></p>
+<p>Where <span class="math inline">\(W_i\)</span> is the weight of stratum <span class="math inline">\(i\)</span>, <span class="math inline">\(N_i\)</span> is the number of pixels in class <span class="math inline">\(i\)</span>, and <span class="math inline">\(N\)</span> is the total number of pixels.</p></li>
+<li><p>Calculate total sample size:</p>
+<p><span class="math display">\[n = \left(\frac{\sum_{i} W_i S_i}{\text{SE}}\right)^2\]</span></p>
+<p>Where <span class="math inline">\(n\)</span> is the total required sample size, and <span class="math inline">\(\text{SE}\)</span> is the desired standard error of the estimated overall accuracy.</p></li>
+<li><p>Allocate samples per stratum:</p>
+<p><span class="math display">\[n_i = n \cdot \frac{W_i S_i}{\sum_{j} W_j S_j}\]</span></p>
+<p>Where <span class="math inline">\(n_i\)</span> is the number of samples allocated to stratum <span class="math inline">\(i\)</span>.</p></li>
 </ol>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -381,16 +442,19 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Function
+Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>sample_size_calculator.get_pixel_count_per_class:</code> calculate pixel count for each class using earth engine’s reducer</p>
-<p><code>sample_size_calculator.validate_sample_size_inputs:</code> Input validation prior to main sample size calculation</p>
-<p><code>sample_size_calculator.calculate_strata_sample:</code> Main function that calculate sample size for each class</p>
+<p><strong>Related Function</strong></p>
+<p><code>accuracy.sample_size_calculator.get_pixel_counts_per_class()</code>: Calculates pixel counts for each class using Earth Engine’s <code>frequencyHistogram()</code> reducer (<code>scale=30</code> m, <code>tileScale=4</code>) with automatic exponential-backoff retries (<code>max_retries=3</code>, <code>initial_backoff=1.0</code>) for transient memory/timeout errors, automatically selecting the <code>'classification'</code> band when present.</p>
+<p><code>accuracy.sample_size_calculator.validate_sample_size_inputs()</code>: Validates expected accuracies and target standard error prior to sample size calculation.</p>
+<p><code>accuracy.sample_size_calculator.calculate_strata_sample()</code>: Calculates total and per-stratum required sample sizes.</p>
 </div>
 </div>
-<p><strong>Sample Allocation</strong></p>
+</section>
+<section id="sample-allocation" class="level4" data-number="7.2.2.2">
+<h4 data-number="7.2.2.2" class="anchored" data-anchor-id="sample-allocation"><span class="header-section-number">7.2.2.2</span> <strong>Sample Allocation</strong></h4>
 <p>The required sample for each class is allocated in the area of interest using <code>ee.Image.stratifiedSample()</code> . The sample size are based on the sample size calculation result. The feature collection from this process only contain class ID for each land cover class. Class name will be added in the future update. The user are able to download the samples, therefore they can labeled the sample outside Luma GE. Current function only support shapefiles.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -398,14 +462,16 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Function
+Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p><strong>Related Function</strong></p>
 <p><code>sample_size_calculator.generate_stratified_samples:</code> Generate the reference samples based sample size calculation</p>
 <p><code>sample_size_calculator.export_samples_to_shp:</code> Export the generated samples</p>
 </div>
 </div>
+</section>
 </section>
 <section id="accuracy-computation-workflow" class="level3" data-number="7.2.3">
 <h3 data-number="7.2.3" class="anchored" data-anchor-id="accuracy-computation-workflow"><span class="header-section-number">7.2.3</span> Accuracy Computation Workflow</h3>
@@ -417,10 +483,11 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Error Handling Notification
+Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p><strong>Error Handling Notification</strong></p>
 <p>The system provides an error notification if the <code>.shp</code> file is not found inside the <code>.zip</code> file.</p>
 </div>
 </div></li>
@@ -431,10 +498,11 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Function
+Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p><strong>Related Function</strong></p>
 <p><code>input_utils.shapefile_validator.validate_and_fix_geometry():</code>to validate and fix geometries issues.</p>
 </div>
 </div>
@@ -444,10 +512,11 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Error Handling Notification
+Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p><strong>Error Handling Notification</strong></p>
 <p>An error message is displayed if the system failed to run <code>validate_and_fix_geometry()</code>.</p>
 </div>
 </div></li>
@@ -458,10 +527,11 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Function
+Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p><strong>Related Function</strong></p>
 <p><code>input_utils.shapefile_validator.convert_roi_gdf()</code>: to convert geodataframe into EE Feture Collection. The supported multi-geometries type for this conversions are MultiPoint and MultiPolygon.</p>
 </div>
 </div>
@@ -471,10 +541,11 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Error Handling Notification
+Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p><strong>Error Handling Notification</strong></p>
 <p>An error message is displayed if the system failed to run <code>convert_roi_gdf()</code>.</p>
 </div>
 </div></li>
@@ -490,39 +561,52 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Functions
+Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p><strong>Related Functions</strong></p>
 <p><code>accuracy.thematic_accuracy.validate_assessment_inputs()</code>: checks whether the classified LULC map, validation map, LULC ID class field, and pixel size parameter meet the required conditions before the assessment runs. This function is used in <code>run_accuracy_assessment()</code>.</p>
 <p><code>accuracy.thematic_accuracy._extract_confusion_matrix_data()</code>: extracts overall accuracy, kappa, per-class accuracies, and the confusion matrix array from an <code>ee.ConfusionMatrix</code> object. This function is used in <code>run_accuracy_assessment()</code>.</p>
 <p><code>accuracy.thematic_accuracy._calculate_confidence_interval()</code>: Computes the confidence interval for overall accuracy using a normal approximation based on the number of correct and total samples. This function is used in <code>run_accuracy_assessment()</code>.</p>
 <p><code>accuracy.thematic_accuracy._calculate_f1_scores()</code>: Calculates the F1 score for each class using the producer’s and user’s accuracy values. This function is used in <code>run_accuracy_assessment()</code>.</p>
 <p><code>accuracy.thematic_accuracy.run_accuracy_assessment()</code>: Executes the full thematic accuracy workflow, including validation, sampling (<code>sampleRegions()</code>), metric extraction (<code>errorMatrix()</code>), confidence interval calculation, and compilation of final results.</p>
+<p><code>accuracy.thematic_accuracy.format_accuracy_summary()</code>: Formats raw decimal metrics from <code>run_accuracy_assessment()</code> into display-ready percentage and interval strings (<code>overall_accuracy</code>, <code>kappa</code>, <code>confidence_interval</code>, <code>sample_size</code>).</p>
 </div>
 </div></li>
-<li><p>Thematic Accuracy Metrics</p>
-<p>Several accuracy metrics is calculated to provide comprehensive report of the map’s thematic quality.</p>
+<li><p>Accuracy Metrics</p>
+<p>Several accuracy metrics is calculated to provide comprehensive report of the model’s predictive capability as well as map’s thematic quality.</p>
 <ul>
-<li><p><strong>Overall Accuracy</strong></p>
-<p>Overall Accuracy (OA): Sum of the major diagonal (correctly classified pixels) divided by the total pixels in the entire confusion matrix</p>
-<p><code>OA = Σ(n_ii) / N</code></p></li>
-<li><p><strong>Kappa Coefficient</strong></p>
-<p>Kappa coefficient is statistical test generated from the error matrix. Kappa coefficient show how well the classification performed as compared to just randomly assigning values. Kappa value range from -1 to 1, in which the value of 0 indicate that the classification is no better than a random classification. The negative value indicate that the classification is worse than random classification. The value closer to 1 indicate that the classification is better than random classification.</p>
-<p><code>κ = (Po - Pe) / (1 - Pe) Po = Σ(n_ii) / N Pe = Σ(n_i+ × n_+i) / N²</code></p>
-<p>Where:</p>
-<p>Po = Observed Aggreement (OA)</p>
-<p>Pe = Expected agreement by chance</p></li>
-<li><p><strong>Producers’s Accuracy (Recall/Sensitivity)</strong></p>
-<p>One of the class level accuracy metric, which answer the question, <em>“What fraction of actual class was correctly mapped?”</em></p>
-<p><code>PA_i = n_ii / n_i+</code></p>
-<p>Where:</p>
-<p><code>n_ii</code> = correctly classified samples for class i <code>n_i+</code> = total reference samples for class i (row sum)</p></li>
+<li><p><strong>Overall Accuracy (OA)</strong></p>
+<p>Sum of the major diagonal (correctly classified samples) divided by the total number of validation samples in the confusion matrix:</p>
+<p><span class="math display">\[\text{OA} = \frac{\sum_{i} n_{ii}}{N}\]</span></p></li>
+<li><p><strong>Kappa Coefficient (</strong><span class="math inline">\(\kappa\)</span>)</p>
+<p>Statistical measure of agreement derived from the error matrix, evaluating how well the classification performs compared to random assignment (ranging from <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>, where <span class="math inline">\(0\)</span> indicates agreement no better than chance and values approaching <span class="math inline">\(1\)</span> indicate strong agreement):</p>
+<p><span class="math display">\[\kappa = \frac{P_o - P_e}{1 - P_e}, \quad P_o = \frac{\sum_{i} n_{ii}}{N}, \quad P_e = \frac{\sum_{i} n_{i+} \, n_{+i}}{N^2}\]</span></p>
+<p>Where <span class="math inline">\(P_o\)</span> is the observed agreement (<span class="math inline">\(\text{OA}\)</span>), and <span class="math inline">\(P_e\)</span> is the expected agreement by chance.</p></li>
+<li><p><strong>Producer’s Accuracy (Recall / Sensitivity)</strong></p>
+<p>Class-level accuracy answering *“What fraction of actual reference class* <span class="math inline">\(i\)</span> was correctly mapped?”:</p>
+<p><span class="math display">\[\text{PA}_i = \frac{n_{ii}}{n_{i+}}\]</span></p>
+<p>Where <span class="math inline">\(n_{ii}\)</span> is the number of correctly classified samples for class <span class="math inline">\(i\)</span>, and <span class="math inline">\(n_{i+}\)</span> is the total reference samples for class <span class="math inline">\(i\)</span> (row sum).</p></li>
 <li><p><strong>User’s Accuracy (Precision)</strong></p>
-<p>One of the class level error metric, which answer the question <em>“What fraction of predicted class i is actually class i?”</em></p>
-<p><code>UA_i = n_ii / n_+i</code></p>
-<p>Where:</p>
-<p><code>n_ii</code> = correctly classified samples for class i <code>n_+i</code> = total predicted samples for class i (column sum)</p></li>
+<p>Class-level accuracy answering *“What fraction of pixels predicted as class* <span class="math inline">\(i\)</span> actually belong to class <span class="math inline">\(i\)</span>?”:</p>
+<p><span class="math display">\[\text{UA}_i = \frac{n_{ii}}{n_{+i}}\]</span></p>
+<p>Where <span class="math inline">\(n_{ii}\)</span> is the number of correctly classified samples for class <span class="math inline">\(i\)</span>, and <span class="math inline">\(n_{+i}\)</span> is the total predicted samples for class <span class="math inline">\(i\)</span> (column sum).</p></li>
+<li><p><strong>F1-Score</strong></p>
+<p>Harmonic mean of Producer’s Accuracy and User’s Accuracy for class <span class="math inline">\(i\)</span>:</p>
+<p><span class="math display">\[F_{1,i} = \frac{2 \, \text{PA}_i \, \text{UA}_i}{\text{PA}_i + \text{UA}_i}\]</span></p></li>
+<li><p><strong>Geometric Mean (G-mean)</strong></p>
+<p>Class-balanced accuracy metric particularly useful when LULC classes are imbalanced, since it penalizes models that achieve high overall accuracy while performing poorly on minority classes. In Luma-GE, per-class and overall G-mean are computed during held-out model evaluation in <a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a> (<code>classification.Generate_LULC.evaluate_model()</code>):</p>
+<ul>
+<li><p><em>Per-class G-mean</em> (<code>gmean_per_class</code>): geometric mean of recall (<span class="math inline">\(\text{PA}_i\)</span>) and precision (<span class="math inline">\(\text{UA}_i\)</span>) for class <span class="math inline">\(i\)</span> (set to <span class="math inline">\(0\)</span> when either <span class="math inline">\(\text{PA}_i = 0\)</span> or <span class="math inline">\(\text{UA}_i = 0\)</span>):</p>
+<p><span class="math display">\[\text{G-mean}_i = \sqrt{\text{PA}_i \cdot \text{UA}_i}\]</span></p></li>
+<li><p><em>Overall G-mean</em> (<code>overall_gmean</code>): geometric mean across all <span class="math inline">\(K\)</span> classes with <span class="math inline">\(\text{G-mean}_i &gt; 0\)</span>, evaluated in log-space for numerical stability (set to <span class="math inline">\(0\)</span> if no class has a positive G-mean):</p>
+<p><span class="math display">\[\text{G-mean}_{\text{overall}} = \exp\!\left(\frac{1}{K} \sum_{i : \text{G-mean}_i &gt; 0} \ln(\text{G-mean}_i)\right)\]</span></p></li>
+</ul></li>
+<li><p><strong>Multi-Class Cross-Entropy Loss (Log Loss)</strong></p>
+<p>Probabilistic calibration metric measuring how closely a soft classifier’s predicted class probabilities match the true ground-truth labels, without hardening predictions via <code>argmax</code>. Unlike Overall Accuracy, Log Loss strongly penalizes confident wrong predictions and rewards well-calibrated probabilities—making it especially informative when downstream HMM post-classification consistency analysis (<a href="09_multitemporal.html#sec-mt-post-classification" class="quarto-xref"><span>Section 9.8</span></a>) consumes log-probabilities. In Luma-GE, Log Loss is computed in <a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a> (<code>classification.Generate_LULC.compute_log_loss()</code> for server-side <code>MULTIPROBABILITY</code> models via <code>evaluate_model(..., include_log_loss=True)</code>, and <code>classification.compute_log_loss_from_arrays()</code> for client-side probability arrays, which automatically normalizes scaled rows whose sums exceed <code>1.5</code>):</p>
+<p><span class="math display">\[\mathcal{L}_{\text{CE}} = -\frac{1}{N} \sum_{n=1}^{N} \ln\!\left(\operatorname{clip}\!\left(\hat{p}_{n,\, y_n},\, \varepsilon,\, 1 - \varepsilon\right)\right)\]</span></p>
+<p>Where <span class="math inline">\(N\)</span> is the number of validation samples, <span class="math inline">\(\hat{p}_{n,\, y_n}\)</span> is the predicted probability assigned to the true class <span class="math inline">\(y_n\)</span> for sample <span class="math inline">\(n\)</span>, and <span class="math inline">\(\varepsilon = 10^{-6}\)</span> (<code>eps=1e-6</code>) clips probabilities to <span class="math inline">\([\varepsilon,\, 1 - \varepsilon]\)</span> to prevent <span class="math inline">\(\ln(0)\)</span>. Lower values indicate better probability calibration (approaching <span class="math inline">\(0\)</span> for accurate, confident predictions).</p></li>
 </ul></li>
 </ol>
 </section>
@@ -540,10 +624,11 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Function
+Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p><strong>Related Function</strong></p>
 <p><code>accuracy.validation_error_flag.classify_validation_points()</code>: core function to perform correctness flagging to the classification map</p>
 <p><code>accuracy.validation_error_flag.generate_popup_html()</code>: create a pop up html for visualizing the error flag</p>
 </div>
@@ -552,10 +637,67 @@ ul.task-list li input[type="checkbox"] {
 <section id="reviewing-the-thematic-accuracy-result" class="level3" data-number="7.2.6">
 <h3 data-number="7.2.6" class="anchored" data-anchor-id="reviewing-the-thematic-accuracy-result"><span class="header-section-number">7.2.6</span> Reviewing the thematic accuracy result</h3>
 <p>This sub-step does not involve any operations from Luma Geospatial Engine.</p>
-
-
 </section>
 </section>
+<section id="sec-multitemporal-accuracy" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="sec-multitemporal-accuracy"><span class="header-section-number">7.3</span> Multitemporal Thematic Accuracy Assessment and Pre/Post-Correction Comparison</h2>
+<ol type="1">
+<li><p><strong>Multiyear Thematic Accuracy Assessment</strong>: For multitemporal workflows (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>, <a href="09_multitemporal.html#sec-mt-accuracy" class="quarto-xref"><span>Section 9.6.2</span></a>), the system evaluates each period’s classified map (<code>maps_by_period</code>) against its corresponding ground-truth validation source (<code>validation_by_period</code>), accepting <code>ee.FeatureCollection</code> objects, <code>GeoDataFrame</code>s, local vector file paths (<code>.shp</code>, <code>.geojson</code>, <code>.gpkg</code>, <code>.kml</code>), or Earth Engine asset IDs (converting GeoDataFrames and local files automatically via <code>EE_converter.convert_roi_gdf()</code>).</p></li>
+<li><p><strong>Required vs.&nbsp;Optional Periods</strong>: Periods listed in <code>required_periods</code> (for example, <code>['baseline']</code>) are strictly validated, whereas non-required periods lacking validation data (or containing an empty GeoDataFrame) are safely recorded in <code>skipped_periods</code>. Each assessed period returns the exact <code>(success, results_dict)</code> tuple produced by <code>run_accuracy_assessment()</code>.</p></li>
+<li><p><strong>Advisory Historical Validation Data</strong>: When historical periods lack independent ground-truth data, Luma-GE can generate advisory historical validation points from the baseline validation dataset by retaining only points inside the Pseudo-Invariant Feature (PIF) mask between the reference and target optical composites <span class="citation" data-cites="sujaswara_assessing_2026">(<a href="#ref-sujaswara_assessing_2026" role="doc-biblioref">Sujaswara et al. 2026</a>)</span>, with optional <code>stable_classes</code> / <code>exclude_classes</code> filtering and per-class retention summaries (see <a href="09_multitemporal.html#sec-mt-accuracy" class="quarto-xref"><span>Section 9.6.2</span></a> for orchestrator integration via <code>pif_backdate=True</code>).</p></li>
+<li><p><strong>Pre- vs.&nbsp;Post-Correction Accuracy Comparison</strong>: After post-classification temporal consistency correction (<a href="09_multitemporal.html#sec-mt-post-classification" class="quarto-xref"><span>Section 9.8</span></a>), <code>compare_accuracy()</code> quantifies the impact of correction on thematic accuracy by computing raw versus corrected Overall Accuracy (<code>oa_raw</code>, <code>oa_corrected</code>, <code>oa_delta</code>), Kappa (<code>kappa_raw</code>, <code>kappa_corrected</code>, <code>kappa_delta</code>), correct sample counts (<code>n_correct_raw</code>, <code>n_correct_corrected</code>, <code>n_total</code>), and per-class F1-score changes (<code>per_class_f1_delta</code>).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Related Functions</strong></p>
+<p><code>accuracy.thematic_accuracy.run_multitemporal_assessment()</code>: Runs thematic accuracy assessment across multiple mapping periods while enforcing <code>required_periods</code>, returning <code>{'per_period', 'assessed_periods', 'skipped_periods'}</code>.</p>
+<p><code>imagery_correction.PIF_Normalization.backdate_validation_samples()</code>: Generates advisory backdated validation points for a historical composite by filtering reference validation points through the PIF mask.</p>
+<p><code>accuracy.thematic_accuracy.compare_accuracy()</code>: Compares raw and consistency-corrected accuracy assessment dictionaries, returning OA, Kappa, and per-class F1 deltas.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Error Handling Notification</strong></p>
+<p><code>run_multitemporal_assessment()</code> raises a <code>ValueError</code> if any period in <code>required_periods</code> is missing from <code>maps_by_period</code> or lacks ground-truth data in <code>validation_by_period</code>.</p>
+<p><code>compare_accuracy()</code> raises a <code>ValueError</code> if either <code>raw_results</code> or <code>corrected_results</code> contains an <code>'error'</code> entry.</p>
+</div>
+</div></li>
+</ol>
+</section>
+</section>
+<section id="references" class="level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-cochran_sampling_1977" class="csl-entry" role="listitem">
+Cochran, William G. 1977. <em>Sampling Techniques</em>. 3rd ed. John Wiley &amp; Sons.
+</div>
+<div id="ref-Llano_2026" class="csl-entry" role="listitem">
+Llano, X. C., L. K. Vergara, J. A. Arias, and G. Galindo. 2026. <span>“AcATaMa: A QGIS Plugin for Accuracy Assessment and Area Estimation.”</span> <em>Applied Computing and Geosciences</em> 31: 100389. <a href="https://doi.org/10.1016/j.acags.2026.100389">https://doi.org/10.1016/j.acags.2026.100389</a>.
+</div>
+<div id="ref-olofsson_good_2014" class="csl-entry" role="listitem">
+Olofsson, Pontus, Giles M. Foody, Martin Herold, Stephen V. Stehman, Curtis E. Woodcock, and Michael A. Wulder. 2014. <span>“Good Practices for Estimating Area and Assessing Accuracy of Land Change.”</span> <em>Remote Sensing of Environment</em> 148: 42–57. <a href="https://doi.org/10.1016/j.rse.2014.02.015">https://doi.org/10.1016/j.rse.2014.02.015</a>.
+</div>
+<div id="ref-sujaswara_assessing_2026" class="csl-entry" role="listitem">
+Sujaswara, Azwar Azmillah, Sithong Thongmanivong, Gordon John, Yoth Vanhnasin, Nasiri bin Sabiah, and Grace Y. Wong. 2026. <span>“Assessing Model Transferability for Land Cover Classification in Predominantly Plantation Regions: A Comparison of <span>Luang Namtha, Laos</span> and <span>Sabah, Malaysia</span>.”</span> <em>Remote Sensing Applications: Society and Environment</em> 43: 102137. https://doi.org/<a href="https://doi.org/10.1016/j.rsase.2026.102137">https://doi.org/10.1016/j.rsase.2026.102137</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->
@@ -1037,8 +1179,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./06_classification.html" class="pagination-link" aria-label="LULC Map Generation">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span>
+      <a href="./06_classification.html" class="pagination-link" aria-label="Land Use Land Cover Classification">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

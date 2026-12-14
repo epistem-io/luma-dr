@@ -223,7 +223,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./03_sample_data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -235,13 +235,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05_predictor.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06_classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -254,6 +254,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="./placeholders/module08_placeholder.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_multitemporal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></a>
   </div>
 </li>
       </ul>
@@ -334,8 +340,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="overview" class="level2">
 <h2 class="anchored" data-anchor-id="overview">1. Overview</h2>
-<p>Luma stands for Land Use Mapping for All. The geospatial functionalities that powers Luma is called Luma-GE (Luma Geospatial Engine). Luma-GE is shipped as a Python package because it needs to run in more than one context. The same geospatial engine must be importable by an interface layer (for example, a Streamlit-based UI/UX) and also be usable directly from a notebook for development, debugging, and method exploration. Packaging turns “a folder of scripts” into a reliable, versioned engine with a stable import path (<code>import luma_ge</code>), repeatable installs across laptops and CI, and a single place to declare runtime requirements.</p>
-<p>Luma-GE uses <code>pyproject.toml</code> as the source of truth for packaging and installation. This file must live at the repository root. Modern Python tooling (including <code>pip</code>) reads <code>pyproject.toml</code> to understand the package identity, its required Python version, and the dependencies that must be installed alongside the engine. In practical terms, the <code>[project]</code> section is where we define the package name and version, set <code>requires-python</code>, and list the dependencies needed by the functions and methods provided by Luma-GE.</p>
+<p>Luma (Land Use Mapping for All) is an online mapping platform that integrates open-source spatial data and cloud-based computing for generating land use and land cover (LULC) maps. Luma Geospatial Engine (Luma-GE) is a Python package that provides the geospatial processing capabilities for the Luma platform, build on the Google Earth Engine (GEE) Python API. The principal design of the engine is that it must be accessible to interface layers, such as a Streamlit-based UI, and usable directly from a notebook for development, debugging, and method exploration.</p>
+<p>Packaging transforms a collection of scripts into a reliable, versioned engine. It provides a stable import path (<code>import luma_ge</code>), repeatable installations across laptops and CI environments, and a single location for declaring runtime requirements. Luma-GE uses <code>pyproject.toml</code> as the source of truth for packaging and installation. This file is stored at the repository root. Modern Python tooling, including <code>pip</code>, reads <code>pyproject.toml</code> to determine the package identity, supported Python versions, and dependencies that must be installed with the engine. The <code>[project]</code> section defines the package name and version, sets the <code>requires-python</code> value, and lists the dependencies required by Luma-GE functions and methods.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

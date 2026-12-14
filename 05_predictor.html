@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>5&nbsp; Predictor Generation – Luma Development Reference</title>
+<title>5&nbsp; Predictor Engineering – Luma Development Reference</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -108,7 +108,7 @@ div.csl-indent {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./05_predictor.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./05_predictor.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -207,7 +207,7 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./03_sample_data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,13 +219,13 @@ div.csl-indent {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05_predictor.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06_classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -238,6 +238,12 @@ div.csl-indent {
   <div class="sidebar-item-container"> 
   <a href="./placeholders/module08_placeholder.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_multitemporal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></a>
   </div>
 </li>
       </ul>
@@ -285,22 +291,25 @@ div.csl-indent {
   <ul class="collapse">
   <li><a href="#sec-selection-of-predictors" id="toc-sec-selection-of-predictors" class="nav-link" data-scroll-target="#sec-selection-of-predictors"><span class="header-section-number">5.1</span> Predictor Availability Check and Selection</a></li>
   <li><a href="#predictor-computation" id="toc-predictor-computation" class="nav-link" data-scroll-target="#predictor-computation"><span class="header-section-number">5.2</span> Predictor Computation</a></li>
-  <li><a href="#predictors-visualization-and-analysis" id="toc-predictors-visualization-and-analysis" class="nav-link" data-scroll-target="#predictors-visualization-and-analysis"><span class="header-section-number">5.3</span> Predictors Visualization and Analysis</a></li>
-  <li><a href="#semi-automatic-predictor-selection-and-recommendation" id="toc-semi-automatic-predictor-selection-and-recommendation" class="nav-link" data-scroll-target="#semi-automatic-predictor-selection-and-recommendation"><span class="header-section-number">5.4</span> Semi Automatic Predictor Selection and Recommendation</a>
+  <li><a href="#sec-multitemporal-predictors" id="toc-sec-multitemporal-predictors" class="nav-link" data-scroll-target="#sec-multitemporal-predictors"><span class="header-section-number">5.3</span> Multitemporal Predictor Stack Engineering</a></li>
+  <li><a href="#predictors-visualization-and-analysis" id="toc-predictors-visualization-and-analysis" class="nav-link" data-scroll-target="#predictors-visualization-and-analysis"><span class="header-section-number">5.4</span> Predictors Visualization and Analysis</a></li>
+  <li><a href="#semi-automatic-predictor-selection-and-recommendation" id="toc-semi-automatic-predictor-selection-and-recommendation" class="nav-link" data-scroll-target="#semi-automatic-predictor-selection-and-recommendation"><span class="header-section-number">5.5</span> Semi Automatic Predictor Selection and Recommendation</a>
   <ul class="collapse">
-  <li><a href="#rfe-gee" id="toc-rfe-gee" class="nav-link" data-scroll-target="#rfe-gee"><span class="header-section-number">5.4.1</span> RFE-GEE</a></li>
-  <li><a href="#rfe-cv" id="toc-rfe-cv" class="nav-link" data-scroll-target="#rfe-cv"><span class="header-section-number">5.4.2</span> RFE-CV</a></li>
+  <li><a href="#recursive-feature-elimination-in-google-earth-engine-rfegee" id="toc-recursive-feature-elimination-in-google-earth-engine-rfegee" class="nav-link" data-scroll-target="#recursive-feature-elimination-in-google-earth-engine-rfegee"><span class="header-section-number">5.5.1</span> Recursive Feature Elimination in Google Earth Engine (<code>RFEGEE</code>)</a></li>
+  <li><a href="#rfe-cv" id="toc-rfe-cv" class="nav-link" data-scroll-target="#rfe-cv"><span class="header-section-number">5.5.2</span> RFE-CV</a></li>
+  <li><a href="#sec-rfe-cv" id="toc-sec-rfe-cv" class="nav-link" data-scroll-target="#sec-rfe-cv"><span class="header-section-number">5.5.3</span> Recursive Feature Elimination with Cross Validation (<code>RFE_CV</code>)</a></li>
   </ul></li>
   </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./05_predictor.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./05_predictor.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span id="sec-module-5" class="quarto-section-identifier"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span></h1>
+<h1 class="title"><span id="sec-module-5" class="quarto-section-identifier"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></h1>
 </div>
 
 
@@ -319,16 +328,16 @@ div.csl-indent {
 
 <section id="module-overview" class="level1 unnumbered">
 <h1 class="unnumbered">Module Overview</h1>
-<p>The aim of Module 5 is to derive a set of predictors that optimize the discrimination of LULC classes in the classification model. Currently, Luma Geospatial Engine supports predictors derived from several categories, namely spectral transformations, topographical data, distance-based metrics, and radar backscatter. These features are critical because raw spectral data alone often fail to adequately separate spectral or spatially similar classes, and their inclusion enhances model accuracy and robustness.</p>
-<p>The module outputs a comprehensive predictor stack that serves as input for LULC map generation in Module 6.</p>
+<p>The aim of Module 5 is to derive a set of predictors that optimize the discrimination of LULC classes in the classification model. Currently, Luma-GE supports predictors derived from several categories, namely spectral transformations, topographical data, distance-based metrics, and radar backscatter. These features are critical because raw spectral data alone often fail to adequately separate spectral or spatially similar classes, and their inclusion enhances model accuracy and robustness.</p>
+<p>Module 5 supports both single-period predictor engineering and multitemporal predictor engineering for <a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>. This module ensure that static terrain/distance layers are computed once per AOI, spectral indices are filtered for cross-sensor compatibility, SAR predictors are validated across every period, and all periods share an aligned feature schema (<code>common_feature_bands</code>). The module outputs a comprehensive predictor stack (or per-period stacks) that serves as input for LULC map generation in <a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a> and <a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>.</p>
 </section>
 <section id="input" class="level1 unnumbered">
 <h1 class="unnumbered">Input</h1>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 35%">
+<col style="width: 28%">
+<col style="width: 35%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -339,9 +348,9 @@ div.csl-indent {
 </thead>
 <tbody>
 <tr class="odd">
-<td>spectral transformations</td>
+<td>Spectral transformations</td>
 <td>System’s input</td>
-<td>Retrieve the pre-define function from existing library</td>
+<td>Retrieve the pre-defined index expressions from Awesome Spectral Indices (<code>spyndex</code>)</td>
 </tr>
 <tr class="even">
 <td>Topographical Data</td>
@@ -351,24 +360,29 @@ div.csl-indent {
 <tr class="odd">
 <td>Distance-based metrics</td>
 <td>System’s input</td>
-<td></td>
+<td>Pre-calculated provincial distance assets or on-the-fly Euclidean distance from roads, coastlines, and settlements</td>
 </tr>
 <tr class="even">
 <td>Radar Backscatter</td>
 <td>System’s Input</td>
-<td></td>
+<td>Sentinel-1 C-band GRD and ALOS PALSAR/PALSAR-2 yearly mosaics</td>
 </tr>
 <tr class="odd">
+<td>Multitemporal predictor options</td>
+<td>User’s input</td>
+<td>Optional multiyear inputs (<code>composites_by_period</code>, <code>collections_by_period</code>, <code>period_order</code>, <code>common_bands</code>, <code>histogram_matched</code>, <code>radiometric_matching</code>, <code>mode</code>) when generating aligned stacks across <code>N &gt;= 2</code> periods</td>
+</tr>
+<tr class="even">
 <td>AOI</td>
 <td>Input from Other Modules</td>
 <td>Output from <a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a></td>
 </tr>
-<tr class="even">
-<td>Near-cloud free satellite imagery</td>
-<td>Input from Other Modules</td>
-<td>Output from <a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a></td>
-</tr>
 <tr class="odd">
+<td>Near-cloud-free satellite imagery</td>
+<td>Input from Other Modules</td>
+<td>Single-period or harmonized multiyear composites from <a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a></td>
+</tr>
+<tr class="even">
 <td>Sample data</td>
 <td>Input from Other Modules</td>
 <td>Output from <a href="03_sample_data.html" class="quarto-xref"><span>Chapter 3</span></a></td>
@@ -378,7 +392,10 @@ div.csl-indent {
 </section>
 <section id="output" class="level1 unnumbered">
 <h1 class="unnumbered">Output</h1>
-<p>Predictor/covariate/feature stack used in the classification model (Module 6)</p>
+<ol type="1">
+<li>Single-period predictor/covariate/feature stack used in the classification model (<a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a>).</li>
+<li>Aligned multiyear predictor stacks (when executing multitemporal workflows for <a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>).</li>
+</ol>
 </section>
 <section id="process" class="level1 unnumbered">
 <h1 class="unnumbered">Process</h1>
@@ -392,24 +409,39 @@ div.csl-indent {
 <li><p>Distance from feature</p></li>
 <li><p>Radar Backscatter</p></li>
 </ul></li>
-<li><p>The system perform confirmation availability of user selected predictors by confirming sensor selection and temporal coverage</p>
+<li><p>Luma-GE performs availability confirmation for user-selected predictors by checking sensor selection (Landsat 1–9 and Sentinel-2) and temporal coverage.</p></li>
+<li><p>For multitemporal workflows (<code>N &gt;= 2</code> periods, <a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>), the system evaluates predictor availability across every configured period’s sensor and date window. A predictor is marked <code>available=True</code> only when it is supported across all periods; otherwise it is flagged as <code>disabled=True</code> with its <code>unavailable_periods</code> and consolidated <code>reason</code>.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Function
+<span class="screen-reader-only">Tip</span>Related Functions
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>predictor.predictor_catalog()</code> : central registry for supported predictor in Luma GE</p>
-<p><code>predictor.predictor_catalog.get_all_catalog()</code> : Return a copy of the entire predictor catalog dictionary.</p>
-<p><code>predictor.predictor_catalog.check_availability()</code> : Evaluate availability for all registered predictors based on sensor and temporal range.</p>
-<p><code>predictor.sensorDetector()</code> : Utility for detecting satellite sensor category and resolving sensor-specific band mappings.</p>
-<p><code>predictor.sensorDetector.normalize_sensor_name()</code>: Normalize a sensor string hint into a canonical sensor family.</p>
-<p><code>predictor.sensorDetector.detect_sensor_from_bands()</code>: Detect sensor category from a list of band names. Sentinel-2 contains “Red-edge” bands, while Landsat contains “thermal” band, which can serves as sensor identifier</p>
-<p><code>predictor.sensorDetector.detect_sensor()</code>: wrapper function to automatically detect sensor selection either using sensor name or band names</p>
+<p><code>predictor.predictor_catalog()</code> : Central registry for all supported predictors in Luma-GE.</p>
+<p><code>predictor.predictor_catalog.get_all_catalog()</code> : Returns a copy of the entire predictor catalog dictionary.</p>
+<p><code>predictor.predictor_catalog.check_availability()</code> : Evaluates availability for all registered predictors based on sensor and temporal range.</p>
+<p><code>predictor.predictor_catalog.check_multitemporal_availability()</code> : Evaluates predictor availability across <code>N &gt;= 2</code> periods, requiring availability across all periods for consistent multiyear stacks.</p>
+<p><code>predictor.sensor_detector()</code> : Utility for detecting satellite sensor family and resolving sensor-specific band mappings.</p>
+<p><code>predictor.sensor_detector.normalize_sensor_name()</code>: Normalizes a sensor string hint (including Landsat and Sentinel-2 identifiers) into a canonical sensor family (<code>'LANDSAT'</code>, <code>'SENTINEL'</code>, or <code>'UNKNOWN'</code>).</p>
+<p><code>predictor.sensor_detector.detect_sensor_from_bands()</code>: Detects sensor category from a list of band names (Sentinel-2 Red-Edge bands vs.&nbsp;Landsat thermal/standard optical bands).</p>
+<p><code>predictor.sensor_detector.detect_sensor()</code>: Wrapper function to automatically detect sensor selection using either a sensor name hint or band names.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>predictor_catalog.check_multitemporal_availability()</code> raises a <code>ValueError</code> if <code>periods</code> is not a dict/sequence or contains fewer than 2 periods.</p>
 </div>
 </div></li>
 </ol>
@@ -417,7 +449,7 @@ div.csl-indent {
 <section id="predictor-computation" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="predictor-computation"><span class="header-section-number">5.2</span> Predictor Computation</h2>
 <ol type="1">
-<li><p>Topographical data</p>
+<li><p>Topographical Data</p>
 <ul>
 <li><p><strong>Elevation</strong>: Refers to Digital Elevation Model (DEM) products, widely used in land cover classification framework. Several DEM is supported by Luma-GE, namely <a href="https://developers.google.com/earth-engine/datasets/catalog/NASA_NASADEM_HGT_001?hl=id">NASADEM</a> (default), <a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_DEM_GLO30?hl=id#bands">Copernicus GLO-30</a>, and <a href="https://developers.google.com/earth-engine/datasets/catalog/JAXA_ALOS_AW3D30_V4_1">ALOS DSM V4</a>. All of the aforementioned DEM product have the spatial resolution of 30 m</p></li>
 <li><p><strong>Slope</strong>: Calculated from selected DEM using <code>ee.Terrain.slope</code> function. Slope unit is presented in degree units (0-90)</p></li>
@@ -441,7 +473,7 @@ div.csl-indent {
 </div>
 </div></li>
 <li><p>Distance-based metrics</p>
-<p>The system calculates distance from several features that might affect the presence of certain land cover class. The selection and distance calculation of these features are inspired by RESTORE+ project. Distances can be measured from various infrastructures, primarily roads, coastlines, and settlements. Since distance calculation required heavy computation, pre calculated euclidean distance will be stored in the asset for three province in Indonesia, namely South Sumatera, South Sulawesi, and East Nusa Tenggara. For other regions, distance computation will be calculated on the fly currently supporting distance from primary roads. The road feature collection use as the basis for distance calculation, utilize Global Road Inventory Projects <span class="citation" data-cites="meijer_global_2018">(<a href="#ref-meijer_global_2018" role="doc-biblioref">Meijer et al. 2018</a>)</span>.</p>
+<p>The system calculates distance from several features that might affect the presence of certain land cover class. Since distance calculation required heavy computation, pre calculated euclidean distance will be stored in the asset for three province in Indonesia, namely South Sumatera, South Sulawesi, and East Nusa Tenggara. For other regions, distance computation will be calculated on the fly currently supporting distance from primary roads. The road feature collection use as the basis for distance calculation, utilize Global Road Inventory Projects <span class="citation" data-cites="meijer_global_2018">(<a href="#ref-meijer_global_2018" role="doc-biblioref">Meijer et al. 2018</a>)</span>. For coastline data, <a href="https://gee-community-catalog.org/projects/s2coast/">S2Coast global coastline</a> dataset derived from Sentinel-2 is used <span class="citation" data-cites="Duan_2026">(<a href="#ref-Duan_2026" role="doc-biblioref">Duan et al. 2026</a>)</span> While Settlement dataset use Facbeook’s <a href="https://dataforgood.facebook.com/dfg/tools/high-resolution-population-density-maps">High Resolution Settlement Layer (HRSL)</a> <span class="citation" data-cites="Tiecke_2017">(<a href="#ref-Tiecke_2017" role="doc-biblioref">Tiecke et al. 2017</a>)</span>.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -455,15 +487,9 @@ div.csl-indent {
 <p><code>predictor.distance_calculator.calculate_distance_metrics</code>: Core function to initialize the distance calculation logic for coastline, road, and settlement</p>
 <p><code>predictor.get_predefine_distance</code> : function to retrive pre-calculated distance from main road raster from earth engine asset.</p>
 </div>
-</div>
-<p>Currently, the system support distance calculation from the following source:</p>
-<ul>
-<li><p>Coastline: <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/">Natural Earth 10m coastline data</a>,</p></li>
-<li><p>Settlement: <a href="https://dataforgood.facebook.com/dfg/tools/high-resolution-population-density-maps">Facebook High Resolution Settlement Layer (HRSL)</a></p></li>
-<li><p>Road: Indonesian Topographic Map (<em>Rupa Bumi Indonesia</em>) and OpenStreetMap</p></li>
-</ul></li>
+</div></li>
 <li><p>Spectral transformation indices</p>
-<p>Luma utilize open-source <a href="https://github.com/awesome-spectral-indices/spyndex">Awesome Spectral Indices</a> (ASI) library, a standardized, ready-to-use curated list of spectral indices that can be used as expressions for computing spectral indices in remote sensing applications. Therefore, manually defining the expression is not required. However, when adding a new index, it should be cross-reference with the availability of the index in the library. For further reading on the formulation of the library and its supported indices, see <span class="citation" data-cites="montero_standardized_2023">(<a href="#ref-montero_standardized_2023" role="doc-biblioref">Montero et al. 2023</a>)</span>. Currently, the supported index in Luma are as follows:</p>
+<p>Luma-GE utilize open-source <a href="https://github.com/awesome-spectral-indices/spyndex">Awesome Spectral Indices</a> (ASI) library, a standardized, ready-to-use curated list of spectral indices that can be used as expressions for computing spectral indices in remote sensing applications. Therefore, manually defining the expression is not required. However, when adding a new index, it should be cross-reference with the availability of the index in the library. For further reading on the formulation of the library and its supported indices, see <span class="citation" data-cites="montero_standardized_2023">Montero et al. (<a href="#ref-montero_standardized_2023" role="doc-biblioref">2023</a>)</span>. Selecting appropriate index for improving separability of machine learning classifier remains a challenge. As mention in <span class="citation" data-cites="chaves_recent_2020">E. D. Chaves et al. (<a href="#ref-chaves_recent_2020" role="doc-biblioref">2020</a>)</span>, spectral index that predominantly use to improve LULC classification, can be categorize into Vegetation, Water, and Soil-build up index. Currently, supported index in Luma are as follows:</p>
 <ul>
 <li><p>Vegetation-related indices:</p>
 <ul>
@@ -509,14 +535,14 @@ div.csl-indent {
 </div>
 </div></li>
 <li><p>Radar Backscatter</p>
-<p>Luma-GE supports Synthetic Aperture Radar (SAR) data as predictors for classification. Because radar observations are not affected by cloud cover, they can provide useful information in cloud-prone regions and complement optical imagery. The supported datasets are:</p>
+<p>Luma-GE supports inclusion of Synthetic Aperture Radar (SAR) backscatter as predictors for classification. Because radar observations are not affected by cloud cover, they can provide useful information in cloud-prone regions and complement optical imagery. The supported datasets are:</p>
 <ul>
 <li><p>Sentinel-1 C-Band Dual Polarization</p>
 <p>Sentinel-1 carries a dual-polarization C-band SAR instrument. In Google Earth Engine, the available data are Ground Range Detected (GRD) products processed with the Sentinel-1 Toolbox to produce calibrated, orthorectified imagery. Luma-GE converts the log-scaled digital number (DN) values to normalized backscatter values. The dataset is available from 2014, has a six-day revisit interval at the equator, and provides 10 m spatial resolution.</p></li>
 <li><p>ALOS PALSAR/PALSAR-2</p>
 <p>The Advanced Land Observing Satellite (<a href="https://www.earthdata.nasa.gov/data/platforms/space-based-platforms/alos" title="ALOS">ALOS</a>) carries the Phased Array type L-band Synthetic Aperture Radar (<a href="https://www.earthdata.nasa.gov/data/instruments/palsar" title="PALSAR">PALSAR</a>). The PALSAR record begins in 2007 and has 25 m spatial resolution. A gap in coverage between ALOS and ALOS-2 means that data are unavailable from 2011 to 2014. Luma-GE currently supports yearly PALSAR mosaics, with the latest coverage available from January 2024. PALSAR ScanSAR data are not supported because they require extensive preprocessing.</p></li>
 </ul>
-<p>The Sentinel-1 preprocessing workflow refers to <span class="citation" data-cites="mullissa_sentinel_2021">(<a href="#ref-mullissa_sentinel_2021" role="doc-biblioref">Mullissa et al. 2021</a>)</span> in the following repository: <a href="https://github.com/adugnag/gee_s1_ard/tree/main">S1_ard</a>. Pre-processing for Sentinel-1 include IW mode filtering, incidence-angle masking, low-backscatter swath-edge masking and speckle filtering (optional). Since PALSAR dataset already a yearly mosaic product, pre-processing only include radiometric calibration (conversion from DN to Db).</p>
+<p>The Sentinel-1 preprocessing workflow refers to <span class="citation" data-cites="mullissa_sentinel_2021">Mullissa et al. (<a href="#ref-mullissa_sentinel_2021" role="doc-biblioref">2021</a>)</span> in the following repository: <a href="https://github.com/adugnag/gee_s1_ard/tree/main">S1_ard</a>. Pre-processing for Sentinel-1 include IW mode filtering, incidence-angle masking, low-backscatter swath-edge masking and speckle filtering (optional). Since PALSAR dataset already a yearly mosaic product, pre-processing only include radiometric calibration (conversion from DN to Db).</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -564,6 +590,7 @@ div.csl-indent {
 <div class="callout-body-container callout-body">
 <p><code>predictor.PredictorCalculation.validate_prerequisites:</code> Validate that required inputs are available for predictor computation. Required input are composite (<code>ee.Image</code>), AOI (<code>ee.FeatureCollection</code>) , and raw image collection (<code>ee.Image.Collection</code>)</p>
 <p><code>predictor.PredictorCalculation.compute_predictors</code> : Initialize predictor computation by validating inputs, calculating selected terrain and spectral metrics, and stacking them into a final output.</p>
+<p><code>predictor.PredictorCalculation.compute_multitemporal_predictors()</code>: Multiyear wrapper delegating to <code>multitemporal.compute_multitemporal_predictors()</code> to build aligned predictor stacks across <code>N &gt;= 2</code> periods while respecting <code>histogram_matched</code> and <code>radiometric_matching</code> (<code>'cdf'</code> / <code>'pif'</code>).</p>
 <p><code>predictor.PredictorCalculation.prepare_module6_summary:</code> Prepare summary metadata for module 6</p>
 <p><code>predictor.PredictorCalculation.resolve_date_range()</code>: resolve date range selection between optical imagery date selection with radar date selection. Therefore, radar date range will always follow optical date selection</p>
 <p><code>predictor.PredictorCalculation.resolve_sar_selection()</code>: determine which radar sensor is selected based on user optical sensor selection</p>
@@ -571,8 +598,53 @@ div.csl-indent {
 </div></li>
 </ol>
 </section>
-<section id="predictors-visualization-and-analysis" class="level2" data-number="5.3">
-<h2 data-number="5.3" class="anchored" data-anchor-id="predictors-visualization-and-analysis"><span class="header-section-number">5.3</span> Predictors Visualization and Analysis</h2>
+<section id="sec-multitemporal-predictors" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="sec-multitemporal-predictors"><span class="header-section-number">5.3</span> Multitemporal Predictor Stack Engineering</h2>
+<p>When mapping across <code>N &gt;= 2</code> periods (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>, <a href="09_multitemporal.html#sec-mt-predictors" class="quarto-xref"><span>Section 9.4</span></a>), Module 5 builds unified, schema-aligned predictor stacks across every period through <code>PredictorCalculation.compute_multitemporal_predictors()</code>:</p>
+<ol type="1">
+<li><p><strong>Static Landscape Layer</strong>: Topographical layers (<code>elevation</code>, <code>slope</code>, <code>aspect</code>, <code>landform</code>) and distance-based metrics (<code>dist_roads</code>, <code>dist_coast</code>, <code>dist_settlement</code>) are computed once for the AOI using the selected <code>dem_source</code> (default <code>'NASADEM'</code>) and attached identically to every period’s predictor stack.</p></li>
+<li><p><strong>Cross-Sensor Spectral Index Filtering and Radiometric Consistency</strong>:</p>
+<ul>
+<li>Requested spectral indices are checked against each period’s available optical bands (aligned to <code>common_bands</code> when harmonized across sensors) via <code>multitemporal.filter_compatible_indices()</code>, partitioning them into <code>compatible_indices</code> and <code>skipped_indices</code> (for example, skipping SWIR/BLUE-dependent indices when Landsat 1–3 MSS is included).</li>
+<li>When neither CDF nor PIF radiometric matching was applied (<code>histogram_matched=False</code> and <code>radiometric_matching not in ('cdf', 'pif')</code>), the period does not use an unscaled Sentinel-2 collection (<code>S2_SR</code>/<code>S2</code>, whose raw collection retains <code>0–10000</code> DN while the composite is scaled to <code>[0, 1]</code>), and all six standard optical bands (<code>BLUE</code>, <code>GREEN</code>, <code>RED</code>, <code>NIR</code>, <code>SWIR1</code>, <code>SWIR2</code>) are present alongside raw collections, indices are computed across the raw image collection (<code>SpectralCalculator.calculate_indices_with_collection()</code>).</li>
+<li>Otherwise, indices are computed directly from each period’s harmonized composite <code>ee.Image</code> (<code>multitemporal.compute_single_image_indices()</code>) so indices never bypass CDF/PIF radiometric matching or mix DN and surface reflectance scales.</li>
+</ul></li>
+<li><p><strong>All-Period SAR Validation</strong>: Requested Sentinel-1 or ALOS PALSAR predictors are retrieved for every period’s date range. SAR bands are retained only when valid imagery is available across <strong>all</strong> periods; if any period lacks SAR coverage, those SAR bands are dropped across every period so all stacks keep identical input bands.</p></li>
+<li><p><strong>Common Feature Intersection</strong>: Band names are intersected across all period stacks to produce <code>common_feature_bands</code>, guaranteeing identical classifier <code>inputProperties</code> across historical and baseline periods (essential for Model Transfer mode in <a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>).</p></li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>predictor.PredictorCalculation.compute_multitemporal_predictors()</code>: Module 5 entry point delegating unified multiyear predictor stack computation across <code>N &gt;= 2</code> periods.</p>
+<p><code>multitemporal.compute_multitemporal_predictors()</code>: Computes static terrain/distance layers once, calculates compatible spectral indices and all-period validated SAR layers, and returns <code>predictor_stacks</code>, <code>feature_bands</code>, <code>common_feature_bands</code>, <code>compatible_indices</code>, and <code>skipped_indices</code>.</p>
+<p><code>multitemporal.filter_compatible_indices()</code>: Partitions requested spectral indices into <code>(compatible_indices, skipped_indices)</code> based on available standardized optical bands.</p>
+<p><code>multitemporal.compute_single_image_indices()</code>: Computes compatible spectral indices directly on a single harmonized composite <code>ee.Image</code> after validating custom or default index coefficients.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>compute_multitemporal_predictors()</code> raises a <code>ValueError</code> if fewer than 2 periods are supplied.</p>
+<p><code>compute_single_image_indices()</code> raises a <code>ValueError</code> if user-supplied index coefficients fail <code>SpectralCalculator.validate_coefficients()</code>.</p>
+</div>
+</div>
+</section>
+<section id="predictors-visualization-and-analysis" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="predictors-visualization-and-analysis"><span class="header-section-number">5.4</span> Predictors Visualization and Analysis</h2>
 <p>This section allow the user to visualize the resulted predictors to visually inspect the spatial distribution of the data. Predictor quality analysis is heavily related with sample quality analysis modules.</p>
 <ol type="1">
 <li><p>If the option to conduct correlation analysis was selected by the user, the system conduct correlation analysis using the following approach</p>
@@ -599,16 +671,16 @@ div.csl-indent {
 </div></li>
 </ol>
 </section>
-<section id="semi-automatic-predictor-selection-and-recommendation" class="level2" data-number="5.4">
-<h2 data-number="5.4" class="anchored" data-anchor-id="semi-automatic-predictor-selection-and-recommendation"><span class="header-section-number">5.4</span> Semi Automatic Predictor Selection and Recommendation</h2>
+<section id="semi-automatic-predictor-selection-and-recommendation" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="semi-automatic-predictor-selection-and-recommendation"><span class="header-section-number">5.5</span> Semi Automatic Predictor Selection and Recommendation</h2>
 <p>Luma GE provides recommendations for ideal predictor selection using a commonly used feature engineering approach, namely Recursive Feature Elimination (RFE) and Recursive Feature Elimination with Cross-Validation (RFECV). RFE/RFECV applies a backward step-wise selection process to find the optimal combination of predictors based on their contribution to the model. It starts by training the model with all input predictors and discards the weakest predictor(s) iteratively while re-evaluating feature importance after each removal. Luma GE supports RFE natively via Earth Engine server-side computation (<code>RFEGEE</code>) as well as a local pure-Python implementation (<code>RFE_CV</code>). The workflow for RFE is shown in the figure below:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="images/mermaid-diagram-puZdu9ynov1fOuPM-30oF-low.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="710"></p>
 </figure>
 </div>
-<section id="rfe-gee" class="level3" data-number="5.4.1">
-<h3 data-number="5.4.1" class="anchored" data-anchor-id="rfe-gee"><span class="header-section-number">5.4.1</span> RFE-GEE</h3>
+<section id="recursive-feature-elimination-in-google-earth-engine-rfegee" class="level3" data-number="5.5.1">
+<h3 data-number="5.5.1" class="anchored" data-anchor-id="recursive-feature-elimination-in-google-earth-engine-rfegee"><span class="header-section-number">5.5.1</span> Recursive Feature Elimination in Google Earth Engine (<code>RFEGEE</code>)</h3>
 <ol type="1">
 <li><p>Input validation</p>
 <p>Prior to running RFE, Luma-GE performs input validation checks to detect invalid or missing parameters and raise informative error messages. Checked inputs include training data (<code>ee.FeatureCollection</code>), optional test data (<code>ee.FeatureCollection</code>, required when <code>track_accuracy=True</code>), minimum number of features to select (<code>&gt;= 1</code> and <code>&lt;= len(features)</code>), and elimination <code>step</code> (<code>&gt; 0</code>). If all inputs are valid, the RFE workflow proceeds.</p>
@@ -673,8 +745,8 @@ div.csl-indent {
 </div>
 </div>
 </section>
-<section id="rfe-cv" class="level3" data-number="5.4.2">
-<h3 data-number="5.4.2" class="anchored" data-anchor-id="rfe-cv"><span class="header-section-number">5.4.2</span> RFE-CV</h3>
+<section id="rfe-cv" class="level3" data-number="5.5.2">
+<h3 data-number="5.5.2" class="anchored" data-anchor-id="rfe-cv"><span class="header-section-number">5.5.2</span> RFE-CV</h3>
 <p>One of the key drawbacks of <code>RFEGEE</code> is computation time, which can be slow due to repeated server-client round-trips to Earth Engine. To overcome this, Luma GE provides a local pure-Python implementation (<code>RFE_CV</code>) using <code>scikit-learn</code>’s <code>RFECV</code> and <code>StratifiedKFold</code> with a <code>RandomForestClassifier</code> wrapper (<code>ProgressRF</code>). It extracts sampled training properties from Earth Engine once (with <code>retainGeometry=False</code>) or accepts a <code>pandas.DataFrame</code> directly, runs cross-validated RFE locally with live progress reporting, and omits model accuracy outputs because <code>scikit-learn</code>’s Random Forest implementation differs from Earth Engine’s <code>smileRandomForest</code>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -696,12 +768,64 @@ div.csl-indent {
 <p><code>predictor.RFE_CV.get_support()</code>: Return a dictionary mapping each feature to a boolean indicating whether it was selected.</p>
 <p><code>predictor.RFE_CV.select_bands()</code>: Subset an input <code>ee.Image</code> to only the recommended feature bands.</p>
 <p><code>predictor.RFE_CV.get_results_dataframe()</code>: Return a <code>pandas.DataFrame</code> containing <code>Feature</code>, <code>Rank</code>, <code>Selected</code>, <code>Status</code>, and Gini <code>Importance</code>, sorted by rank and importance.</p>
-<p><code>predictor.RFE_CV.plot_feature_importance()</code>: Plot a horizontal bar chart of Random Forest (Gini) feature importance for the recommended feature stack (and optionally eliminated features with their elimination rank).</p>
+<p><code>predictor.RFEGEE.get_results_dataframe</code> Generate a dataframe of the corresponding accuracy and importance data</p>
 </div>
 </div>
+</section>
+<section id="sec-rfe-cv" class="level3" data-number="5.5.3">
+<h3 data-number="5.5.3" class="anchored" data-anchor-id="sec-rfe-cv"><span class="header-section-number">5.5.3</span> Recursive Feature Elimination with Cross Validation (<code>RFE_CV</code>)</h3>
+<p>In addition to Earth Engine-native <code>RFEGEE</code>, Module 5 provides <code>predictor.RFE_CV</code>, a local cross-validated Random Forest Recursive Feature Elimination workflow (used by <a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>):</p>
+<ol type="1">
+<li><p><strong>Single Feature Extraction</strong>: Extracts sampled training properties from an <code>ee.FeatureCollection</code> once with <code>retainGeometry=False</code> (applying server-side per-class balanced capping up to <code>max_samples=5000</code> in <code>_GEE_BATCH_SIZE=4000</code> batches) or accepts a <code>pandas.DataFrame</code> directly.</p></li>
+<li><p><strong>Cross-Validated Selection</strong>: Fits scikit-learn <code>RFECV</code> using <code>RandomForestClassifier</code> (<code>cv=3</code>, <code>n_trees=50</code>, <code>max_depth=12</code>, <code>min_samples_leaf=2</code>, <code>step=1</code>, configurable <code>scoring='accuracy'</code>, and <code>n_features_to_select</code> defaulting to <code>max(1, len(features) // 2)</code>). Because scikit-learn’s Random Forest implementation differs from Earth Engine’s <code>smileRandomForest</code>, <code>RFE_CV</code> focuses on selecting and ranking the optimal predictor subset rather than reporting final map accuracy.</p></li>
+<li><p><strong>Band Subsetting and Reporting</strong>: After <code>fit()</code>, users can retrieve the selected feature names, feature rankings, boolean support mask, summary DataFrame, feature importance ranking plot, or directly subset an Earth Engine predictor image (<code>select_bands()</code>).</p></li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>predictor.RFE_CV.fit()</code>: Extracts training features (if given an <code>ee.FeatureCollection</code>), runs stratified cross-validated RFECV, and populates <code>selected_features_</code>, <code>ranking_</code>, <code>support_</code>, and <code>feature_importances_</code>.</p>
+<p><code>predictor.RFE_CV.get_selected_features()</code>: Returns the list of selected predictor names.</p>
+<p><code>predictor.RFE_CV.get_ranking()</code>: Returns the integer elimination ranking dictionary (<code>1</code> = selected).</p>
+<p><code>predictor.RFE_CV.get_support()</code>: Returns a boolean selection dictionary for each candidate predictor.</p>
+<p><code>predictor.RFE_CV.select_bands()</code>: Subsets an <code>ee.Image</code> predictor stack to the selected features.</p>
+<p><code>predictor.RFE_CV.get_results_dataframe()</code>: Returns a ranked summary DataFrame of feature selection and importance metrics.</p>
+<p><code>predictor.RFE_CV.plot_feature_importance()</code>: Renders a horizontal bar chart ranking predictor importances from the fitted RFECV model.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>RFE_CV.__init__()</code> validates all parameters via <code>_validate_inputs()</code>, raising a <code>TypeError</code> if <code>training_data</code> is not an <code>ee.FeatureCollection</code>/<code>pandas.DataFrame</code> or <code>step</code> is invalid, and a <code>ValueError</code> if <code>features</code> is empty, <code>n_features_to_select</code> is out of range, <code>step</code> is out of range, <code>cv &lt; 2</code>, <code>n_trees &lt; 1</code>, <code>max_depth &lt; 1</code>, <code>min_samples_leaf &lt; 1</code>, or <code>max_samples &lt; 1</code>.</p>
+</div>
+</div>
+</section>
+</section>
+</section>
+<section id="references" class="level1 unnumbered">
+<h1 class="unnumbered">References</h1>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-Duan_2026" class="csl-entry" role="listitem">
+Duan, Yuanqiang, Arturo Sanchez-Azofeifa, Chunpeng Chen, et al. 2026. <span>“S2Coast-2023: The First Global 10-Meter Resolution Coastline Dataset Derived from Enhanced Sentinel-2 Composite Imagery Using Google Earth Engine.”</span> <em>Remote Sensing of Environment</em> 334: 115186. https://doi.org/<a href="https://doi.org/10.1016/j.rse.2025.115186">https://doi.org/10.1016/j.rse.2025.115186</a>.
+</div>
+<div id="ref-chaves_recent_2020" class="csl-entry" role="listitem">
+E. D. Chaves, Michel, Michelle C. A. Picoli, and Ieda D. Sanches. 2020. <span>“Recent Applications of Landsat 8/OLI and Sentinel-2/MSI for Land Use and Land Cover Mapping: A Systematic Review.”</span> <em>Remote Sensing</em> 12 (18). <a href="https://www.mdpi.com/2072-4292/12/18/3062">https://www.mdpi.com/2072-4292/12/18/3062</a>.
+</div>
 <div id="ref-meijer_global_2018" class="csl-entry" role="listitem">
 Meijer, J. R., M. A. J. Huijbregts, K. C. G. J. Schotten, and A. M. Schipper. 2018. <span>“Global Patterns of Current and Future Road Infrastructure.”</span> <em>Environmental Research Letters</em> 13 (6): 064006. <a href="https://doi.org/10.1088/1748-9326/aabd42">https://doi.org/10.1088/1748-9326/aabd42</a>.
 </div>
@@ -711,9 +835,10 @@ Montero, David, César Aybar, Miguel D. Mahecha, Francesco Martinuzzi, Maximilia
 <div id="ref-mullissa_sentinel_2021" class="csl-entry" role="listitem">
 Mullissa, Adugna, Andreas Vollrath, Christelle Odongo-Braun, et al. 2021. <span>“Sentinel-1 SAR Backscatter Analysis Ready Data Preparation in Google Earth Engine.”</span> <em>Remote Sensing</em> 13 (10): 1954. <a href="https://doi.org/10.3390/rs13101954">https://doi.org/10.3390/rs13101954</a>.
 </div>
+<div id="ref-Tiecke_2017" class="csl-entry" role="listitem">
+Tiecke, Tobias G., Xianming Liu, Amy Zhang, et al. 2017. <span>“Mapping the World Population One Building at a Time.”</span> <em>CoRR</em> abs/1712.05839. <a href="https://doi.org/10.48550/ARXIV.1712.05839">https://doi.org/10.48550/ARXIV.1712.05839</a>.
 </div>
-</section>
-</section>
+</div>
 </section>
 
 </main> <!-- /main -->
@@ -1200,8 +1325,8 @@ Mullissa, Adugna, Andreas Vollrath, Christelle Odongo-Braun, et al. 2021. <span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./06_classification.html" class="pagination-link" aria-label="LULC Map Generation">
-        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./06_classification.html" class="pagination-link" aria-label="Land Use Land Cover Classification">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

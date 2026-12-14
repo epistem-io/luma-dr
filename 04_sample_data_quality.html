@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -77,6 +96,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -188,7 +236,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./03_sample_data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -200,13 +248,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05_predictor.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06_classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,6 +267,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./placeholders/module08_placeholder.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_multitemporal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></a>
   </div>
 </li>
       </ul>
@@ -272,12 +326,15 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#converting-sample-data-into-earth-engine-format" id="toc-converting-sample-data-into-earth-engine-format" class="nav-link" data-scroll-target="#converting-sample-data-into-earth-engine-format"><span class="header-section-number">4.2.3</span> Converting sample data into Earth Engine format</a></li>
   <li><a href="#starting-the-separability-analysis-computation" id="toc-starting-the-separability-analysis-computation" class="nav-link" data-scroll-target="#starting-the-separability-analysis-computation"><span class="header-section-number">4.2.4</span> Starting the separability analysis computation</a></li>
   <li><a href="#sec-sample-stats" id="toc-sec-sample-stats" class="nav-link" data-scroll-target="#sec-sample-stats"><span class="header-section-number">4.2.5</span> Counting sample data statistics</a></li>
-  <li><a href="#extracting-spectral-and-predictor-value" id="toc-extracting-spectral-and-predictor-value" class="nav-link" data-scroll-target="#extracting-spectral-and-predictor-value"><span class="header-section-number">4.2.6</span> Extracting spectral and predictor value</a></li>
+  <li><a href="#extracting-spectral-and-predictor-values" id="toc-extracting-spectral-and-predictor-values" class="nav-link" data-scroll-target="#extracting-spectral-and-predictor-values"><span class="header-section-number">4.2.6</span> Extracting spectral and predictor values</a></li>
   <li><a href="#sec-sample-pixel-stats" id="toc-sec-sample-pixel-stats" class="nav-link" data-scroll-target="#sec-sample-pixel-stats"><span class="header-section-number">4.2.7</span> Calculating the extracted spectral feature statistics</a></li>
   <li><a href="#sec-caluclate-separability-index" id="toc-sec-caluclate-separability-index" class="nav-link" data-scroll-target="#sec-caluclate-separability-index"><span class="header-section-number">4.2.8</span> Calculating separability index</a></li>
+  <li><a href="#sec-silhouette-predictor-comparison" id="toc-sec-silhouette-predictor-comparison" class="nav-link" data-scroll-target="#sec-silhouette-predictor-comparison"><span class="header-section-number">4.2.9</span> Non-Parametric Silhouette Analysis and Predictor-Set Comparison</a></li>
+  <li><a href="#sec-multitemporal-separability" id="toc-sec-multitemporal-separability" class="nav-link" data-scroll-target="#sec-multitemporal-separability"><span class="header-section-number">4.2.10</span> Multitemporal Separability Analysis</a></li>
   </ul></li>
-  <li><a href="#sec-spectral-profile-visualization" id="toc-sec-spectral-profile-visualization" class="nav-link" data-scroll-target="#sec-spectral-profile-visualization"><span class="header-section-number">4.3</span> Visualization of Reference Data’s Spectral Profile</a></li>
+  <li><a href="#sec-spectral-profile-visualization" id="toc-sec-spectral-profile-visualization" class="nav-link" data-scroll-target="#sec-spectral-profile-visualization"><span class="header-section-number">4.3</span> Visualization of Reference Data’s Spectral Profile and Feature Space</a></li>
   </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
@@ -305,17 +362,17 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="module-overview" class="level1 unnumbered">
 <h1 class="unnumbered">Module Overview</h1>
-<p>This module assesses the spectral separability of LULC classes using sample data and near-cloud-free satellite imagery. Pairwise class separability is quantified using the Transformed Divergence (TD) method based on pixel-level spectral statistics, using only the spectral data from Module 1.</p>
-<p>Since TD algorithms are parametric separability metric, non-parametric separability and visualization tools for sample data quality assessment are supported using Silouette Score, Principal Component Analysis (PCA) and t-SNE (t-distributed Stochastic Neighbor Embedding). PCA and t-SNE are data reduction. Both techniques are designed to transform high-dimensional data into a lower-dimensional space. These approach provides visualization for determining the cluster separability between various predictor used in the classification</p>
-<p>This module is diagnostic only and does not produce inputs for subsequent modules. Its outputs support interpretation of class confusion and provide justification for feature enhancement in later stages of the workflow.</p>
+<p>This module assesses the spectral and feature-space separability of LULC classes using training sample data and either spectral reflectance value (<a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a>) or selected predictor stacks (<a href="05_predictor.html" class="quarto-xref"><span>Chapter 5</span></a>). To quantified pairwise spectral separability, Luma-GE supports two widely use metrics, namely <strong>Transformed Divergence (TD)</strong> (default) and <strong>Jeffries–Matusita (JM)</strong> distance. <strong>Silhouette Score</strong> is use to quantified separability when spectral reflectance band is combine with various predictors.</p>
+<p>To diagnose high-dimensional feature spaces and compare candidate predictor subsets (for example, optical bands only versus full predictor stacks or RFECV-selected subsets), the module also provides predictor-set comparison, utilizing <strong>Principal Component Analysis (PCA)</strong> with biplot feature loadings and <strong>t-SNE (t-distributed Stochastic Neighbor Embedding)</strong>. For multitemporal workflow, multitemporal separability analysis across multiyear mapping periods (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>) is also supported.</p>
+<p>This module is diagnostic only and does not produce required inputs for subsequent modules. Its outputs support interpretation of class confusion, sample refinement, and justification for feature engineering in later stages of the workflow.</p>
 </section>
 <section id="input" class="level1 unnumbered">
 <h1 class="unnumbered">Input</h1>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 25%">
-<col style="width: 15%">
-<col style="width: 58%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -326,23 +383,24 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td>Parameters for the separability analysis</td>
+<td>Parameters for separability and cluster analysis</td>
 <td>User’s input</td>
-<td><p>Contains:</p>
-<ul>
-<li><p>Spatial resolution of the imagery from Module 1 can be adjusted for the separability analysis</p></li>
-<li><p>Number of maximum pixels which the analysis will run for each pair of classes</p></li>
-</ul></td>
+<td>Spatial resolution (<code>scale</code>, default <code>30</code> m), maximum sampled pixels per class (<code>max_pixels_per_class</code>, default <code>7000</code> for single-period or <code>5000</code> for multitemporal), separability metric (<code>'TD'</code>, <code>'JM'</code>, or <code>'SILHOUETTE'</code>), optional feature/band subset (<code>bands</code>), Silhouette distance metric (<code>'euclidean'</code>, <code>'cosine'</code>, or <code>'manhattan'</code>), and stratified subsampling cap (<code>max_samples</code>, default <code>5000</code> for Silhouette/PCA and <code>3000</code> for t-SNE)</td>
 </tr>
 <tr class="even">
-<td>Sample dataset</td>
-<td>Input from Other Modules</td>
-<td>Output from Module 3</td>
+<td>Candidate predictor subsets</td>
+<td>User’s input</td>
+<td>Optional named mapping of band lists (<code>predictor_sets</code>) when comparing multiple feature sets via Silhouette analysis</td>
 </tr>
 <tr class="odd">
-<td>Near-cloud free satellite imagery</td>
+<td>Sample dataset</td>
 <td>Input from Other Modules</td>
-<td>Output from Module 1</td>
+<td>Single-period or per-period training datasets from <a href="03_sample_data.html" class="quarto-xref"><span>Chapter 3</span></a></td>
+</tr>
+<tr class="even">
+<td>Near-cloud-free satellite imagery or predictor stack</td>
+<td>Input from Other Modules</td>
+<td>Harmonized optical composite from <a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a> or multi-band predictor stack from <a href="05_predictor.html" class="quarto-xref"><span>Chapter 5</span></a></td>
 </tr>
 </tbody>
 </table>
@@ -350,8 +408,11 @@ ul.task-list li input[type="checkbox"] {
 <section id="output" class="level1 unnumbered">
 <h1 class="unnumbered">Output</h1>
 <ol type="1">
-<li>Separability analysis result.</li>
-<li>Spectral profile visualization and text description.</li>
+<li>Sample count, class balance, and per-class pixel spectral/predictor statistics tables.</li>
+<li>Pairwise and per-class separability reports (TD, JM, and/or Silhouette Score), including lowest-separability class pairs and Good/Weak/Poor summaries.</li>
+<li>Predictor-set comparison summary table ranking candidate feature subsets.</li>
+<li>Interactive and static visualizations of spectral distributions (histograms, boxplots, 2D/3D scatter plots) and high-dimensional projections (2D/3D t-SNE and PCA biplots).</li>
+<li>Per-period multitemporal separability results (<code>per_period</code>, <code>analyzed_periods</code>, <code>skipped_periods</code>) for multiyear workflows.</li>
 </ol>
 </section>
 <section id="process" class="level1 unnumbered">
@@ -425,7 +486,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>input_utils.shapefile_validator.convert_roi_gdf()</code>: to convert geodataframe into EE Feture Collection. The supported multi-geometries type for this conversions are MultiPoint and MultiPolygon.</p>
+<p><code>input_utils.EE_converter.convert_roi_gdf()</code>: Converts a GeoDataFrame into an Earth Engine <code>FeatureCollection</code>. The supported multi-geometry types for this conversion are <code>MultiPoint</code> and <code>MultiPolygon</code>.</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -482,24 +543,23 @@ ul.task-list li input[type="checkbox"] {
 </div></li>
 </ol>
 </section>
-<section id="extracting-spectral-and-predictor-value" class="level3" data-number="4.2.6">
-<h3 data-number="4.2.6" class="anchored" data-anchor-id="extracting-spectral-and-predictor-value"><span class="header-section-number">4.2.6</span> Extracting spectral and predictor value</h3>
+<section id="extracting-spectral-and-predictor-values" class="level3" data-number="4.2.6">
+<h3 data-number="4.2.6" class="anchored" data-anchor-id="extracting-spectral-and-predictor-values"><span class="header-section-number">4.2.6</span> Extracting spectral and predictor values</h3>
 <ol type="1">
-<li><p>The system extracts the pixel-level spectral values for each sample data by sampling the composite image at the specified scale. The system also limits the maximum number of pixels per LULC class that will be extracted to avoid memory overload. Additionally, the sample</p>
+<li><p>The system extracts pixel-level spectral or predictor values for each sample by sampling the composite or predictor image at the specified <code>scale</code> (default <code>30</code> m, <code>tileScale=16</code>). To avoid Earth Engine memory limits, classes exceeding <code>max_pixels_per_class</code> (default <code>7000</code>) are down-sampled server-side via random sorting prior to a single <code>getInfo()</code> call. For downstream non-parametric metrics and dimensionality-reduction projections, valid numeric feature columns are resolved automatically (supporting explicit <code>bands</code> subsets such as RFECV outputs) and large extracted tables are further reduced via proportional stratified subsampling across classes.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Function
+<span class="screen-reader-only">Tip</span>Related Functions
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>sample_data_quality.sample_quality.extract_spectral_values()</code> : to extract and compile spectral reflectance values for all sample data. The result is a dataframe containing band values for each sample data.</p>
-<p><code>sample_data_quality.sample_quality.limit_samples_per_class()</code> : limits (down-samples) the number of sample data per class whenever the number of available samples exceeds the maximum pixel threshold with random sampling.</p>
-<p><code>sample_data_quality.get_feature_column</code>: Resolve valid numeric feature/predictor columns from the DataFrame.</p>
-<p><code>sample_data_quality._stratified_subsample</code> : Perform stratified subsampling across classes so non-parametric metrics and embeddings execute quickly on large extracted pixel tables.</p>
+<p><code>sample_data_quality.sample_quality.extract_spectral_values()</code>: Extracts and compiles pixel-level band/predictor values across all training classes into a cleaned pandas DataFrame, applying per-class down-sampling when class counts exceed <code>max_pixels_per_class</code>.</p>
+<p><code>sample_data_quality.sample_quality._get_feature_columns()</code>: Resolves valid numeric feature/predictor columns from the extracted DataFrame, honoring optional explicit <code>bands</code> subsets (e.g., post-RFECV bands).</p>
+<p><code>sample_data_quality.sample_quality._stratified_subsample()</code>: Performs proportional stratified subsampling across classes (<code>max_samples</code>, default <code>5000</code>) so non-parametric metrics and embeddings execute quickly on large extracted pixel tables.</p>
 </div>
 </div></li>
 </ol>
@@ -518,7 +578,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>sample_data_quality.sample_quality.sample_pixel_stats()</code> : calculates per-class spectral statistics (mean, std, min, max, median, count) for all bands.</p>
+<p><code>sample_data_quality.sample_quality.sample_pixel_stats()</code> : calculates per-class spectral statistics (mean, std, min, max, median, count) for all features.</p>
 <p><code>sample_data_quality.sample_quality.get_sample_pixel_stats_df()</code> : converts the computed statistics into a dataframe.</p>
 </div>
 </div></li>
@@ -527,33 +587,17 @@ ul.task-list li input[type="checkbox"] {
 <section id="sec-caluclate-separability-index" class="level3" data-number="4.2.8">
 <h3 data-number="4.2.8" class="anchored" data-anchor-id="sec-caluclate-separability-index"><span class="header-section-number">4.2.8</span> Calculating separability index</h3>
 <ol type="1">
-<li><p>The system computes the class-to-class separability using Transformed Divergence (TD).</p></li>
-<li><p>The system generates a pairwise separability matrix and converts the results into a structured dataframe.</p></li>
-<li><p>The system categorizes the number of good, weak, and poor class pairs as a summary for user.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Function
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><code>sample_data_quality.sample_quality.check_class_separability()</code>: calculates the pairwise separability values between classes using Transformed Divergence. The choice of using TD as the algorithm is still hard-coded.</p>
-<p><code>sample_data_quality.sample_quality.get_separability_df()</code>: converts separability results into a dataframe with class names and interpretation levels.</p>
-<p><code>sample_data_quality.sample_quality.lowest_separability()</code>: extracts the class pairs with the lowest separability scores.</p>
-<p><code>sample_data_quality.sample_quality.sum_separability()</code>: produces a summary report counting how many class pairs fall under good, weak, or poor separability categories.</p>
-<p><code>sample_data_quality.compute_silhouette_analysis</code>: Compute non-parametric Silhouette Score analysis on standardized predictor features. Evaluates how tightly grouped each class is relative to its nearest neighboring class in [-1.0, +1.0] without assuming Gaussian distributions or inverting covariance matrices.</p>
-</div>
-</div></li>
-</ol>
-</section>
-</section>
-<section id="sec-spectral-profile-visualization" class="level2" data-number="4.3">
-<h2 data-number="4.3" class="anchored" data-anchor-id="sec-spectral-profile-visualization"><span class="header-section-number">4.3</span> Visualization of Reference Data’s Spectral Profile</h2>
-<ol type="1">
-<li><p>The system provides four different visualization options of the spectral distributions and clustering.</p>
+<li><p>Luma-GE computes pairwise class-to-class separability using the requested <code>method</code>:</p>
+<ul>
+<li><strong>Transformed Divergence (<code>'TD'</code>, default)</strong>: Parametric metric in <span class="math inline">\([0, 2]\)</span> based on class mean vectors and regularized covariance matrices (<span class="math inline">\(10^{-6} I\)</span> regularization with pseudo-inverse fallback).</li>
+<li><strong>Jeffries–Matusita distance (<code>'JM'</code>)</strong>: Parametric metric in <span class="math inline">\([0, 2]\)</span> derived from the Bhattacharyya distance between class distributions.</li>
+<li><strong>Silhouette Score (<code>'SILHOUETTE'</code>)</strong>: Non-parametric metric in <span class="math inline">\([-1, +1]\)</span> computed on standardized features (<code>StandardScaler</code>) for every 2-class pair without Gaussian assumptions or covariance inversion. Further reading for silhouette analysis computation logic can be found in <span class="citation" data-cites="Clabaut_2026">Clabaut et al. (<a href="#ref-Clabaut_2026" role="doc-biblioref">2026</a>)</span> and <span class="citation" data-cites="Rousseeuw_1987">Rousseeuw (<a href="#ref-Rousseeuw_1987" role="doc-biblioref">1987</a>)</span></li>
+</ul></li>
+<li><p>The system formats the pairwise separability matrix into a deduplicated DataFrame sorted from lowest to highest separability, attaches human-readable class names and interpretation labels, and summarizes the count of Good, Weak/Marginal, and Poor class pairs:</p>
+<ul>
+<li><strong>TD / JM thresholds</strong>: Good (<span class="math inline">\(\ge 1.8\)</span>), Weak/Marginal (<span class="math inline">\(1.0 \le x &lt; 1.8\)</span>), Poor (<span class="math inline">\(&lt; 1.0\)</span>).</li>
+<li><strong>Silhouette thresholds</strong>: Good (<span class="math inline">\(\ge 0.50\)</span>), Weak/Marginal (<span class="math inline">\(0.25 \le x &lt; 0.50\)</span>), Poor (<span class="math inline">\(&lt; 0.25\)</span>).</li>
+</ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -564,20 +608,133 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>sample_data_quality.spectral_plotter.plot_histogram()</code>: generates overlaid interactive histograms of selected bands showing class-wise frequency distributions</p>
-<p><code>sample_data_quality.spectral_plotter.plot_boxplot()</code>: creates interactive boxplots summarizing per-class band statistics (median, quartiles, outliers) for selected bands.</p>
-<p><code>sample_data_quality.spectral_plotter.interactive_scatter_plot()</code>: produces an interactive 2D scatter plot of two bands with class coloring and hover details for exploring class clustering.</p>
-<p><code>sample_data_quality.spectral_plotter.static_scatter_plot()</code>: renders a static 2D scatter plot with optional confidence ellipses</p>
-<p><code>sample_data_quality.spectral_plotter.add_elipse()</code>: draws a confidence ellipse axis for a class’ 2D band distribution (used by <code>static_scatter_plot</code>).</p>
-<p><code>sample_data_quality.spectral_plotter.scatter_plot_3d()</code>: builds an interactive 3D scatter plot to explore three-band feature space and rotate/zoom clusters.</p>
-<p><code>sample_data_quality.compute_tsne_coordinates()</code>: Compute 2D or 3D t-SNE embedding coordinates on standardized predictor features. Returns a DataFrame containing TSNE_1, TSNE_2 (, TSNE_3) and class metadata.</p>
-<p><code>sample_data_quality.compute_pca_coordinates()</code> : Compute PCA projection coordinates, explained variance ratios, and feature loadings on standardized predictor features.</p>
+<p><code>sample_data_quality.sample_quality.check_class_separability()</code>: Calculates the pairwise separability matrix between classes using <code>'TD'</code> (default), <code>'JM'</code>, or <code>'SILHOUETTE'</code> over all bands or an explicit <code>bands</code> subset.</p>
+<p><code>sample_data_quality.sample_quality.transform_divergence()</code>: Computes Transformed Divergence between two class feature arrays.</p>
+<p><code>sample_data_quality.sample_quality._jeffries_matusita_distance()</code>: Computes Jeffries–Matusita distance via Bhattacharyya distance between two class feature arrays.</p>
+<p><code>sample_data_quality.sample_quality.separability_level()</code>: Categorizes a TD/JM (<code>0–2</code>) or Silhouette (<code>-1</code> to <code>+1</code>) score into Good, Weak/Marginal, or Poor separability.</p>
+<p><code>sample_data_quality.sample_quality.get_separability_df()</code>: Converts pairwise separability results into a sorted DataFrame with class names, metric values (<code>TD_Distance</code>, <code>JM_Distance</code>, or <code>Silhouette_Score</code>), and interpretation levels.</p>
+<p><code>sample_data_quality.sample_quality.lowest_separability()</code>: Extracts the <code>top_n</code> (default <code>10</code>) class pairs with the lowest separability scores.</p>
+<p><code>sample_data_quality.sample_quality.sum_separability()</code>: Produces a summary report counting total, Good, Weak, and Poor class pairs.</p>
+<p><code>sample_data_quality.sample_quality.print_analysis_summary()</code>: Prints a formatted console summary of overall separability counts and the lowest-separability class pairs.</p>
 </div>
 </div></li>
 </ol>
-
-
 </section>
+<section id="sec-silhouette-predictor-comparison" class="level3" data-number="4.2.9">
+<h3 data-number="4.2.9" class="anchored" data-anchor-id="sec-silhouette-predictor-comparison"><span class="header-section-number">4.2.9</span> Non-Parametric Silhouette Analysis and Predictor-Set Comparison</h3>
+<ol type="1">
+<li><p>In addition to pairwise separability, the system computes a full non-parametric Silhouette analysis across all classes simultaneously on standardized features (with configurable distance <code>metric</code>: <code>'euclidean'</code> [default], <code>'cosine'</code>, or <code>'manhattan'</code>, and stratified subsampling capped at <code>max_samples=5000</code>). The analysis returns the <code>overall_score</code>, a per-class summary table (<code>Mean_Silhouette</code>, <code>Std_Silhouette</code>, <code>Min_Silhouette</code>, <code>Negative_Ratio</code> of potentially misclassified/overlapping samples with score <span class="math inline">\(&lt; 0\)</span>, and <code>Separability_Level</code>), and the pairwise Silhouette matrix.</p></li>
+<li><p>To evaluate whether selected predictors or feature selection improve class separation, the system can compare multiple named candidate predictor subsets (for example, <code>Optical Only</code>, <code>Full Predictor Stack</code>, and <code>RFECV Selected</code>) on the same extracted sample DataFrame and rank them by <code>Overall_Silhouette</code>, while also reporting <code>Num_Bands</code>, <code>Mean_Pairwise_Silhouette</code>, <code>Min_Pairwise_Silhouette</code>, <code>Worst_Class_Pair</code>, and <code>Negative_Sample_Ratio</code>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>sample_data_quality.sample_quality.compute_silhouette_analysis()</code>: Computes overall, per-class, and pairwise non-parametric Silhouette statistics on standardized features.</p>
+<p><code>sample_data_quality.sample_quality.get_class_silhouette_df()</code>: Returns the per-class Silhouette summary DataFrame sorted from lowest to highest <code>Mean_Silhouette</code>.</p>
+<p><code>sample_data_quality.sample_quality.compare_predictor_sets()</code>: Evaluates and ranks multiple candidate predictor subsets (<code>predictor_sets</code>) using Silhouette analysis.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-multitemporal-separability" class="level3" data-number="4.2.10">
+<h3 data-number="4.2.10" class="anchored" data-anchor-id="sec-multitemporal-separability"><span class="header-section-number">4.2.10</span> Multitemporal Separability Analysis</h3>
+<ol type="1">
+<li><p>For multiyear LULC workflows (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>, <a href="09_multitemporal.html#sec-mt-separability" class="quarto-xref"><span>Section 9.5.1</span></a>), the system executes separability analysis across <code>N &gt;= 2</code> periods using either harmonized optical composites (<code>get_multitemporal_composites()</code>) or aligned multiyear predictor stacks (<code>compute_multitemporal_predictors()</code>).</p></li>
+<li><p>Only periods containing non-null, non-empty training data are evaluated (for example, only <code>reference_period</code> in Model Transfer mode, or every period in Batch mode); GeoDataFrame training sets are automatically converted to Earth Engine <code>FeatureCollection</code> objects via <code>EE_converter.convert_roi_gdf()</code>, and periods without training data are recorded under <code>skipped_periods</code>.</p></li>
+<li><p>For each analyzed period, the system extracts pixel values (default <code>scale=30</code> m, <code>max_pixels_per_class=5000</code>), computes <code>separability_df</code> and <code>summary_df</code> using the requested <code>method</code> (<code>'TD'</code>, <code>'JM'</code>, or <code>'SILHOUETTE'</code>), and optionally attaches full Silhouette diagnostics (<code>include_silhouette=True</code>, <code>silhouette_metric='euclidean'</code>).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>sample_data_quality.sample_quality.run_multitemporal_separability()</code>: Static entry point running per-period separability analysis across multiyear composites or predictor stacks, returning <code>{'per_period', 'analyzed_periods', 'skipped_periods'}</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>run_multitemporal_separability()</code> raises a <code>ValueError</code> if any period label in <code>period_order</code> is missing from <code>composites_by_period</code>.</p>
+</div>
+</div></li>
+</ol>
+</section>
+</section>
+<section id="sec-spectral-profile-visualization" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="sec-spectral-profile-visualization"><span class="header-section-number">4.3</span> Visualization of Reference Data’s Spectral Profile and Feature Space</h2>
+<ol type="1">
+<li><p><strong>Band-Level Spectral Distributions and Scatter Plots</strong>: Luma-GE provides interactive and static plots to inspect per-class band distributions, overlap, and clustering across selected optical bands or predictors.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>sample_data_quality.spectral_plotter.plot_histogram()</code>: Generates overlaid interactive Plotly histograms of selected bands (<code>max_bands=3</code>, <code>bins=30</code>) showing class-wise frequency distributions.</p>
+<p><code>sample_data_quality.spectral_plotter.plot_boxplot()</code>: Creates interactive Plotly boxplots summarizing per-class band statistics (median, quartiles, outliers) for selected bands (<code>max_bands=5</code>).</p>
+<p><code>sample_data_quality.spectral_plotter.interactive_scatter_plot()</code>: Produces an interactive 2D Plotly scatter plot of two bands with class coloring and hover details for exploring class clustering.</p>
+<p><code>sample_data_quality.spectral_plotter.static_scatter_plot()</code>: Renders a static Matplotlib 2D scatter plot with optional confidence ellipses.</p>
+<p><code>sample_data_quality.spectral_plotter.add_elipse()</code>: Draws a confidence ellipse (<code>n_std=2</code>) for a class’s 2D band distribution (used by <code>static_scatter_plot()</code>).</p>
+<p><code>sample_data_quality.spectral_plotter.scatter_plot_3d()</code>: Builds an interactive 3D Plotly scatter plot to explore three-band feature space and rotate/zoom clusters.</p>
+</div>
+</div></li>
+<li><p><strong>High-Dimensional Feature-Space Projections</strong>: When analyzing multi-band predictor stacks beyond 2–3 bands many of which did not have linear relations, feature projections is required. Luma-GE standardizes the value all selected predictors, performs stratified subsampling, and projects samples into 2D or 3D feature space. Currently, two approach are supported:</p>
+<ul>
+<li><strong>t-SNE (t-distributed Stochastic Neighbor Embedding)</strong>: Computes non-linear 2D or 3D embeddings (<code>n_components=2</code> or <code>3</code>, <code>perplexity=30.0</code> automatically clamped for small sample sizes, PCA initialization, <code>max_samples=3000</code>) and renders interactive plot (<code>interactive=True</code>) or static plots.</li>
+<li><strong>PCA (Principal Component Analysis)</strong>: Computes linear 2D or 3D principal component projections (<code>max_samples=5000</code>), explained variance ratios, and ranked feature loadings, optionally overlaying the top predictor loading arrows (<code>show_loadings=True</code>, <code>top_n_loadings=8</code>) in 2D mode to reveal which predictors drive class separation.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>sample_data_quality.sample_quality.compute_tsne_coordinates()</code>: Computes 2D or 3D t-SNE embedding coordinates on standardized predictor features, returning a DataFrame with <code>TSNE_1</code>, <code>TSNE_2</code> (and <code>TSNE_3</code>) plus class metadata.</p>
+<p><code>sample_data_quality.spectral_plotter.plot_tsne()</code>: Renders an interactive or static 2D/3D t-SNE scatter plot from extracted sample features.</p>
+<p><code>sample_data_quality.sample_quality.compute_pca_coordinates()</code>: Computes PCA projection coordinates, explained variance ratios, and ranked feature loadings on standardized predictor features.</p>
+<p><code>sample_data_quality.spectral_plotter.plot_pca()</code>: Renders an interactive or static 2D/3D PCA projection with optional 2D predictor loading arrows (biplot).</p>
+</div>
+</div></li>
+</ol>
+</section>
+</section>
+<section id="references" class="level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-Clabaut_2026" class="csl-entry" role="listitem">
+Clabaut, Étienne, Samuel Foucher, and Yacine Bouroubi. 2026. <span>“A Systematic Evaluation of the COTQ Provincial Land Cover Product: Structural Consistency, Spectral Separability, and Relative Positioning Against ESA, ESRI, and Google Products.”</span> <em>Canadian Journal of Remote Sensing</em> 52 (1): 2754531. <a href="https://doi.org/10.1080/07038992.2026.2754531">https://doi.org/10.1080/07038992.2026.2754531</a>.
+</div>
+<div id="ref-Rousseeuw_1987" class="csl-entry" role="listitem">
+Rousseeuw, Peter J. 1987. <span>“Silhouettes: A Graphical Aid to the Interpretation and Validation of Cluster Analysis.”</span> <em>Journal of Computational and Applied Mathematics</em> 20: 53–65. https://doi.org/<a href="https://doi.org/10.1016/0377-0427(87)90125-7">https://doi.org/10.1016/0377-0427(87)90125-7</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->
@@ -1059,13 +1216,13 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./03_sample_data.html" class="pagination-link" aria-label="Sample Data Generation">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span>
+      <a href="./03_sample_data.html" class="pagination-link" aria-label="Sample Data Generation and Management">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./05_predictor.html" class="pagination-link" aria-label="Predictor Generation">
-        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./05_predictor.html" class="pagination-link" aria-label="Predictor Engineering">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

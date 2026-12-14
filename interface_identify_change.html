@@ -188,7 +188,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./03_sample_data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -200,13 +200,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05_predictor.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06_classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,6 +219,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./placeholders/module08_placeholder.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_multitemporal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></a>
   </div>
 </li>
       </ul>
@@ -254,8 +260,46 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-identify-change-bitemporal" id="toc-sec-identify-change-bitemporal" class="nav-link active" data-scroll-target="#sec-identify-change-bitemporal">Bi-temporal Map Generation</a></li>
+  <li><a href="#sec-identify-change-basic-information" id="toc-sec-identify-change-basic-information" class="nav-link" data-scroll-target="#sec-identify-change-basic-information">Step 1: Basic Information</a>
+  <ul class="collapse">
+  <li><a href="#sec-identify-change-geographic-area" id="toc-sec-identify-change-geographic-area" class="nav-link" data-scroll-target="#sec-identify-change-geographic-area">Step 1.1: Geographic Area</a>
+  <ul class="collapse">
+  <li><a href="#step-1.1.a-upload-area" id="toc-step-1.1.a-upload-area" class="nav-link" data-scroll-target="#step-1.1.a-upload-area">Step 1.1.a: Upload Area</a></li>
+  <li><a href="#step-1.1.b-draw-area" id="toc-step-1.1.b-draw-area" class="nav-link" data-scroll-target="#step-1.1.b-draw-area">Step 1.1.b: Draw Area</a></li>
+  <li><a href="#step-1.1.c-administrative-boundaries" id="toc-step-1.1.c-administrative-boundaries" class="nav-link" data-scroll-target="#step-1.1.c-administrative-boundaries">Step 1.1.c: Administrative Boundaries</a></li>
+  </ul></li>
+  <li><a href="#sec-identify-change-time-period" id="toc-sec-identify-change-time-period" class="nav-link" data-scroll-target="#sec-identify-change-time-period">Step 1.2: Time Periods</a></li>
+  <li><a href="#sec-identify-change-satellite-imageries" id="toc-sec-identify-change-satellite-imageries" class="nav-link" data-scroll-target="#sec-identify-change-satellite-imageries">Step 1.3: Satellite Imagery</a></li>
+  <li><a href="#sec-identify-change-preview" id="toc-sec-identify-change-preview" class="nav-link" data-scroll-target="#sec-identify-change-preview">Step 1.4: Confirm and Preview</a></li>
+  </ul></li>
+  <li><a href="#sec-identify-change-lulc-classification" id="toc-sec-identify-change-lulc-classification" class="nav-link" data-scroll-target="#sec-identify-change-lulc-classification">Step 2: Land Use and Land Cover Classification</a>
+  <ul class="collapse">
+  <li><a href="#sec-identify-change-lulc-own-classification" id="toc-sec-identify-change-lulc-own-classification" class="nav-link" data-scroll-target="#sec-identify-change-lulc-own-classification">Step 2.a: Own Classification</a>
+  <ul class="collapse">
+  <li><a href="#sec-identify-change-manual-input" id="toc-sec-identify-change-manual-input" class="nav-link" data-scroll-target="#sec-identify-change-manual-input">Step 2.a.a: Manual Input</a></li>
+  <li><a href="#sec-map-generation-upload-classes" id="toc-sec-map-generation-upload-classes" class="nav-link" data-scroll-target="#sec-map-generation-upload-classes">Step 2.a.b: Upload Classes</a></li>
+  </ul></li>
+  <li><a href="#step-2.b-default-classification" id="toc-step-2.b-default-classification" class="nav-link" data-scroll-target="#step-2.b-default-classification">Step 2.b: Default Classification</a></li>
+  </ul></li>
+  <li><a href="#sec-identify-change-sample-data" id="toc-sec-identify-change-sample-data" class="nav-link" data-scroll-target="#sec-identify-change-sample-data">Step 3: Mapping Sample Data</a>
+  <ul class="collapse">
+  <li><a href="#sec-identify-change-upload-sample-data" id="toc-sec-identify-change-upload-sample-data" class="nav-link" data-scroll-target="#sec-identify-change-upload-sample-data">Step 3.a: Upload Sample Data</a></li>
+  <li><a href="#sec-identify-change-oss" id="toc-sec-identify-change-oss" class="nav-link" data-scroll-target="#sec-identify-change-oss">Step 3.b: On Screen Sampling</a>
+  <ul class="collapse">
+  <li><a href="#step-3.b.a-add-point" id="toc-step-3.b.a-add-point" class="nav-link" data-scroll-target="#step-3.b.a-add-point">Step 3.b.a: Add Point</a></li>
+  <li><a href="#step-3.b.b-draw-area" id="toc-step-3.b.b-draw-area" class="nav-link" data-scroll-target="#step-3.b.b-draw-area">Step 3.b.b: Draw Area</a></li>
+  </ul></li>
+  <li><a href="#sec-identify-change-separability-analysis" id="toc-sec-identify-change-separability-analysis" class="nav-link" data-scroll-target="#sec-identify-change-separability-analysis">Step 3.c: Separability Analysis</a></li>
+  </ul></li>
+  <li><a href="#sec-identify-change-parameters" id="toc-sec-identify-change-parameters" class="nav-link" data-scroll-target="#sec-identify-change-parameters">Step 4: Customize Mapping Parameters</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -279,8 +323,861 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="sec-identify-change-bitemporal" class="level1">
+<h1>Bi-temporal Map Generation</h1>
+<p><strong>Overview</strong></p>
+<p>In this workflow, the user produces bi-temporal Land Use and Land Cover (LULC) maps across two time frames simultaneously. Each step is presented as a panel on the left of the map canvas and progresses via the indicator at the top of the panel in number and step summary. To ensure usability regardless of technical knowhow, user cannot skip steps; each step unlocks the next only after the required input has been provided by the user and the Geospatial Engine (GE) confirms the corresponding output has been produced and saved.</p>
+</section>
+<section id="sec-identify-change-basic-information" class="level1">
+<h1>Step 1: Basic Information</h1>
+<p><strong>Overview</strong></p>
+<p>On the stepper numbered 1 (Basic info), the user provide the inputs needed before any geospatial computation: where to map, the time frames the user wants to analyze, and from which satellite imagery sources.</p>
+<section id="sec-identify-change-geographic-area" class="level2">
+<h2 class="anchored" data-anchor-id="sec-identify-change-geographic-area">Step 1.1: Geographic Area</h2>
+<p><strong>Overview</strong></p>
+<p>This is the first required input in the Map Generation workflow where the user specify the geographic area they want to map by choosing one of three methods available: upload, draw area, or select an administrative boundary.</p>
+<section id="step-1.1.a-upload-area" class="level3">
+<h3 class="anchored" data-anchor-id="step-1.1.a-upload-area">Step 1.1.a: Upload Area</h3>
+<p><strong>Overview</strong></p>
+<p>The user uploads a polygon file to define the geographic boundary of the area they want to map.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user clicks “Upload area”.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li><p>The user uploads their own AOI file in&nbsp;<code>.zip</code>&nbsp;format that should include all required shapefile components (<code>.shp</code>,&nbsp;<code>.shx</code>,&nbsp;<code>.dbf</code>,&nbsp;<code>.prj</code>). The system also supports uploads of&nbsp;<code>.kml</code>&nbsp;or&nbsp;<code>.kmz</code>&nbsp;files.</p></li>
+<li><p>The user chooses a spatial resolution from the selections (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).</p></li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system checks the <code>.shp</code> or <code>.kml</code> inside the <code>.zip</code> file.</p>
+<p><strong>Input from User:</strong> A polygon file in <code>.zip</code> format that includes all required shapefile components.</p>
+<p><strong>Outcome:</strong> If shapefile components pass validation, continue to Process 2.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the shapefile components do not match, an error warning is displayed: ’No <code>.shp</code> file found in the <code>.zip</code> file.’</p>
+</div>
+</div></li>
+<li><p>(Interface) The system retrieves AOI file information.</p>
+<p><strong>Outcome:</strong> If all file information is correct, continue to Process 3.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the file information cannot be found, an error warning is displayed: ’AOI not found’</p>
+</div>
+</div></li>
+<li><p>(Interface) The system retrieves AOI file area size information.</p>
+<p><strong>Outcome:</strong> If the area size information is within the maximum area allowed, continue to Process 4.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the area size information is bigger than 2,000,000 ha, an error warning is displayed: ’Draw area exceeds maximum limit (2,000,000 ha)’</p>
+</div>
+</div></li>
+<li><p>(GE) The system validates the geometry of the AOI for both <code>.shp</code> and <code>.kml</code> using <a href="01_data_acquisition.html#sec-validation-of-shapefile-geometries" class="quarto-xref"><span>Correction of Shapefile Geometries</span></a>.</p>
+<p><strong>Input from Interface:</strong> AOI for both <code>.shp</code> and <code>.kml</code> file formats.</p>
+<p><strong>Outcome:</strong> If GIS file completeness is validated, continue to Process 5.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If validation failed, an error warning is displayed: ‘Geometry validation failed.’</p>
+</div>
+</div></li>
+<li><p>(Interface) The system returns the validated and processed shapefile.</p>
+<p><strong>Input from GE:</strong> Validated and processed shapefile.</p>
+<p><strong>Outcome:</strong> The system shows a confirmation when the AOI is loaded successfully by showing a pink box with the name of the file uploaded and the approximate size of the chosen area.</p></li>
+<li><p>(Interface) The system activates the next step.</p>
+<p><strong>Input from User:</strong> A spatial resolution selection (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).</p>
+<p><strong>Input from GE:</strong> Validated and processed shapefile.</p>
+<p><strong>Outcome:</strong> “Confirm” button activated.</p></li>
+<li><p>(Interface) The system redirected to the panel in the beginning of <a href="#sec-identify-change-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> with a pink box with a summary of input method, file/location, approximate area, and spatial resolution chosen.</p>
+<p><strong>Input from User:</strong> The user clicks “Confirm” button.</p>
+<p><strong>Outcome:</strong> The tick box next to Geographic Area turned into a green tick, the user is allowed to continue to <a href="#sec-identify-change-time-period" class="quarto-xref"><span>Step 1.2: Time Periods</span></a>.</p></li>
+<li><p>(Interface) The uploaded file is deleted.</p>
+<p><strong>Input from User:</strong> The user clicks “Reselect area”.</p>
+<p><strong>Outcome:</strong> All inputs are being reset, the user will be redirected to <a href="#sec-identify-change-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a>.</p></li>
+</ol>
+</section>
+<section id="step-1.1.b-draw-area" class="level3">
+<h3 class="anchored" data-anchor-id="step-1.1.b-draw-area">Step 1.1.b: Draw Area</h3>
+<p><strong>Overview</strong></p>
+<p>The user draws their area of interest directly on the map by creating borders of area they want to map. Each click adds a new side/edge (vertex) to the polygon, with a double-click to finish drawing and close the polygon. This is useful when the user does not have a prepared polygon file or wants to quickly define a simple area.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user clicks “Draw area”.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li><p>The user creates a series of clicks on the map to create a polygon.</p></li>
+<li><p>The user chooses a spatial resolution from the selections (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).</p></li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system retrieves the AOI area size information.</p>
+<p><strong>Input from User:</strong> A series of clicks on the map to create a polygon.</p>
+<p><strong>Outcome:</strong> The system shows a confirmation when the AOI is loaded successfully by showing a pink box with the approximate drawn area size.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the area size information is bigger than 2,000,000 ha, an error warning is displayed: ’Draw area exceeds maximum limit (2,000,000 ha)’</p>
+</div>
+</div></li>
+<li><p>(Interface) The system activates the next step.</p>
+<p><strong>Input from User:</strong> A spatial resolution selection (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).</p>
+<p><strong>Input from GE:</strong> Validated and processed shapefile.</p>
+<p><strong>Outcome:</strong> The “Confirm” button is activated.</p></li>
+<li><p>(Interface) The system redirected to the panel in the beginning of <a href="#sec-identify-change-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> with a pink box with a summary of input method, file/location, approximate area, and spatial resolution chosen.</p>
+<p><strong>Input from User:</strong> The user clicks “Confirm” button.</p>
+<p><strong>Outcome:</strong> The tick box next to Geographic Area turned into a green tick, the user is allowed to continue to <a href="#sec-identify-change-time-period" class="quarto-xref"><span>Step 1.2: Time Periods</span></a>.</p></li>
+<li><p>(Interface) The drawn polygon is deleted.</p>
+<p><strong>Input from User:</strong> The user clicks “Reselect area”.</p>
+<p><strong>Outcome:</strong> All inputs are being reset, the user will be redirected to <a href="#sec-identify-change-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a>.</p></li>
+</ol>
+</section>
+<section id="step-1.1.c-administrative-boundaries" class="level3">
+<h3 class="anchored" data-anchor-id="step-1.1.c-administrative-boundaries">Step 1.1.c: Administrative Boundaries</h3>
+<p><strong>Overview</strong></p>
+<p>The user selects the area they want to map based on a drop down list of Indonesian regency administrative boundaries. Disclaimer about the data source (Badan Informasi Geospasial) is included with the data uploaded as GEE asset and the link provided and shared publicly. The system provides a preview of the selected boundary.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user clicks “Select district/city”.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li><p>The user selects an AOI based on a drop down list of Indonesian regency administrative boundaries.</p></li>
+<li><p>The user chooses a spatial resolution from the selections (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).</p></li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(GE) The system loads the related functions in <a href="01_data_acquisition.html#sec-aoi-from-administrative-boundary" class="quarto-xref"><span>AOI from Indonesia Administrative Boundaries</span></a> containing Indonesian administrative boundaries from Badan Informasi Geospasial and extracts the regency name and provide complete list of the available regencies for the user.</p>
+<p><strong>Input from Interface:</strong> “Select district/city” is selected in <a href="#sec-identify-change-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a>.</p>
+<p><strong>Outcome:</strong> List of regency/city names provided to the interface for drop down list.</p></li>
+<li><p>(Interface) The system retrieves the AOI information from the selected administrative boundary selections.</p>
+<p><strong>Input from User:</strong> An administrative boundary selected by the user.</p>
+<p><strong>Outcome:</strong> Provide name of selected administrative boundary to Process 3.</p></li>
+<li><p>(GE) The system converts selected polygon from <a href="01_data_acquisition.html#sec-aoi-from-administrative-boundary" class="quarto-xref"><span>AOI from Indonesia Administrative Boundaries</span></a> for visualization.</p>
+<p><strong>Input from Interface:</strong> Name of selected administrative boundary</p>
+<p><strong>Outcome:</strong> The system provides a preview of the selected boundary on the map canvas.</p></li>
+<li><p>(Interface) The system activates the next step.</p>
+<p><strong>Input from User:</strong> A spatial resolution selection (10 m x 10 m, 30 m x 30 m, 100 m x 100 m).</p>
+<p><strong>Input from GE:</strong> Selected administrative polygon from Process 2.</p>
+<p><strong>Outcome:</strong> “Confirm” button activated.</p></li>
+<li><p>(Interface) The system redirected to the panel in the beginning of <a href="#sec-identify-change-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> with a pink box with a summary of input method, file/location, approximate area, and spatial resolution chosen.</p>
+<p><strong>Input from User:</strong> The user clicks “Confirm” button.</p>
+<p><strong>Outcome:</strong> The tick box next to Geographic Area turned into a green tick, the user is allowed to continue to <a href="#sec-identify-change-time-period" class="quarto-xref"><span>Step 1.2: Time Periods</span></a>.</p></li>
+<li><p>(Interface) The selected administrative polygon is deleted.</p>
+<p><strong>Input from User:</strong> The user clicks “Reselect area”.</p>
+<p><strong>Outcome:</strong> All inputs are being reset, the user will be redirected to Process 1.</p></li>
+</ol>
+</section>
+</section>
+<section id="sec-identify-change-time-period" class="level2">
+<h2 class="anchored" data-anchor-id="sec-identify-change-time-period">Step 1.2: Time Periods</h2>
+<p><strong>Overview</strong></p>
+<p>The user defines the two time periods for the land use and land cover maps they want to analyze or compare. The available options for time interval of the satellite imagery period are yearly (a single year) and custom date range.</p>
+<p><img src="images/luma-int-identify-change-ss/Step1.2-by-year.png" class="img-fluid"></p>
+<p><img src="images/luma-int-identify-change-ss/Step1.2-custom-date.png" class="img-fluid"></p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user completed <a href="#sec-identify-change-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a>.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li><p>The user selects the time intervals they want to analyze (yearly or custom date range) for first time period (T1) and the second time period (T2).</p></li>
+<li><p>The user further specifies the period by selecting the year (if yearly) or entering the start and end dates (if custom date range) that they want to map.</p></li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system provides input fields to specify time period for Map 1 and Map 2.</p>
+<p><strong>Input from User:</strong> Time Period section is clicked.</p>
+<p><strong>Outcome 1:</strong> Input fields of Time interval (with By year or Custom date range options) for Map 1 and Map 2 become available.</p>
+<p><strong>Outcome 2:</strong> A vertical slider appears on the map canvas to separate Map 1 and Map 2.</p></li>
+<li><p>(Interface) The system provides input fields to specify time period based on selected time interval.</p>
+<p><strong>Input from User:</strong> A time interval selection (“By year” or “Custom date range”).</p>
+<p><strong>Outcome 1:</strong> If “By year”: The system shows the year selections from 1972 until current year in a form of a drop down list for Map 1 and Map 2. Continue to Process 2.</p>
+<p><strong>Outcome 2:</strong> If “Custom date range”: The system provides calendar display to allow the user to choose specific start and end dates for Map 1 and Map 2. Continue to Process 2.</p></li>
+<li><p>(Interface) Activating “Set time period for both maps” button.</p>
+<p><strong>Input from User:</strong> A year selection (1972–current year) or specific start and end dates have been inputted by user.</p>
+<p><strong>Outcome 1:</strong> “Set time period for both maps” button activated.</p>
+<p><strong>Outcome 2:</strong></p>
+<ul>
+<li><p>One type of time interval has to be chosen for both maps, if the user has chosen “By year” for Map 1, they have to use it for Map 2 too, the same applies for “Custom date range”.</p></li>
+<li><p>Time interval for Map 1 has to be earlier than Map 2.</p></li>
+</ul></li>
+<li><p>(Interface) Confirming the two time periods input.</p>
+<p><strong>Input from User:</strong> “Set time period for both maps” button is clicked.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>The system shows a confirmation by showing the panel of the beginning of Step 1 with a pink box with a summary of the two time intervals, periods, satellite imagery date ranges selected.</p></li>
+<li><p>The tick box next to Time Period turned green, the user is allowed to continue to Step 1.3.</p></li>
+<li><p>A clickable “Change input” text also appears; if clicked, continue to Process 5.</p></li>
+</ul></li>
+<li><p>(Interface) The system resets all input from <a href="#sec-identify-change-time-period" class="quarto-xref"><span>Step 1.2: Time Periods</span></a>.</p>
+<p><strong>Input from User:</strong> The user clicks “Change input” button.</p>
+<p><strong>Outcome:</strong> The user is brought back to the beginning of <a href="#sec-identify-change-time-period" class="quarto-xref"><span>Step 1.2: Time Periods</span></a>.</p></li>
+</ol>
+</section>
+<section id="sec-identify-change-satellite-imageries" class="level2">
+<h2 class="anchored" data-anchor-id="sec-identify-change-satellite-imageries">Step 1.3: Satellite Imagery</h2>
+<p><strong>Overview</strong></p>
+<p>The user confirms default selection for satellite imagery sources and the maximum cloud coverage percentages for the two time periods or click change input to customize final input to the basic information.</p>
+<p><img src="images/luma-int-identify-change-ss/Step1.3.png" class="img-fluid"></p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li><p>The user completed <a href="#sec-identify-change-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a> and <a href="#sec-identify-change-time-period" class="quarto-xref"><span>Step 1.2: Time Periods</span></a>.</p></li>
+<li><p>Landsat only available for the spatial resolution of 30 m x 30 m and 100 m x 100 m chosen in <a href="#sec-identify-change-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a>.</p></li>
+<li><p>Sentinel-2 only available for the spatial resolution of 10 m x 10 m chosen in <a href="#sec-identify-change-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a>.</p></li>
+<li><p>Sentinel-2 only available for the time period after the year 2015 chosen in <a href="#sec-identify-change-time-period" class="quarto-xref"><span>Step 1.2: Time Periods</span></a>.</p></li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li><p>Most recent available satellite imagery source and 30% maximum cloudy area are chosen as default input. User is provided with the option to “Change input”. If chosen, user can input 2 and 3 below.</p></li>
+<li><p>The user selects the satellite imagery source from a drop down list.</p></li>
+<li><p>The user selects the maximum cloudy area by dragging the slider to the desired number.</p></li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system provides input fields to specify satellite imagery for Map 1 and Map 2.</p>
+<p><strong>Input from User:</strong> Satellite Imagery section is clicked.</p>
+<p><strong>Outcome:</strong> Input fields of Satellite imagery sources and Maximum cloudy area for Map 1 and Map 2 become available.</p></li>
+<li><p>(Interface) The system adjusts default satellite imagery source and other options according to time period input in <a href="#sec-identify-change-time-period" class="quarto-xref"><span>Step 1.2: Time Periods</span></a>.</p>
+<p><strong>Input from User:</strong> Selected years or date ranges for both maps in <a href="#sec-identify-change-time-period" class="quarto-xref"><span>Step 1.2: Time Periods</span></a>.</p>
+<p><strong>Outcome 1:</strong> The most recent available satellite imagery source is chosen as default (except for Landsat 7 due to a SLC failure), with the other options available in the drop down list.</p>
+<p><strong>Outcome 2:</strong> “Set satellite imagery for both maps” button is activated.</p></li>
+<li><p>(Interface) The system requests the satellite imagery selected by user to the geospatial engine.</p>
+<p><strong>Input from User:</strong> The user clicks “Set satellite imagery for both maps” button.</p>
+<p><strong>Outcome 1:</strong> Continue to Process 4.</p>
+<p><strong>Outcome 2:</strong> A warning appears to remind the user that if they have selected Landsat for T1, they cannot select Sentinel-2 for T2, and vice versa.</p></li>
+<li><p>(GE) The system runs the topographic correction functions in <a href="01_data_acquisition.html#sec-input-spatial-image-parameters" class="quarto-xref"><span>Satellite Data Acquisition and Filtering</span></a> to mitigate the influence of rugged terrain on surface reflectance data.</p>
+<p><strong>Input from Interface:</strong> Satellite imagery collections are selected.</p>
+<p><strong>Outcome:</strong> The system records the satellite imagery input and cloud coverage percentage.</p></li>
+<li><p>(Interface) The system checks that all input from <a href="#sec-identify-change-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a> to <span class="quarto-unresolved-ref">?sec-identify-change-satellite-imagery</span> has been provided as condition to activate the “Next” button.</p>
+<p><strong>Input from User:</strong> All user input required in <a href="#sec-identify-change-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a> to <span class="quarto-unresolved-ref">?sec-identify-change-satellite-imagery</span>.</p>
+<p><strong>Outcome 1:</strong></p>
+<ul>
+<li><p>The “Next” button is activated when all input fields are filled.</p></li>
+<li><p>The tick box next to Satellite Imagery turned into a green tick, the user is allowed to continue to <a href="#sec-identify-change-preview" class="quarto-xref"><span>Step 1.4: Confirm and Preview</span></a>.</p></li>
+</ul>
+<p><strong>Outcome 2:</strong> The “Next” button remains deactivated when not all inputs are filled.</p></li>
+<li><p>(Interface) System provides satellite imagery input fields.</p>
+<p><strong>Input from User:</strong> The user clicks “Change input” button.</p>
+<p><strong>Outcome:</strong> The system replaces summary box with input fields:</p>
+<ul>
+<li><p>satellite imagery sources dropdown options for Map 1 and Map 2.</p></li>
+<li><p>maximum cloudy area sliders for Map 1 and Map 2.</p></li>
+<li><p>activated “Set satellite imagery for both maps” button.</p></li>
+</ul></li>
+<li><p>(Interface) Change input confirmation.</p>
+<p><strong>Input from User:</strong></p>
+<ul>
+<li><p>The user inputs value for satellite imagery source and/or cloudy area percentage.</p></li>
+<li><p>The user clicks “Set satellite imagery for both maps” button.</p></li>
+</ul>
+<p><strong>Outcome:</strong> Satellite imagery input summary is displayed in a pink box showing satellite imagery source and maximum cloudy area.</p></li>
+</ol>
+<p><img src="images/luma-int-identify-change-ss/Step1.3-summary.png" class="img-fluid"></p>
+</section>
+<section id="sec-identify-change-preview" class="level2">
+<h2 class="anchored" data-anchor-id="sec-identify-change-preview">Step 1.4: Confirm and Preview</h2>
+<p><strong>Overview</strong></p>
+<p>After all input to basic information have been finalized, the user is presented with summary of input for final confirmation. The user confirms through clicking “View satellite imagery” which will trigger the system to retrieve all available scenes, removes cloudy pixels, and combines the rest into a single cloud-free composite image. This composite is the base image for all classification steps. Three visualization modes are generated: True Colour (RGB), False Colour Infrared, and Land/Water. A slider is available on the map canvas to compare the composites of the first and second time periods.</p>
+<p><img src="images/luma-int-identify-change-ss/Step1.4.png" class="img-fluid"></p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user completed <a href="#sec-identify-change-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a> to <a href="#sec-identify-change-satellite-imageries" class="quarto-xref"><span>Step 1.3: Satellite Imagery</span></a>.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li><p>The user clicks “Next” to confirm summary of all inputs after <a href="#sec-identify-change-satellite-imageries" class="quarto-xref"><span>Step 1.3: Satellite Imagery</span></a>.</p></li>
+<li><p>The user clicks ”View satellite imagery” to initiate processing of satellite imagery.</p></li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) Summarizing basic information.</p>
+<p><strong>Input from GE:</strong> Collected basic information from previous steps.</p>
+<p><strong>Outcome 1:</strong> The user’s input summary is displayed in a pink box, showing the summary of user’s input in <a href="#sec-identify-change-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> including area of interest, the time periods and satellite imagery for Map 1 and Map 2.</p>
+<p>Two buttons appear:</p>
+<ul>
+<li><p>”Change Input”; if selected, continue to Process 2.</p></li>
+<li><p>”View Satellite Imageries”; if selected, continue to Process 3.</p></li>
+</ul></li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The system provides an error notification if no satellite images were found based on the user’s parameter. The user is prompted to change the cloud cover threshold or change the time period.</p>
+</div>
+</div>
+<ol start="2" type="1">
+<li><p>(Interface) The system specifies where to change input.</p>
+<p><strong>Input from User:</strong> The user clicks on one of the “Edit” (pencil icon) buttons that appear next to each of the input summary’s heading.</p>
+<p><strong>Outcome:</strong> The user will go back to the corresponding step for input of basic information with previous input displayed. Once the “Edit” (pencil) button is clicked, a pop up window appeared for user to choose to “Change Input” or “Discard Changes”.</p></li>
+<li><p>(Interface) The system processes the satellite image request.</p>
+<p><strong>Input from User:</strong> The user clicks on the “View Satellite Imagery” button.</p>
+<p><strong>Outcome:</strong> Continue to Process 4.</p></li>
+<li><p>(GE) The system runs the functions to view the mosaic and composite for satellite imagery in <a href="01_data_acquisition.html#sec-mosaic-composite-imagery" class="quarto-xref"><span>Mosaic and Composite for Satellite Imagery</span></a> and visualize and save the processed satellite imagery by running functions in <a href="01_data_acquisition.html#sec-visualization-and-saving-data" class="quarto-xref"><span>Visualization and Saving of Processed Satellite Imagery</span></a>.</p>
+<p><strong>Input from Interface:</strong> Selected satellite image and cloud cover threshold.</p>
+<p><strong>Outcome:</strong> The system provides a preset of commonly used band combinations. Continue to Process 5.</p></li>
+<li><p>(Interface) The system visualizes and saves the processed satellite imagery.</p>
+<p><strong>Input from GE:</strong> Collected satellite image information.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>A table of Generated Composite of Imagery Obtained appeared under the User’s Input Summary along with Cloud Coverage Statistic.</p></li>
+<li><p>Composite of satellite imagery appears on the base map, with default setting of true color (RGB).</p></li>
+<li><p>Layers option appears on the bottom right corner of the screen, includes:</p>
+<ul>
+<li><p>Mapping area; with polygon toggle.</p></li>
+<li><p>Composite of satellite imagery; with true color (RGB), false color infrared (NIR/Red/Green), land/water (NIR/SWIR1/RED) toggle options.</p></li>
+<li><p>LULC class; still disabled in this step.</p></li>
+</ul></li>
+<li><p>The user can then download the composite, leading to Process 6.</p></li>
+<li><p>“Next” button appears, which leads to <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
+</ul></li>
+<li><p>(Interface) The system downloads a <code>.zip</code> file containing satellite image composite.</p>
+<p><strong>Input from User:</strong> The user downloads composite of their choice.</p>
+<p><strong>Outcome:</strong> A <code>.zip</code> file containing satellite image composite is downloaded to user’s local device.</p></li>
+</ol>
+</section>
+</section>
+<section id="sec-identify-change-lulc-classification" class="level1">
+<h1>Step 2: Land Use and Land Cover Classification</h1>
+<p><strong>Overview</strong></p>
+<p>On the stepper numbered 2 (Classes), the user defines the land use and land cover classes that will be mapped for both time periods. There are two main options: using the built-in Luma default classification scheme or uploading a custom classification scheme. The selected classes determine which training data will be used in the next step.</p>
+<p><img src="images/luma-int-identify-change-ss/Step2.png" class="img-fluid"></p>
+<section id="sec-identify-change-lulc-own-classification" class="level2">
+<h2 class="anchored" data-anchor-id="sec-identify-change-lulc-own-classification">Step 2.a: Own Classification</h2>
+<p><strong>Overview</strong></p>
+<p>The user creates their own classification scheme manually or by uploading a file.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user clicks “Own Classification”.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li>The user clicks “Own Classification” to create their own classification scheme.</li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system shows two options within the “Own Classification” window: “Manual Input” and “Upload Classes”.</p>
+<p><strong>Input from User:</strong> The user clicks “Own Classification”.</p>
+<p><strong>Outcome:</strong> “Manual Input” and “Upload Classes” panels are activated.</p></li>
+</ol>
+<section id="sec-identify-change-manual-input" class="level3">
+<h3 class="anchored" data-anchor-id="sec-identify-change-manual-input">Step 2.a.a: Manual Input</h3>
+<p><strong>Overview</strong></p>
+<p>The user inputs the land use and land cover classes they want to map. They need to type a class name and optionally pick a color for each class.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user clicks “Manual Input”.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li><p>The user clicks “Add Class” button.</p></li>
+<li><p>The user fills out LULC class name and selects class color.</p></li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system shows a table with No., LULC Class, and Class Color columns.</p>
+<p><strong>Input from User:</strong> The user clicks “Add Class” button.</p>
+<p><strong>Outcome:</strong> The LULC Class column is editable and 28 color options in Class Color column is activated.</p></li>
+<li><p>(Interface) The system stores each class entry individually as it is added.</p>
+<p><strong>Input from User:</strong> The user enters LULC class name and pick a color out of 28 color options.</p>
+<p><strong>Outcome:</strong> Continue to Process 3.</p></li>
+<li><p>(GE) The system validates class ID, name, and checks for uniqueness with the functions in <a href="02_classification_scheme.html#sec-user-entering-the-classification-manually" class="quarto-xref"><span>User Entering the Classification Manually</span></a>.</p>
+<p><strong>Input from Interface:</strong> A list of class and color entries</p>
+<p><strong>Outcome:</strong> If validation is correct, continue to Process 4.</p></li>
+<li><p>(Interface) The system summarizes all input.</p>
+<p><strong>Input from GE:</strong> Validated class IDs, classes and colors.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li>All added classes are displayed in the class recorded table for preview</li>
+<li>Upload Classes option still available; if clicked, continue to <span class="quarto-unresolved-ref">?sec-identify-change-upload-classes</span> Process 1</li>
+<li>Confirm LULC Class enabled; once clicked, all inputs are locked and a summary table is previewed, along with three options:
+<ul>
+<li>“Edit” (pencil icon); continue to Process 5.</li>
+<li>“Download LULC classes (CSV)”; a <code>.csv</code>&nbsp;file containing the inputted classification scheme is downloaded to user’s local device.</li>
+<li>“Next”; continue to Process 8.</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The system returns a validity flag with an error message if invalid</p>
+</div>
+</div></li>
+<li><p>(Interface) The system shows Edit mode.</p>
+<p><strong>Input from User:</strong> The user edits or deletes the classes in the summary table preview.</p>
+<p><strong>Outcome:</strong> Continue to Process 6.</p></li>
+<li><p>(GE) The system validates input, assigns colors, sorts classes, and updates the next available ID by running the functions in <a href="02_classification_scheme.html#sec-user-entering-the-classification-manually" class="quarto-xref"><span>User Entering the Classification Manually</span></a>.</p>
+<p><strong>Input from Interface:</strong> New class or color updates.</p>
+<p><strong>Outcome:</strong> If validation is correct, continue to Process 7.</p></li>
+<li><p>(Interface) The system summarizes all input.</p>
+<p><strong>Input from GE:</strong> New validates class IDs, classes, and colors.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li>A pink box showing the summary of all user’s input in <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a> appears on top of the panel.</li>
+<li>Each class row can be edited individually.</li>
+<li>New classes can be added with Add Class button.</li>
+<li>If all classes are deleted, back to the beginning of <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</li>
+<li>“Done” button appears; if clicked:
+<ul>
+<li>“Next” button appears; continue to Process 9.</li>
+<li>“Download LULC classes (CSV)” appears; continue to Process 8.</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The system returns a validity flag with an error message if invalid</p>
+</div>
+</div></li>
+<li><p>(GE) The system runs functions in <a href="02_classification_scheme.html#sec-saving-the-lulc-classification-table" class="quarto-xref"><span>Saving and Downloading the LULC Classification Table</span></a> to save and download the final LULC classification scheme table.</p>
+<p><strong>Input from User:</strong> The user clicks “Download LULC classes (CSV)”.</p>
+<p><strong>Outcome:</strong> A <code>.csv</code>&nbsp;file containing the inputted classification scheme is downloaded to user’s local device.</p></li>
+<li><p>(Interface) The system saves all input and process to the next step.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Next” button.</p>
+<p><strong>Outcome:</strong> The user will be directed to <a href="#sec-identify-change-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button</p>
+<p><strong>Outcome:</strong> The panel of <span class="quarto-unresolved-ref">?sec-identify-change-satellite-imagery</span> Process 7 is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
+</ol>
+</section>
+<section id="sec-map-generation-upload-classes" class="level3">
+<h3 class="anchored" data-anchor-id="sec-map-generation-upload-classes">Step 2.a.b: Upload Classes</h3>
+<p><strong>Overview</strong></p>
+<p>The user downloads a classification template <code>.csv</code> file and uses it to list the land use and land cover classes they want to map. After filling the template, they need to upload the file to be used as the custom classification scheme.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user clicks “Upload Classes”.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li><p>The user clicks “Upload Classes” button.</p></li>
+<li><p>The user uploads the&nbsp;<code>.csv</code>&nbsp;file containing the classification scheme information containing at least three columns: a class ID (numeric identifier), a class name, and an optional hex color code specifying the display color for each class.</p></li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The panel changed into Browse file for the user to upload the filled <code>.csv</code>&nbsp;file.</p>
+<p><strong>Input from User:</strong> The user downloads the&nbsp;<code>.csv</code>&nbsp;file containing the classification scheme information template.</p>
+<p><strong>Outcome:</strong> A <code>.csv</code>&nbsp;file containing classification scheme information template is downloaded to user’s local device.</p></li>
+<li><p>(Interface) The system stores the file uploaded.</p>
+<p><strong>Input from User:</strong> The user uploads the&nbsp;<code>.csv</code>&nbsp;file containing the classification scheme information by browsing file or drag and drop the file.</p>
+<p><strong>Outcome:</strong> Continue to Process 3.</p></li>
+<li><p>(GE) The system runs the functions in <a href="02_classification_scheme.html#sec-user-uploading-their-own-classification" class="quarto-xref"><span>User Uploading Their Own Classification Scheme</span></a> to automatically detects the column headers.</p>
+<p><strong>Input from Interface:</strong> <code>.csv</code>&nbsp;file containing the classification scheme information.</p>
+<p><strong>Outcome:</strong> Continue to Process 4.</p></li>
+<li><p>(GE) The system performs several validation functions to the uploaded <code>.csv</code>&nbsp;to ensure IDs are numeric and unique, applies a set of distinct colors if no color code was provided by the user.</p>
+<p><strong>Input from Interface:</strong> Column headers of the<code>.csv</code>&nbsp;file are detected.</p>
+<p><strong>Outcome:</strong> Continue to Process 5.</p></li>
+<li><p>(Interface) The system summarizes all input.</p>
+<p><strong>Input from GE:</strong> Validated <code>.csv</code>&nbsp;file.</p>
+<p><strong>Outcome:</strong> If the classification scheme file successfully uploaded:</p>
+<ul>
+<li><p>A pink box showing the summary of all user’s input in <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a> appears on top of the panel.</p></li>
+<li><p>A summary table of recorded classes with its ID number and color class appears.</p></li>
+<li><p>Manual Input option still available; if clicked, continue to <a href="#sec-identify-change-manual-input" class="quarto-xref"><span>Step 2.a.a: Manual Input</span></a> Process 2.</p></li>
+<li><p>Confirm LULC Class enabled, if clicked, a summary table is previewed, along with three options:</p>
+<ul>
+<li>“Edit classes”; continue to Process 6.</li>
+<li>“Download LUCL classes (CSV)”; continue to Process 7.</li>
+<li>“Next”; continue to Process 8.</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The system returns a validity flag with an error message if:</p>
+<ul>
+<li><p>The class ID is not a valid number.</p></li>
+<li><p>There is a duplicate class ID.</p></li>
+</ul>
+</div>
+</div></li>
+<li><p>(Interface) The system shows that the user is in “Edit mode” with a line of direction and a “Done” button. “Rubbish bin” icons are next to color class column, each LULC class and color class cell can be edited.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Edit” button.</p>
+<p><strong>Outcome:</strong> Each cell can be edited individually. The uploaded file can be deleted, if clicked, all inputs are being reset, back to the beginning of <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
+<li><p>(GE) The system runs functions in <a href="02_classification_scheme.html#sec-saving-the-lulc-classification-table" class="quarto-xref"><span>Saving and Downloading the LULC Classification Table</span></a> to save and download the final LULC classification scheme table.</p>
+<p><strong>Input from User:</strong> The user clicks “Download LULC classes (CSV)”.</p>
+<p><strong>Outcome:</strong> A <code>.csv</code>&nbsp;file containing the inputted classification scheme is downloaded to user’s local device.</p></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Next” button.</p>
+<p><strong>Outcome:</strong> The user will be directed to <a href="#sec-identify-change-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+<li><p>(Interface) Th system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
+<p><strong>Outcome:</strong> The panel of <span class="quarto-unresolved-ref">?sec-identify-change-satellite-imagery</span> Process 3 is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
+</ol>
+</section>
+</section>
+<section id="step-2.b-default-classification" class="level2">
+<h2 class="anchored" data-anchor-id="step-2.b-default-classification">Step 2.b: Default Classification</h2>
+<p><strong>Overview</strong></p>
+<p>The user activates class options from default Luma land use and land cover classification scheme. The user is given the option to choose only a specific subset of the default classes, rather than being required to utilize the entire set.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li><p>The user chose 100 m x 100 m spatial resolution in <a href="#sec-identify-change-geographic-area" class="quarto-xref"><span>Step 1.1: Geographic Area</span></a>.</p></li>
+<li><p>The user clicks “Default Classification”.</p></li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li><p>The user clicks “Default Classification” to use Epistem classification scheme.</p></li>
+<li><p>The user selects LULC classes from the existing classification scheme.</p></li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system shows subsets of Vegetation and Non-vegetation classes.</p>
+<p><strong>Input from User:</strong> The user clicks “Default Classification”.</p>
+<p><strong>Outcome:</strong> Subsets of the default classes are activated.</p></li>
+<li><p>(Interface) The classification table is being saved to the system.</p>
+<p><strong>Input from User:</strong> The user selects subsets of the default classes.</p>
+<p><strong>Outcome:</strong> “Confirm LULC Class” button is activated.</p></li>
+<li><p>(GE) The system loads the selected classes from a dataset by running functions in <a href="02_classification_scheme.html#sec-user-select-existing-lulc-template" class="quarto-xref"><span>User Selecting a Default Classification Scheme</span></a>.</p>
+<p><strong>Input from Interface:</strong> Selected classification scheme classes.</p>
+<p><strong>Outcome:</strong> The system shows a confirmation if the classification table is successfully saved to the system.</p></li>
+<li><p>(Interface) The system summarizes all input.</p>
+<p><strong>Input from GE:</strong> Confirmed classification table.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li>A pink box showing the summary of all user’s input in <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a> appears on top of the panel.</li>
+<li>A summary table of recorded classes with its ID number and color class appears.</li>
+<li>Two buttons appear:
+<ul>
+<li>“Download LUCL classes (CSV)”; continue to Process 5.</li>
+<li>“Next”; continue to Process 6.</li>
+</ul></li>
+</ul></li>
+<li><p>(GE) The system runs functions in <a href="02_classification_scheme.html#sec-saving-the-lulc-classification-table" class="quarto-xref"><span>Saving and Downloading the LULC Classification Table</span></a> to save and download the final LULC classification scheme table.</p>
+<p><strong>Input from User:</strong> The user clicks “Download LULC classes (CSV)”.</p>
+<p><strong>Outcome:</strong> A <code>.csv</code>&nbsp;file containing the inputted classification scheme is downloaded to user’s local device.</p></li>
+<li><p>(Interface) The system saves all input and process the next step.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Next” button.</p>
+<p><strong>Outcome:</strong> The user will be directed to <a href="#sec-identify-change-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Edit” button.</p>
+<p><strong>Outcome:</strong> The user will be directed to Process 2 with the selected classes toggles activated.</p></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
+<p><strong>Outcome:</strong> The panel of <span class="quarto-unresolved-ref">?sec-identify-change-satellite-imagery</span> Process 3 is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
+</ol>
+</section>
+</section>
+<section id="sec-identify-change-sample-data" class="level1">
+<h1>Step 3: Mapping Sample Data</h1>
+<p><strong>Overview</strong></p>
+<p>On the stepper numbered 3 (Samples), the user prepares the sample data for land use and land cover classification in their mapping area for both time periods. The user can upload existing data or create samples directly on Luma through on-screen sampling. In this step the Sample Data Summary selected in the previous step is also shown. The spectral separability of LULC classes is also being assessed in this step using sample data and near-cloud-free satellite imagery. Pairwise class separability is quantified using the Transformed Divergence (TD) method based on pixel-level spectral statistics, using only the spectral data from <a href="#sec-identify-change-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a>.</p>
+<p><img src="images/luma-int-identify-change-ss/Step3.png" class="img-fluid"></p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user completed <a href="#sec-identify-change-basic-information" class="quarto-xref"><span>Step 1: Basic Information</span></a> to <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li>The user selects which map they want to add sample data for (Map 1 or Map 2).</li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system prompted the user to select which time period they want to upload the sample data for.</p>
+<p><strong>Input from User:</strong> The user clicks “Next” in the last panel of <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>The panel shows two buttons for adding sample data to Map 1 or Map 2.</p></li>
+<li><p>The sample data summary table appears at the bottom with classes added in <a href="#sec-identify-change-lulc-classification" class="quarto-xref"><span>Step 2: Land Use and Land Cover Classification</span></a>.</p></li>
+</ul></li>
+<li><p>(Interface) The system directs user to the panel of Map 1 or Map 2 based on user input.</p>
+<p><strong>Input from User:</strong> The user clicks “Add samples for Map 1” or “Add samples for Map 2”.</p>
+<p><strong>Outcome:</strong> Two options for adding sample data become available:</p>
+<ul>
+<li><p>Upload sample data; continue to <a href="#sec-identify-change-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a>.</p></li>
+<li><p>On screen sampling; continue to <a href="#sec-identify-change-oss" class="quarto-xref"><span>Step 3.b: On Screen Sampling</span></a>.</p></li>
+</ul></li>
+</ol>
+<section id="sec-identify-change-upload-sample-data" class="level2">
+<h2 class="anchored" data-anchor-id="sec-identify-change-upload-sample-data">Step 3.a: Upload Sample Data</h2>
+<p><strong>Overview</strong></p>
+<p>The user uploads their existing sample data in <code>.zip</code> file format.</p>
+<p><img src="images/luma-int-identify-change-ss/Step3.a.png" class="img-fluid"></p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li><p>The user selected Own Classification in <a href="#sec-identify-change-lulc-own-classification" class="quarto-xref"><span>Step 2.a: Own Classification</span></a>.</p></li>
+<li><p>The user selected which Map 1 or Map 2 in <a href="#sec-identify-change-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+<li><p>The user clicks “Upload Sample Data”.</p></li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li>The user uploads a&nbsp;<code>.zip</code>&nbsp;file containing their sample data.</li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system shows a box for the user to upload their file.</p>
+<p><strong>Input from User:</strong> The user clicks “Upload Sample Data”.</p>
+<p><strong>Outcome:</strong> A box for uploading file appears, the user can click to browse their files or drag the file to upload.</p></li>
+<li><p>(Interface) The system checks if there are any <code>.shp</code> file inside the <code>.zip</code> file.</p>
+<p><strong>Input from User:</strong> The user uploads the&nbsp;<code>.zip</code> file containing the sample data.</p>
+<p><strong>Outcome:</strong> Continue to Process 3.</p></li>
+<li><p>(GE) The system runs sample_data.SyncTrainData.LoadTrainData():&nbsp;to load the sample data into the system by conducting several checks.</p>
+<p><strong>Input from Interface:</strong> <code>.shp</code> sample data inside the <code>.zip</code> file.</p>
+<p><strong>Outcome:</strong> The system shows a confirmation if the sample data is successfully verified. Continue to Process 4.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The system provides an error notification if the system fails to conduct the sample data verification, along with the specific message at which step the validation failed.</p>
+</div>
+</div></li>
+<li><p>(Interface) The system returns the preview of the uploaded sample data on the map canvas and table of the uploaded sample data.</p>
+<p><strong>Input from GE:</strong> Verified sample data</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>A pink box indicating the uploaded file with its file size appears with a delete button; if clicked, continue to the beginning of Step 3.</p></li>
+<li><p>A summary table of Sample Data Summary with ID number, LULC class name, colour class, number of samples, and buttons to view each class appears.</p></li>
+<li><p>All sample points appear in the map canvas with each chosen color.</p></li>
+<li><p>“Save &amp; back to your maps” button is activated; if clicked, continue to Process 6.</p></li>
+<li><p>“Back” button; if clicked, continue to Process 5.</p></li>
+</ul></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
+<p><strong>Outcome:</strong> The panel of <a href="#sec-identify-change-lulc-own-classification" class="quarto-xref"><span>Step 2.a: Own Classification</span></a> summary table of recorded classes is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-identify-change-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+<li><p>(Interface) The system shows the panel of Step 3 with a green tick on the box of Map 1 or Map 2, indicating samples successfully added to that map.</p>
+<p><strong>Input from User:</strong> The user clicks “Save &amp; back to your maps” button.</p>
+<p><strong>Outcome 1:</strong> The second map without sample data is highlighted to prompt the user to add sample data to it.</p>
+<p><strong>Outcome 2:</strong> The “Next” button is disabled until the user adds sample data to both maps, either through uploading or on screen sampling.</p></li>
+</ol>
+</section>
+<section id="sec-identify-change-oss" class="level2">
+<h2 class="anchored" data-anchor-id="sec-identify-change-oss">Step 3.b: On Screen Sampling</h2>
+<p><strong>Overview</strong></p>
+<p>The user adds points or draws polygons directly on the interactive displayed map for all land use and land cover classes in their mapping area.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user clicks “On Screen Sampling”.</li>
+</ol>
+<section id="step-3.b.a-add-point" class="level3">
+<h3 class="anchored" data-anchor-id="step-3.b.a-add-point">Step 3.b.a: Add Point</h3>
+<p><strong>Overview</strong></p>
+<p>The user adds points on the interactive displayed map and input their land use and land cover class information.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user selected Own Classification in <a href="#sec-identify-change-lulc-own-classification" class="quarto-xref"><span>Step 2.a: Own Classification</span></a>.</li>
+<li>The user clicks “Add point”.</li>
+</ol>
+<section id="sec-map-generation-single-point" class="level4">
+<h4 class="anchored" data-anchor-id="sec-map-generation-single-point">Step 3.b.a.a: Single Point Input</h4>
+<p><strong>Overview</strong></p>
+<p>The user adds a point and assigns its corresponding land use and land cover class one by one from the drop down list.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user clicks “Single Point Input”.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li>The user assigns new sample points one by one accordingly to the correct class.</li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system shows a confirmation that the pinned points have been loaded to the on-screen canvas, along with the number of sample data on the Summary Table.</p>
+<p><strong>Input from User:</strong> The user assigns a sample point on the map accordingly to the correct class from the drop down list.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>The number of samples in the Summary Table increased based on user’s inputs.</p></li>
+<li><p>“End Pointing” button enabled; if clicked, continue to Process 2.</p></li>
+</ul></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on “End Pointing” button.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>Back to <a href="#sec-identify-change-oss" class="quarto-xref"><span>Step 3.b: On Screen Sampling</span></a> with Sample Data Summary table.</p></li>
+<li><p>“Next” button activated; if clicked, continue to Process 3.</p></li>
+</ul></li>
+<li><p>(Interface) The system records the user’s input and shows the summary of <a href="#sec-identify-change-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p>
+<p><strong>Input from User:</strong> The user clicks on “Next” button.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>A pink box appears, showing the summary of Step 3 including the source of sample data user selected, points added on the map, and total samples and classes.</p></li>
+<li><p>Recorded classes table is shown under the summary box.</p></li>
+<li><p>Three buttons appear:</p></li>
+<li><p>“Back button”; if clicked, continue to Process 4.</p></li>
+<li><p>“Edit samples” button; if clicked, continue to Process 2.</p></li>
+<li><p>“Save &amp; back to your maps” button is activated; if clicked, continue to Process 5.</p></li>
+</ul></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
+<p><strong>Outcome:</strong> The panel of <a href="#sec-identify-change-lulc-own-classification" class="quarto-xref"><span>Step 2.a: Own Classification</span></a> summary table of recorded classes is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-identify-change-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+<li><p>(Interface) The system shows the panel of Step 3 with a green tick on the box of Map 1 or Map 2, indicating samples successfully added to that map.</p>
+<p><strong>Input from User:</strong> The user clicks “Save &amp; back to your maps” button.</p>
+<p><strong>Outcome 1:</strong> The second map without sample data is highlighted to prompt the user to add sample data to it.</p>
+<p><strong>Outcome 2:</strong> The “Next” button is disabled until the user adds sample data to both maps, either through uploading or on screen sampling.</p></li>
+</ol>
+</section>
+<section id="sec-identify-change-bulk-point" class="level4">
+<h4 class="anchored" data-anchor-id="sec-identify-change-bulk-point">Step 3.b.a.b: Bulk Point Input</h4>
+<p><strong>Overview</strong></p>
+<p>The user adds multiple points (up to 10 points) at once and assigns the same land use and land cover class to all selected points.</p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user clicks “Bulk Point Input”.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li>The user assign new sample points accordingly to the one class at a time.</li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system shows a confirmation that the pinned points have been loaded to the on-screen canvas, along with the number of sample data on the Summary Table.</p>
+<p><strong>Input from User:</strong> The user selects a class from the drop down list and assigns sample points on the map accordingly to the correct class.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>The number of samples in the Summary Table increased based on user’s inputs.</p></li>
+<li><p>“End Pointing” button enabled; if clicked, continue to Process 2.</p></li>
+</ul></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on “End Pointing” button.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>Back to <a href="#sec-identify-change-oss" class="quarto-xref"><span>Step 3.b: On Screen Sampling</span></a> with Sample Data Summary table.</p></li>
+<li><p>“Next” button activated; if clicked, continue to Process 3.</p></li>
+</ul></li>
+<li><p>(Interface) The system records the user’s input and shows the summary of <a href="#sec-identify-change-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p>
+<p><strong>Input from User:</strong> The user clicks on “Next” button.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li><p>A pink box appears, showing the summary of Step 3 including the source of sample data user selected, points added on the map, and total samples and classes.</p></li>
+<li><p>Recorded classes table is shown under the summary box.</p></li>
+<li><p>Three buttons appear:</p></li>
+<li><p>“Back button”; if clicked, continue to Process 4.</p></li>
+<li><p>“Edit samples” button; if clicked, continue to Process 2.</p></li>
+<li><p>“Save &amp; back to your maps” button is activated; if clicked, continue to Process 5.</p></li>
+</ul></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
+<p><strong>Outcome:</strong> The panel of <a href="#sec-identify-change-lulc-own-classification" class="quarto-xref"><span>Step 2.a: Own Classification</span></a> summary table of recorded classes is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-identify-change-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+<li><p>(Interface) The system shows the panel of Step 3 with a green tick on the box of Map 1 or Map 2, indicating samples successfully added to that map.</p>
+<p><strong>Input from User:</strong> The user clicks “Save &amp; back to your maps” button.</p>
+<p><strong>Outcome 1:</strong> The second map without sample data is highlighted to prompt the user to add sample data to it.</p>
+<p><strong>Outcome 2:</strong> The “Next” button is disabled until the user adds sample data to both maps, either through uploading or on screen sampling.</p></li>
+</ol>
+</section>
+</section>
+<section id="step-3.b.b-draw-area" class="level3">
+<h3 class="anchored" data-anchor-id="step-3.b.b-draw-area">Step 3.b.b: Draw Area</h3>
+<p><strong>Overview</strong></p>
+<p>This feature is coming soon.</p>
+</section>
+</section>
+<section id="sec-identify-change-separability-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="sec-identify-change-separability-analysis">Step 3.c: Separability Analysis</h2>
+<p><strong>Overview</strong></p>
+<p>The user is given the option to run a separability analysis of their sample data.</p>
+<p><img src="images/luma-int-identify-change-ss/Step3.c.png" class="img-fluid"></p>
+<p><strong>Prerequisite to Occurring</strong></p>
+<ol type="1">
+<li>The user provided the sample data for land use and land cover classification in their mapping area through <a href="#sec-identify-change-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a> or <a href="#sec-identify-change-oss" class="quarto-xref"><span>Step 3.b: On Screen Sampling</span></a>.</li>
+</ol>
+<p><strong>User Input to Interface</strong></p>
+<ol type="1">
+<li>Sample data through file upload or on-screen sampling.</li>
+</ol>
+<p><strong>Process</strong></p>
+<ol type="1">
+<li><p>(Interface) The system requests a selection for Spatial Resolution (m) and Maximum Pixels Per Class to the geospatial engine.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Check Score” button to know their sample data quality.</p>
+<p><strong>Outcome:</strong> Continue to Process 2.</p></li>
+<li><p>(GE) The system conducts the separability analysis by running the functions in <a href="04_sample_data_quality.html" class="quarto-xref"><span>4&nbsp; Sample Data Quality Analysis</span></a>.</p>
+<p><strong>Input from Interface:</strong> Verified <code>.zip</code> file.</p>
+<p><strong>Outcome:</strong> The system displays a highlight of separability category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed. Continue to Process 3.</p></li>
+<li><p>(Interface) The system returns the sample data quality result.</p>
+<p><strong>Input from GE:</strong> Sample data quality analysis result.</p>
+<p><strong>Outcome:</strong></p>
+<ul>
+<li>Training Data Quality result for both maps appear, with its category (good, weak, or poor) for each class, and highlights which LULC classes require improvement. A data frame containing details of the pairwise separability is also displayed.</li>
+<li>The user can choose several paths:
+<ul>
+<li>“Edit samples” on each maps; the user is prompted to redo <a href="#sec-identify-change-upload-sample-data" class="quarto-xref"><span>Step 3.a: Upload Sample Data</span></a> or <a href="#sec-identify-change-oss" class="quarto-xref"><span>Step 3.b: On Screen Sampling</span></a>.</li>
+<li>“Next”; continue to <a href="#sec-identify-change-parameters" class="quarto-xref"><span>Step 4: Customize Mapping Parameters</span></a>.</li>
+</ul></li>
+</ul></li>
+<li><p>(Interface) The system saves all input.</p>
+<p><strong>Input from User:</strong> The user clicks on the “Back” (chevron) button.</p>
+<p><strong>Outcome:</strong> The panel of <a href="#sec-identify-change-lulc-own-classification" class="quarto-xref"><span>Step 2.a: Own Classification</span></a> summary table of recorded classes is being shown. The user has to click the “Next” button to go back to the last edited panel in <a href="#sec-identify-change-sample-data" class="quarto-xref"><span>Step 3: Mapping Sample Data</span></a>.</p></li>
+</ol>
+<p><img src="images/luma-int-identify-change-ss/Step3.c-result.png" class="img-fluid"></p>
+</section>
+</section>
+<section id="sec-identify-change-parameters" class="level1">
+<h1>Step 4: Customize Mapping Parameters</h1>
+<p><strong>Overview</strong></p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

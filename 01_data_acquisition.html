@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -77,6 +96,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -188,7 +236,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./03_sample_data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -200,13 +248,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05_predictor.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06_classification.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,6 +267,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./placeholders/module08_placeholder.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_multitemporal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></a>
   </div>
 </li>
       </ul>
@@ -277,14 +331,22 @@ ul.task-list li input[type="checkbox"] {
   <ul class="collapse">
   <li><a href="#sec-input-spatial-image-parameters" id="toc-sec-input-spatial-image-parameters" class="nav-link" data-scroll-target="#sec-input-spatial-image-parameters"><span class="header-section-number">1.3.1</span> Satellite Data Acquisition and Filtering</a></li>
   <li><a href="#sentinel-2-spatial-resolution-harmonization" id="toc-sentinel-2-spatial-resolution-harmonization" class="nav-link" data-scroll-target="#sentinel-2-spatial-resolution-harmonization"><span class="header-section-number">1.3.2</span> Sentinel-2 Spatial Resolution Harmonization</a></li>
-  <li><a href="#topographic-correction" id="toc-topographic-correction" class="nav-link" data-scroll-target="#topographic-correction"><span class="header-section-number">1.3.3</span> Topographic Correction</a></li>
+  <li><a href="#sec-brdf-harmonization" id="toc-sec-brdf-harmonization" class="nav-link" data-scroll-target="#sec-brdf-harmonization"><span class="header-section-number">1.3.3</span> BRDF Normalization and Cross-Sensor Spectral Harmonization</a></li>
+  <li><a href="#sec-topographic-correction" id="toc-sec-topographic-correction" class="nav-link" data-scroll-target="#sec-topographic-correction"><span class="header-section-number">1.3.4</span> Topographic Correction</a></li>
   </ul></li>
   <li><a href="#sec-mosaic-composite-imagery" id="toc-sec-mosaic-composite-imagery" class="nav-link" data-scroll-target="#sec-mosaic-composite-imagery"><span class="header-section-number">1.4</span> Mosaic and Composite for Satellite Imagery</a></li>
-  <li><a href="#sec-visualization-and-saving-data" id="toc-sec-visualization-and-saving-data" class="nav-link" data-scroll-target="#sec-visualization-and-saving-data"><span class="header-section-number">1.5</span> Visualization and Saving of Processed Satellite Imagery</a>
+  <li><a href="#sec-multitemporal-acquisition" id="toc-sec-multitemporal-acquisition" class="nav-link" data-scroll-target="#sec-multitemporal-acquisition"><span class="header-section-number">1.5</span> Multitemporal Imagery Acquisition and Harmonized Compositing</a>
   <ul class="collapse">
-  <li><a href="#visualization-and-saving-processed-satellite-imagery" id="toc-visualization-and-saving-processed-satellite-imagery" class="nav-link" data-scroll-target="#visualization-and-saving-processed-satellite-imagery"><span class="header-section-number">1.5.1</span> Visualization and Saving Processed Satellite Imagery</a></li>
+  <li><a href="#sec-mt-optical-retrieval" id="toc-sec-mt-optical-retrieval" class="nav-link" data-scroll-target="#sec-mt-optical-retrieval"><span class="header-section-number">1.5.1</span> Multi-Period Optical Collection Retrieval</a></li>
+  <li><a href="#sec-mt-radiometric-matching" id="toc-sec-mt-radiometric-matching" class="nav-link" data-scroll-target="#sec-mt-radiometric-matching"><span class="header-section-number">1.5.2</span> Cross-Sensor Band Harmonization and Relative Radiometric Matching</a></li>
+  <li><a href="#sec-mt-landtrendr-compositing" id="toc-sec-mt-landtrendr-compositing" class="nav-link" data-scroll-target="#sec-mt-landtrendr-compositing"><span class="header-section-number">1.5.3</span> LandTrendr FTV Temporal Segmentation Compositing (Optional)</a></li>
+  </ul></li>
+  <li><a href="#sec-visualization-and-saving-data" id="toc-sec-visualization-and-saving-data" class="nav-link" data-scroll-target="#sec-visualization-and-saving-data"><span class="header-section-number">1.6</span> Visualization and Saving of Processed Satellite Imagery</a>
+  <ul class="collapse">
+  <li><a href="#visualization-and-saving-processed-satellite-imagery" id="toc-visualization-and-saving-processed-satellite-imagery" class="nav-link" data-scroll-target="#visualization-and-saving-processed-satellite-imagery"><span class="header-section-number">1.6.1</span> Visualization and Saving Processed Satellite Imagery</a></li>
   </ul></li>
   </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
@@ -312,7 +374,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="module-overview" class="level1 unnumbered">
 <h1 class="unnumbered">Module Overview</h1>
-<p>The output of this module is near–cloud-free satellite imagery that corresponds to the user-defined area of interest, which is essential for generating accurate and reliable land use and land cover (LULC) datasets. This module emphasizes the generation of pre-processed and corrected satellite imagery, incorporating procedures such as cloud masking, band and value standardization, as well as compositing.</p>
+<p>The output of this module is near cloud-free satellite imagery that corresponds to the user-defined Area of Interest (AOI), which is essential for generating accurate and reliable land use and land cover (LULC) datasets. This module emphasizes the generation of pre-processed and corrected satellite imagery, supporting Landsat 1–9 and Sentinel-2. The pre-processing workflows incorporates cloud masking, band and value standardization, radiometric and topographic corrections (cross-sensor harmonization, BRDF c-factor normalization, and SCSc terrain correction), single-period compositing, and multitemporal harmonized compositing (Pseudo-Invariant Feature normalization, and optional LandTrendr temporal segmentation for <a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>).</p>
 </section>
 <section id="input" class="level1 unnumbered">
 <h1 class="unnumbered">Input</h1>
@@ -351,13 +413,23 @@ ul.task-list li input[type="checkbox"] {
 <td>in percentage</td>
 </tr>
 <tr class="odd">
-<td>Raw satellite imagery</td>
-<td>System’s input</td>
+<td>Multiyear period definitions</td>
+<td>User’s input</td>
+<td>Optional (<code>N &gt;= 2</code> periods) for multitemporal workflows, specifying each period’s unique label, date range, sensor, and cloud-cover threshold</td>
+</tr>
+<tr class="even">
+<td>Imagery correction and harmonization options</td>
+<td>User’s input</td>
+<td>Optional settings for Landsat TM/ETM+ to OLI harmonization, BRDF c-factor normalization, SCSc topographic correction (default NASADEM or custom DEM), relative radiometric matching (<code>'cdf'</code>, <code>'pif'</code>, or <code>'none'</code>), or LandTrendr FTV temporal segmentation</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
 <td></td>
 </tr>
 <tr class="even">
-<td>Area of Interest from administrative boundaries</td>
-<td>System’s input</td>
+<td></td>
+<td></td>
 <td></td>
 </tr>
 </tbody>
@@ -367,7 +439,8 @@ ul.task-list li input[type="checkbox"] {
 <h1 class="unnumbered">Output</h1>
 <ol type="1">
 <li>Selected AOI.</li>
-<li>Near-cloud-free satellite imagery.</li>
+<li>Near-cloud-free satellite imagery (single-period composite or mosaic).</li>
+<li>Harmonized multiyear satellite imagery composites with aligned <code>common_bands</code>, per-period metadata, and optional valid-pixel coverage (when executing multitemporal workflows).</li>
 </ol>
 </section>
 <section id="process" class="level1 unnumbered">
@@ -562,11 +635,11 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-body-container callout-body">
 <p><code>data_acquisition.Reflectance_Data.OPTICAL_DATASETS</code> : class-level dictionary that act as a central registry for all supported Landsat collection. Each key is a user-facing dataset code, and the value contains the metadata needed to fetch and process that collection. The metadata for each entry are <code>collection</code>, <code>cloud_property</code>, <code>type</code>, <code>sensor</code>, and <code>description</code></p>
-<p><code>data_acquisition.Reflectance_Data.THERMAL_DATASETS</code> Similar class level dictionary for Landsat TOA collections, used for <code>get_thermal_bands</code> function. This dictionary has similar structure with <code>OPTICAL_DATASETS</code></p>
+<p><code>data_acquisition.Reflectance_Data.THERMAL_DATASETS</code> Similar class level dictionary for Landsat Top of Atmosfer (TOA) collections, used for <code>get_thermal_bands</code> function. This dictionary has similar structure with <code>OPTICAL_DATASETS</code></p>
 <p><code>data_acquisition.Reflectance_Data.S2_DATASETS</code> class-level dictionary for Sentinel-2 image collection, currently only support Level 2A Surface Reflectance collection. This dictionary has similar structure with <code>OPTICAL_DATASETS</code></p>
 </div>
 </div>
-<p>The system currently supports Analysis Ready Data (ARD) for Landsat and Sentinel-2 satellite mission. The detailed mission and temporal coverage for each satellite data is as follows:</p>
+<p>The system currently supports Analysis Ready Data (ARD) for Landsat and Sentinel-2 satellite missions. The detailed mission and temporal coverage for each satellite data is as follows:</p>
 <ul>
 <li>Landsat 1 Multispectral Scanner/MSS (1972 - 1978)</li>
 <li>Landsat 2 Multispectral Scanner/MSS (1978 - 1982)</li>
@@ -611,22 +684,26 @@ Note
 </div>
 <ul>
 <li><p>For Landsat imagery, cloud masking is applied using the quality assurance band (QA_PIXEL) that encodes pixel conditions as bitwise flags using specific bit flags. Deterministic bit tests are applied to identify and exclude pixels affected by cirrus, clouds and cloud shadows. The bit value is adjusted based on the Landsat sensor selected by the user. Landsat 8-9 QA_PIXEL stored per-pixel confidence levels for clouds cirrus, and clouds shadow. These confidence values (ranging from 0–3) are extracted and filtered using hard-coded thresholds, such that pixels with medium to high confidence are masked out. Other Landsat sensor did not have confidence bit, therefore, only deterministic bit are used for cloud masking</p></li>
-<li><p>For Sentinel-2 imagery, cloud masking is implemented using Cloud Score+ quality assessment processor. This approach use weakly deep learning approach to grade the quality of individual image pixels and assign per-pixel quality assessment scores. This masking approach is conducted using link collection function in GEE, since Cloud Score+ collection have the same id and <code>system:index</code> properties as the individual Sentinel-2 image collection. Cloud Score+ produce more accurate cloud masking compared to other cloud masking approach such as s2cloudless and QA60. Methodological description of Cloud Score+ can be found in <a href="https://medium.com/google-earth/all-clear-with-cloud-score-bd6ee2e2235e">Pasquarella 2023</a></p>
-<div class="callout callout-style-default callout-tip callout-titled">
+<li><p>For Sentinel-2 imagery, cloud masking is implemented using Cloud Score+ quality assessment processor. This approach use weakly deep learning approach to grade the quality of individual image pixels and assign per-pixel quality assessment scores. This masking approach is conducted using link collection function in GEE, since Cloud Score+ collection have the same id and <code>system:index</code> properties as the individual Sentinel-2 image collection. Cloud Score+ produce more accurate cloud masking compared to other cloud masking approach such as s2cloudless and QA60. Methodological description of Cloud Score+ can be found in <span class="citation" data-cites="pasquarella_all_2023">Pasquarella (<a href="#ref-pasquarella_all_2023" role="doc-biblioref">2023</a>)</span>.</p></li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Functions
+Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<p><strong>Related Function</strong></p>
 <p><code>data_acquisition.Reflectance_Data.mask_landsat_sr()</code>: Mask clouds, shadows and cirrus for Landsat Collection 2 SR using QA_PIXEL band with confidence threshold</p>
 <p><code>data_acquisition.Reflectance_Data.mask_s2_clouds()</code>: Mask cloudy, hazy, and cirrus-affected pixels in a Sentinel-2 image using Cloud Score+ algorithm</p>
 </div>
-</div></li>
-<li><p>For Landsat imagery, value scaling is implemented to convert the raw digital numbers (DNs) into physically meaningful surface reflectance values. A scale factor 0.0000275 and offset -0.2 are applied, as defined in the Landsat Collection 2 Surface Reflectance metadata. This conversion standardize the reflectance values to a range of approximately 0 to 1, enabling accurate comparison and analysis across different scenes and sensors.</p>
+</div>
+<ul>
+<li><p>For Landsat imagery, value scaling is implemented to convert the raw digital numbers (DNs) into physically meaningful surface reflectance values. A scale factor 0.0000275 and offset -0.2 are applied, as defined in the Landsat Collection 2 Surface Reflectance metadata. This conversion standardize the reflectance values to a range of approximately 0 to 1, enabling accurate comparison and analysis across different scenes and sensors.</p></li>
+<li><p>The spectral band is standardized according to the semantic names of the band itself. The common naming convention shared across the Luma-GE pipeline, enabling downstream modules to reference bands by semantic name rather than sensor specific identifiers.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -638,19 +715,6 @@ Note
 </div>
 <div class="callout-body-container callout-body">
 <p><code>data_acquisition.Reflectance_Data.apply_scale_factors()</code>: to apply Landsat collection 2 scaling factors using the following formula: Digital Number (DN) * scale_factor + offset. The scale factor will only be applied to optical bands.</p>
-</div>
-</div></li>
-<li><p>The spectral band is standardized according to the semantic names of the band itself. The common naming convention shared across the luma-ge pipeline, enabling downstream modules to reference bands by semantic name rather than sensor specific identifiers.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Functions
-</div>
-</div>
-<div class="callout-body-container callout-body">
 <p><code>data_acquisition.Reflectance_Data.rename_landsat_bands()</code>: to standardize Landsat Surface Reflectance (SR) band names based on sensor type. From ‘SR_B<em>’ or ’B</em>’ to ‘NIR’, ‘GREEN’, etc.</p>
 <p><code>data_acquisition.Reflectance_Data.rename_s2_bands()</code>: Rename Sentinel 2 SR bands to standardized semantic names (i.e B5 to RED_EDGE1)</p>
 </div>
@@ -676,7 +740,7 @@ Note
 <section id="sentinel-2-spatial-resolution-harmonization" class="level3" data-number="1.3.2">
 <h3 data-number="1.3.2" class="anchored" data-anchor-id="sentinel-2-spatial-resolution-harmonization"><span class="header-section-number">1.3.2</span> Sentinel-2 Spatial Resolution Harmonization</h3>
 <p>Sentinel-2 bands have three spatial resolution: 10 m (Blue, Green, Red, NIR), 20 m (Red Edge 1, Red Edge 2, Red Edge, 3, Red Edge 4, SWIR 1, SWIR 2), and 60 m (Aerosol, Water vapor). For the final imagery reported to the user, the 60 m bands will be dropped from the composite, since it did not contain valuable information for classification task. To utilize the spectral richness of sentinel 2 imagery, image sharpening is implemented, transforming the 20 m bands to 10 m. Since Earth Engine did not have built-in pan-sharpening algorithm, High Pass Filter (HPF) approach is used to sharpen the 20 m bands.</p>
-<p>HPF is traditional image fusion algorithm based on Multi-Resolution Analysis (MRA) framework. HPF extract high frequency information from higher resolution image and inject them to lower resolution multi-spectral images by specified weights. This approach is chosen since some studies that HPF produce more accurate sharpened image (<a href="https://doi.org/10.3390/rs8040354">Du et al, 2016</a>; <a href="https://doi.org/10.3390/rs9121274">Zheng et al, 2017</a>). Since Sentinel 2 did not panchromatic band, the average value of visible and near infrared bands can be used a substitute for panchromatic band in pan-sharpening approach <a href="https://doi.org/10.3390/ecrs-2-05158">(Kaplan, 2019)</a></p>
+<p>HPF is traditional image fusion algorithm based on Multi-Resolution Analysis (MRA) framework. HPF extract high frequency information from higher resolution image and inject them to lower resolution multi-spectral images by specified weights. This approach is chosen since some studies that HPF produce more accurate sharpened image <span class="citation" data-cites="du_water_2016 zheng_performance_2017">(<a href="#ref-du_water_2016" role="doc-biblioref">Du et al. 2016</a>; <a href="#ref-zheng_performance_2017" role="doc-biblioref">Zheng et al. 2017</a>)</span>. Since Sentinel 2 did not panchromatic band, the average value of visible and near infrared bands can be used a substitute for panchromatic band in pan-sharpening approach <span class="citation" data-cites="kaplan_sentinel2_2018">(<a href="#ref-kaplan_sentinel2_2018" role="doc-biblioref">Kaplan and Avdan 2018</a>)</span>.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -718,24 +782,79 @@ Note
 </div>
 </div>
 </section>
-<section id="topographic-correction" class="level3" data-number="1.3.3">
-<h3 data-number="1.3.3" class="anchored" data-anchor-id="topographic-correction"><span class="header-section-number">1.3.3</span> Topographic Correction</h3>
-<p>Topographic correction are additional pre-processing for satellite imagery to mitigate the influence of rugged terrain on surface reflectance data. This pre-processing approach is crucial if there’s variation in surface reflectance values between pixels with similar land cover and biophysical-structural properties.</p>
-<p>Since Sentinel-2 is already topographically corrected, this option is available for Landsat collections only. Luma-GE applied the a pixel-wise Sun-Canopy-Sensor with a c-correction (SCSc) proposed by <a href="https://doi.org/10.1109/TGRS.2005.852480">Soenen et. al.&nbsp;(2005)</a>. This approach use the sun-canopy-sensor (SCS) with a semi-empirical moderator (C) to account for diffuse radiation (<a href="https://doi.org/10.3390/rs11070831">Poortinga et. al.&nbsp;2019</a>). The ALOS 30m Global Surface Model version 4 is used for topographical base.</p>
-<p>The SCS method consist of two primary steps, namely illumination condition and illumination correction. The illumination condition (IC) determine the pixel brightness given its slope and orientation. The illumination correction is applied for each spectral band with empirically derived c-value by running a linear regression between reflectance value and IC. However, this correction is applied selectively, according to a mask to only work on pixels in which corrections is meaningful (<a href="https://doi.org/10.3390/rs11070831">Poortinga et. al.&nbsp;2019</a>).</p>
+<section id="sec-brdf-harmonization" class="level3" data-number="1.3.3">
+<h3 data-number="1.3.3" class="anchored" data-anchor-id="sec-brdf-harmonization"><span class="header-section-number">1.3.3</span> BRDF Normalization and Cross-Sensor Spectral Harmonization</h3>
+<p>When combining imagery across multiple sensor and acquisition dates, especially for multitemporal mapping workflows (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>), Luma-GE provides two distinct, complementary pre-compositing radiometric (spectral) adjustments:</p>
+<ol type="1">
+<li><p><strong>Bidirectional Reflectance Distribution Function (BRDF) Normalization</strong>: To reduce directional reflectance anisotropy caused by varying solar and sensor viewing geometries across scenes, <code>imagery_correction.BRDF_Correction</code> implements the MODIS RossThick–LiSparse-Reciprocal (RTLSR) c-factor method <span class="citation" data-cites="roy_general_2016 roy_examination_2017 roy_adjustment_2017 poortinga_mapping_2019">(<a href="#ref-roy_general_2016" role="doc-biblioref">Roy, Zhang, et al. 2016</a>; <a href="#ref-roy_examination_2017" role="doc-biblioref">Roy, J. Li, et al. 2017</a>; <a href="#ref-roy_adjustment_2017" role="doc-biblioref">Roy, Z. Li, et al. 2017</a>; <a href="#ref-poortinga_mapping_2019" role="doc-biblioref">Poortinga et al. 2019</a>)</span> to normalize surface reflectance to Nadir BRDF-Adjusted Reflectance (NBAR) using the following equation:</p>
+<p><span class="math display">\[\rho_{\text{NBAR}} = \rho_{\text{obs}} \cdot \frac{\text{pred}_0}{\text{pred}}, \quad \text{pred} = f_{\text{iso}} + f_{\text{vol}} K_{\text{vol}} + f_{\text{geo}} K_{\text{geo}}\]</span></p>
+<p>where <span class="math inline">\(K_{\text{vol}}\)</span> is the Ross-Thick volumetric scattering kernel and <span class="math inline">\(K_{\text{geo}}\)</span> is the Li-Sparse-Reciprocal geometric kernel (<span class="math inline">\(h/b = 2\)</span>, <span class="math inline">\(b/r = 1\)</span>). Key implementation features include:</p>
+<ul>
+<li><strong>Viewing geometry</strong>: Extracts the actual tilted scene corners from <code>image.geometry()</code> and computes per-pixel unsigned view zenith (<code>viewZen &gt;= 0</code>) and view azimuth (<code>viewAz</code>, flipped <span class="math inline">\(180^\circ\)</span> across nadir) analytically via cosine-latitude weighted point-to-line swath distances. Half-swath <code>max_satellite_zenith</code> defaults to <span class="math inline">\(7.5^\circ\)</span> for Landsat and automatically switches to <span class="math inline">\(10.3^\circ\)</span> when Sentinel-2 Red-Edge bands are present.</li>
+<li><strong>Target solar zenith normalization</strong>: When <code>normalize_sun_zenith=True</code> (default), normalizes both view zenith (<span class="math inline">\(\text{viewZen} = 0^\circ\)</span>) and solar zenith to a latitude-dependent target solar zenith (<code>sunZenOut</code>, 6th-order latitude polynomial) <span class="citation" data-cites="claverie_harmonized_2018">(<a href="#ref-claverie_harmonized_2018" role="doc-biblioref">Claverie et al. 2018</a>)</span>, evaluated as per-scene scalars for lower Earth Engine compute cost. When <code>False</code>, performs view-angle-only normalization using each pixel’s observed solar zenith.</li>
+</ul></li>
+<li><p><strong>Landsat Cross-Sensor Harmonization</strong>: To correct Spectral Response Function (SRF) differences between historical Landsat sensors (TM/ETM+) versus Landsat 8/9 OLI sensors, the system applies the <strong>Reduced Major Axis (RMA)</strong> linear regression with the coefficients adapted from <span class="citation" data-cites="roy_characterization_2016">Roy, Kovalskyy, et al. (<a href="#ref-roy_characterization_2016" role="doc-biblioref">2016</a>)</span>. The formula use are as follow:</p>
+<p><span class="math display">\[\rho_{\text{OLI}} = \text{slope} \cdot \rho_{\text{ETM}} + \text{intercept}\]</span></p>
+<p>RMA regression is used instead of Ordinary Least Squares (OLS) because its assumes noise-free ETM+ observations and suffers from attenuation bias that compresses dynamic range and artificially brightens dark feature (such as water and dense forest). Additionally, RMA accounts for error in both sensors, preserves reflectance variance and spectral index contrast, and is invertible. For sensors other than <code>L4</code>, <code>L5</code>, and <code>L7</code>, images are returned unchanged.</p></li>
+</ol>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Function
+<span class="screen-reader-only">Tip</span>Related Functions
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>data_acquisition.additional_correction.illumination_condition():</code> Compute the illumination condition (IC) for a single image and append it as an additional band along with cosZ, cosS, and slope.</p>
-<p><code>data_acquisition.additional_correction.illumination_correction():</code> Perform illumination correction by fitting a linear model between IC and the given band over masked pixels, derive the empirical c-value, and apply the SCSc correction formula.</p>
-<p><code>data_acquisition.additional_correction.apply_topo_corr():</code> Single function wrapper that executes both IC and illumination correction.</p>
+<p><code>data_acquisition.Reflectance_Data.apply_landsat_harmonization()</code>: Apply cross-sensor spectral bandpass coefficients (<code>LANDSAT_HARMONIZATION_COEFFICIENTS</code>) to transform Landsat 4/5/7 SR optical bands into Landsat 8/9 OLI equivalent reflectance.</p>
+<p><code>imagery_correction.BRDF_Correction.compute_sun_angles()</code>: Computes per-pixel solar azimuth and zenith angles (in radians) from acquisition date and pixel coordinates.</p>
+<p><code>imagery_correction.BRDF_Correction.compute_sun_zen_out()</code>: Computes the latitude-dependent target solar zenith angle (in radians) as a per-scene scalar <span class="citation" data-cites="claverie_harmonized_2018">(<a href="#ref-claverie_harmonized_2018" role="doc-biblioref">Claverie et al. 2018</a>)</span>.</p>
+<p><code>imagery_correction.BRDF_Correction.compute_view_angles()</code>: Computes per-pixel unsigned sensor view zenith and azimuth angles analytically from actual scene corners and swath width.</p>
+<p><code>imagery_correction.BRDF_Correction.compute_kvol()</code>: Computes the Ross-Thick volumetric scattering kernel (<code>kvol</code>).</p>
+<p><code>imagery_correction.BRDF_Correction.compute_kgeo()</code>: Computes the Li-Sparse-Reciprocal geometric scattering kernel (<code>kgeo</code>, <span class="math inline">\(h/b = 2, b/r = 1\)</span>).</p>
+<p><code>imagery_correction.BRDF_Correction.compute_nadir_kernels_scalar()</code>: Evaluates nadir target kernels (<code>kvol0</code>, <code>kgeo0</code>) as per-scene scalars when <code>normalize_sun_zenith=True</code>.</p>
+<p><code>imagery_correction.BRDF_Correction.correct_image()</code>: Applies vectorized multi-band RTLSR BRDF c-factor normalization to a single standardized image.</p>
+<p><code>imagery_correction.BRDF_Correction.correct_collection()</code>: Implement RTLSR BRDF normalization across an <code>ee.ImageCollection</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>BRDF_Correction.correct_image()</code> raises a <code>ValueError</code> if <code>band_list</code> contains none of the supported optical bands defined in <code>BAND_COEFFICIENTS</code>.</p>
+</div>
+</div>
+</section>
+<section id="sec-topographic-correction" class="level3" data-number="1.3.4">
+<h3 data-number="1.3.4" class="anchored" data-anchor-id="sec-topographic-correction"><span class="header-section-number">1.3.4</span> Topographic Correction</h3>
+<p>Topographic correction is an optional pre-processing step applied to satellite imagery to mitigate the influence of rugged terrain on surface reflectance data. This correction is essential when differential solar illumination across slopes causes reflectance variations between pixels with identical land cover and biophysical-structural properties.</p>
+<p>Luma-GE implements the pixel-wise Sun-Canopy-Sensor with c-correction (SCSc) method <span class="citation" data-cites="soenen_scsc_2005 poortinga_mapping_2019">(<a href="#ref-soenen_scsc_2005" role="doc-biblioref">Soenen et al. 2005</a>; <a href="#ref-poortinga_mapping_2019" role="doc-biblioref">Poortinga et al. 2019</a>)</span> inside <code>imagery_correction.Topographic_Correction</code>, supporting Landsat 4–9 (default <code>scale=30</code> m, 6 standard optical bands) and Sentinel-2 (<code>scale=10</code> m, including Red-Edge bands via <code>S2_OPTICAL_BANDS</code>). By default, terrain slope and aspect are derived from the 30 m global NASADEM (<code>NASA/NASADEM_HGT/001</code>, <code>elevation</code> band), which can be overridden by supplying a custom <code>dem</code> image.</p>
+<p>The SCSc workflow consists of two primary stages:</p>
+<ol type="1">
+<li><strong>Illumination Condition (IC)</strong>: Computes the cosine of the angle between the solar illumination vector and the terrain surface normal from image solar-angle metadata (automatically resolving Landsat Collection 1/2 and Sentinel-2 metadata conventions) and buffered DEM terrain layers (<code>buffer_m=10000</code>), appending <code>IC</code>, <code>cosZ</code>, <code>cosS</code>, and <code>slope</code> bands.</li>
+<li><strong>SCSc Illumination Correction</strong>: Fits a per-band linear regression between <code>IC</code> and surface reflectance over pixels meeting <code>slope &gt;= slope_threshold</code> (default <code>5.0</code> degrees), <code>IC &gt;= 0</code>, and <code>NIR &gt; 0</code>, derives the empirical moderator <span class="math inline">\(c = b / a\)</span>, applies the SCSc adjustment, and fills flat or unmasked pixels with original reflectance values so full spatial coverage is preserved while ancillary bands pass through unchanged.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>imagery_correction.Topographic_Correction.compute_illumination_condition()</code>: Computes the illumination condition (<code>IC</code>) along with <code>cosZ</code>, <code>cosS</code>, and <code>slope</code> bands for a single image using NASADEM or a custom DEM.</p>
+<p><code>imagery_correction.Topographic_Correction.apply_scsc_correction()</code>: Fits per-band linear regression against <code>IC</code> over sloped pixels (<code>slope &gt;= slope_threshold</code>) and applies the SCSc correction formula.</p>
+<p><code>imagery_correction.Topographic_Correction.correct_image()</code>: Single-image convenience wrapper executing both illumination condition and SCSc correction.</p>
+<p><code>imagery_correction.Topographic_Correction.correct_collection()</code>: Maps SCSc topographic correction across an entire <code>ee.ImageCollection</code>.</p>
 </div>
 </div>
 </section>
@@ -771,7 +890,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>data_acquisition.final_Image.get_temporal_composite:</code> Create a temporal aggregation composite using earth engine reducers. Supported reducers are <code>median</code>, <code>mean</code>, <code>min</code>, <code>max</code>, and <code>percentile</code></p>
+<p><code>data_acquisition.final_Image.get_temporal_composite()</code>: Create a temporal aggregation composite using Earth Engine reducers (<code>median</code>, <code>mean</code>, <code>min</code>, <code>max</code>, and <code>percentile_&lt;n&gt;</code>), clipped to the AOI, with optional Sentinel-2 HPF sharpening (<code>sharpen=False</code>), optional coverage reporting (<code>calculate_coverage=False</code>), and <code>return_image_only=False</code> (returning a <code>{'image', 'metadata', 'coverage'}</code> dictionary by default or a bare <code>ee.Image</code> when <code>True</code>).</p>
 </div>
 </div></li>
 <li><p>Valid Pixel Reporting</p>
@@ -792,10 +911,126 @@ Note
 </div></li>
 </ol>
 </section>
-<section id="sec-visualization-and-saving-data" class="level2" data-number="1.5">
-<h2 data-number="1.5" class="anchored" data-anchor-id="sec-visualization-and-saving-data"><span class="header-section-number">1.5</span> Visualization and Saving of Processed Satellite Imagery</h2>
-<section id="visualization-and-saving-processed-satellite-imagery" class="level3" data-number="1.5.1">
-<h3 data-number="1.5.1" class="anchored" data-anchor-id="visualization-and-saving-processed-satellite-imagery"><span class="header-section-number">1.5.1</span> Visualization and Saving Processed Satellite Imagery</h3>
+<section id="sec-multitemporal-acquisition" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="sec-multitemporal-acquisition"><span class="header-section-number">1.5</span> Multitemporal Imagery Acquisition and Harmonized Compositing</h2>
+<p>To support multiyear LULC mapping across two or more periods (<code>N &gt;= 2</code>), Module 1 provides dedicated collection-retrieval, cross-sensor band alignment, relative radiometric normalization, and temporal segmentation compositing routines. These functions are orchestrated at the pipeline level by <a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a> (<a href="09_multitemporal.html#sec-mt-imagery" class="quarto-xref"><span>Section 9.2</span></a>).</p>
+<section id="sec-mt-optical-retrieval" class="level3" data-number="1.5.1">
+<h3 data-number="1.5.1" class="anchored" data-anchor-id="sec-mt-optical-retrieval"><span class="header-section-number">1.5.1</span> Multi-Period Optical Collection Retrieval</h3>
+<ol type="1">
+<li><p>Luma-GE accepts a dictionary or sequence of <code>N &gt;= 2</code> period definitions (each specifying a unique identifier consisting of <code>label</code>, <code>start_date</code>, <code>end_date</code>, <code>sensor</code>, and optional <code>cloud_cover</code> or Sentinel-2 <code>cs_threshold</code>), validates uniqueness, and sorts all periods chronologically by start date (<code>period_order</code>).</p></li>
+<li><p>For each period, Luma-GE delegates task to the appropriate sensor loader (<code>get_optical_data</code> or <code>get_s2_optical_data</code>), supporting any combination of Landsat 1–9 and Sentinel-2.</p></li>
+<li><p>Optional per-collection pre-processing is applied in the following order according to sensor compatibility:</p>
+<ul>
+<li><p><strong>BRDF normalization</strong> (<code>apply_brdf=False</code>): applies <code>BRDF_Correction.correct_collection()</code> to Landsat 4–9 and Sentinel-2 collections.</p></li>
+<li><p><strong>SCSc topographic correction</strong> (<code>apply_topo_correction=False</code>): applies <code>Topographic_Correction.correct_collection()</code> using the default NASADEM or user-provided <code>dem</code> (<code>scale=30</code> m for Landsat, <code>scale=10</code> m for Sentinel-2; skipped for MSS).</p></li>
+<li><p><strong>Landsat cross-sensor harmonization</strong> (<code>harmonize_landsat=True</code>): applies <code>apply_landsat_harmonization()</code> to Landsat 4, 5, and 7 SR collections after geometric/illumination corrections.</p></li>
+<li><p><strong>Optional thermal bands</strong> (<code>include_thermal=False</code>): retrieves matching Landsat TOA thermal collections when the period’s sensor supports thermal bands.</p></li>
+</ul></li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>data_acquisition.Reflectance_Data.get_multitemporal_optical_data()</code>: Acquires, validates, and pre-processes optical (and optional thermal) image collections across <code>N &gt;= 2</code> chronologically ordered mapping periods, returning <code>{'periods': ..., 'period_order': ...}</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>get_multitemporal_optical_data()</code> raises a <code>ValueError</code> if <code>aoi</code> is <code>None</code>, if <code>periods</code> is not a dict/sequence or contains fewer than 2 periods, if any period lacks a <code>'label'</code> or uses duplicate labels, or if an unsupported sensor key is specified.</p>
+</div>
+</div>
+</section>
+<section id="sec-mt-radiometric-matching" class="level3" data-number="1.5.2">
+<h3 data-number="1.5.2" class="anchored" data-anchor-id="sec-mt-radiometric-matching"><span class="header-section-number">1.5.2</span> Cross-Sensor Band Harmonization and Relative Radiometric Matching</h3>
+<p>Band harmonization in this section includes band structures and relative radiometric matching which might resulted from residual atmospheric noise from spectral normalization sections.</p>
+<ol type="1">
+<li>For each period collection, the system generates a temporal composite via <code>get_temporal_composite()</code> (default <code>reducer='median'</code>, optional <code>sharpen_s2=False</code>, optional <code>calculate_coverage=False</code>) and performs cross-sensor standardization when <code>harmonize_sensors=True</code>:
+<ul>
+<li>Drops <code>AEROSOL</code> band from Landsat 8/9 composites when <code>drop_aerosol=True</code> so historical sensors remain aligned.</li>
+<li>Scales Sentinel-2 SR composites (<code>0–10000</code> DN) by <code>0.0001</code> into <code>[0, 1]</code> surface reflectance whenever paired with reflectance-scaled sensors or when radiometric matching is enabled.</li>
+<li>Aliases Landsat 1–3 MSS <code>NIR2</code> (<code>0.8–1.1 µm</code>) to <code>NIR</code> when paired with non-MSS sensors.</li>
+<li>Attaches median <code>THERMAL</code> bands when thermal collections are present and resolves the canonical ordered <code>common_bands</code> intersection across all periods.</li>
+</ul></li>
+<li>To minimize residual tonal and atmospheric differences across periods and sensors relative to a chosen <code>reference_period</code> (default <code>'baseline'</code>), non-reference composites can be radiometrically matched across all <code>common_bands</code> (excluding thermal band) using one of two server-side methods:
+<ul>
+<li><strong>CDF Histogram Matching (<code>'cdf'</code>)</strong>: Computes per-band cumulative distribution functions (CDFs) within the AOI in a single <code>ee.Reducer.histogram(maxBuckets=256)</code> pass and maps each source band onto the reference distribution via piecewise-linear interpolation <code>ee.Image.interpolate()</code>.</li>
+<li><strong>Pseudo-Invariant Feature Normalization (<code>'pif'</code>)</strong>: Computes per-pixel spectral distance between source and reference composites using <code>ee.Image.spectralDistance()</code> . When selecting features which experience no spectral changes across two periods (Pseudo Invariant Features / PIF), Luma-GE provides several options, namely: Spectral Information Divergence (<code>pif_metric</code>: <code>'sid'</code> ), Spectral Angle Mapper (<code>pif_metric</code> : <code>'sam'</code> ), Squared Euclidean Distance (<code>pif_metric</code> : <code>'sed'</code>). Luma-GE automatically masks the lowest <code>pif_percentile</code>% (default <code>10.0%</code>) most spectrally invariant pixels as PIFs, and applies a per-band server-side linear regression (<code>y = scale * x + offset</code>). Any band whose fitted slope is null or falls outside <code>scale_bounds</code> (default <code>(0.5, 2.0)</code>) falls back to identity <code>(1.0, 0.0)</code>.</li>
+</ul></li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>data_acquisition.final_Image.get_multitemporal_composites()</code>: Builds per-period composites, aligns <code>common_bands</code> across sensors, and applies CDF histogram matching or PIF radiometric normalization relative to <code>reference_period</code>.</p>
+<p><code>data_acquisition.final_Image.histogram_match()</code>: Performs server-side piecewise-linear CDF histogram matching of a source composite onto a reference composite within an AOI.</p>
+<p><code>imagery_correction.PIF_Normalization.compute_pif_mask()</code>: Computes per-pixel spectral distance (<code>'sid'</code>, <code>'sam'</code>, or <code>'sed'</code>) and isolates the most invariant <code>pif_percentile</code>% of pixels as a binary PIF mask.</p>
+<p><code>imagery_correction.PIF_Normalization.normalize_image()</code>: Fits server-side per-band linear regression over PIF pixels with physical <code>scale_bounds</code> fallback guards and returns the normalized image (or diagnostics dictionary when <code>return_diagnostics=True</code>).</p>
+<p><code>imagery_correction.PIF_Normalization.backdate_validation_samples()</code>: Filters baseline reference validation data through the PIF mask to produce advisory historical validation samples and per-class retention summaries (see <a href="09_multitemporal.html#sec-mt-accuracy" class="quarto-xref"><span>Section 9.6.2</span></a>) for further detail.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>get_multitemporal_composites()</code> raises a <code>ValueError</code> if fewer than 2 periods are supplied, if <code>harmonize_sensors=True</code> yields an empty <code>common_bands</code> intersection, or if <code>radiometric_matching</code> is not <code>'cdf'</code>, <code>'pif'</code>, or <code>'none'</code>.</p>
+<p><code>PIF_Normalization</code> raises a <code>ValueError</code> if <code>metric</code> is not one of <code>'sid'</code>, <code>'sam'</code>, <code>'sed'</code>, if <code>pif_percentile</code> is not strictly within <code>(0, 100)</code>, if <code>scale_bounds</code> does not satisfy <code>0 &lt; min_scale &lt; max_scale</code>, or if <code>bands</code> is empty.</p>
+</div>
+</div>
+</section>
+<section id="sec-mt-landtrendr-compositing" class="level3" data-number="1.5.3">
+<h3 data-number="1.5.3" class="anchored" data-anchor-id="sec-mt-landtrendr-compositing"><span class="header-section-number">1.5.3</span> LandTrendr FTV Temporal Segmentation Compositing (Optional)</h3>
+<ol type="1">
+<li><p>As an alternative to independent per-period median composites, Module 1 provides optional temporal segmentation entry point, utilizing <strong>LandTrendr</strong> algorithm in Fitted-to-Vertex (FTV) mode <span class="citation" data-cites="kennedy_2010 kennedy_implementation_2018">(<a href="#ref-kennedy_2010" role="doc-biblioref">Kennedy et al. 2010</a>, <a href="#ref-kennedy_implementation_2018" role="doc-biblioref">2018</a>)</span> Refers to <a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a> for further explanation.</p></li>
+<li><p>The function validates that all configured periods use compatible 30 m harmonized sensors (<code>L4_SR</code>–<code>L9_SR</code>), resolves a continuous annual stack (auto-padding to at least <code>min_years=6</code> consecutive years, <code>&gt;= 3</code> minimum), builds annual median composites with optional BRDF, topographic, and cross-sensor RMA corrections, prepends an inverted segmentation driver band (<code>driver_index</code>: <code>'NBR'</code> [default], <code>'NDVI'</code>, or <code>'NDMI'</code>), executes LandTrendr (or loads a pre-exported <code>lt_image</code>), and extracts despiked, gap-filled FTV surface reflectance composites across <code>['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2']</code> for every target period.</p></li>
+<li><p>For pipeline-level orchestration, automatic fallback behavior on incompatible sensors, and pixel-level trajectory visualization, see <a href="09_multitemporal.html#sec-mt-temporal-segmentation" class="quarto-xref"><span>Section 9.2.2</span></a> and <a href="09_multitemporal.html#sec-mt-plot-trajectory" class="quarto-xref"><span>Section 9.2.3</span></a>.</p></li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>data_acquisition.final_Image.get_landtrendr_composites()</code>: Thin Module 1 entry point delegating multitemporal LandTrendr FTV compositing to <code>temporal_segmentation.LandTrendr_fit.generate_multitemporal_composites()</code>.</p>
+<p><code>temporal_segmentation.LandTrendr_fit.validate_and_resolve_window()</code>: Validates sensor compatibility and resolves the continuous annual segmentation window.</p>
+<p><code>temporal_segmentation.LandTrendr_fit.generate_multitemporal_composites()</code>: Builds the continuous annual stack, runs native GEE LandTrendr (or loads <code>lt_image</code>), and extracts FTV composites for each mapping period.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-visualization-and-saving-data" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="sec-visualization-and-saving-data"><span class="header-section-number">1.6</span> Visualization and Saving of Processed Satellite Imagery</h2>
+<section id="visualization-and-saving-processed-satellite-imagery" class="level3" data-number="1.6.1">
+<h3 data-number="1.6.1" class="anchored" data-anchor-id="visualization-and-saving-processed-satellite-imagery"><span class="header-section-number">1.6.1</span> Visualization and Saving Processed Satellite Imagery</h3>
 <ol type="1">
 <li><p>The system collects the statistics of the satellite images found.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -850,10 +1085,54 @@ Note
 <li><p>For details on exporting to Google Cloud Storage, Google Drive, and direct download, refer to helper module</p></li>
 <li><p>The system saved the satellite imagery as an object to be loaded in the next modules.</p></li>
 </ol>
-
-
 </section>
 </section>
+</section>
+<section id="references" class="level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-claverie_harmonized_2018" class="csl-entry" role="listitem">
+Claverie, Martin, Junchang Ju, Jeffrey G. Masek, et al. 2018. <span>“The <span class="nocase">Harmonized Landsat and Sentinel-2</span> Surface Reflectance Data Set.”</span> <em>Remote Sensing of Environment</em> 219: 145–61. <a href="https://doi.org/10.1016/j.rse.2018.09.002">https://doi.org/10.1016/j.rse.2018.09.002</a>.
+</div>
+<div id="ref-du_water_2016" class="csl-entry" role="listitem">
+Du, Yun, Yihang Zhang, Feng Ling, Qunming Wang, Wenbo Li, and Xiaodong Li. 2016. <span>“Water Bodies’ Mapping from <span>Sentinel-2</span> Imagery with Modified Normalized Difference Water Index at 10-m Spatial Resolution Produced by Sharpening the <span>SWIR</span> Band.”</span> <em>Remote Sensing</em> 8 (4): 354. <a href="https://doi.org/10.3390/rs8040354">https://doi.org/10.3390/rs8040354</a>.
+</div>
+<div id="ref-kaplan_sentinel2_2018" class="csl-entry" role="listitem">
+Kaplan, Gordana, and Ugur Avdan. 2018. <span>“<span>Sentinel-2</span> Pan Sharpening—Comparative Analysis.”</span> <em>Proceedings of the 2nd International Electronic Conference on Remote Sensing</em> 2: 345. <a href="https://doi.org/10.3390/ecrs-2-05158">https://doi.org/10.3390/ecrs-2-05158</a>.
+</div>
+<div id="ref-kennedy_2010" class="csl-entry" role="listitem">
+Kennedy, Robert E., Zhiqiang Yang, and Warren B. Cohen. 2010. <span>“Detecting Trends in Forest Disturbance and Recovery Using Yearly Landsat Time Series: 1. LandTrendr — Temporal Segmentation Algorithms.”</span> <em>Remote Sensing of Environment</em> 114 (12): 2897–910. https://doi.org/<a href="https://doi.org/10.1016/j.rse.2010.07.008">https://doi.org/10.1016/j.rse.2010.07.008</a>.
+</div>
+<div id="ref-kennedy_implementation_2018" class="csl-entry" role="listitem">
+Kennedy, Robert E., Zhiqiang Yang, Noel Gorelick, et al. 2018. <span>“Implementation of the <span>LandTrendr</span> Algorithm on <span>Google Earth Engine</span>.”</span> <em>Remote Sensing</em> 10 (5): 691. <a href="https://doi.org/10.3390/rs10050691">https://doi.org/10.3390/rs10050691</a>.
+</div>
+<div id="ref-pasquarella_all_2023" class="csl-entry" role="listitem">
+Pasquarella, Valerie J. 2023. <em>All Clear with <span>Cloud Score+</span></em>. Google Earth Medium. <a href="https://medium.com/google-earth/all-clear-with-cloud-score-bd6ee2e2235e">https://medium.com/google-earth/all-clear-with-cloud-score-bd6ee2e2235e</a>.
+</div>
+<div id="ref-poortinga_mapping_2019" class="csl-entry" role="listitem">
+Poortinga, Ate, Karis Tenneson, Aurélie Shapiro, et al. 2019. <span>“Mapping Plantations in <span>Myanmar</span> by Fusing <span>Landsat-8</span>, <span>Sentinel-2</span> and <span>Sentinel-1</span> Data Along with Systematic Error Quantification.”</span> <em>Remote Sensing</em> 11 (7): 831. <a href="https://doi.org/10.3390/rs11070831">https://doi.org/10.3390/rs11070831</a>.
+</div>
+<div id="ref-roy_characterization_2016" class="csl-entry" role="listitem">
+Roy, David P., Valeriy Kovalskyy, Hankui K. Zhang, et al. 2016. <span>“Characterization of <span>Landsat-7</span> to <span>Landsat-8</span> Reflective Wavelength and Normalized Difference Vegetation Index Continuity.”</span> <em>Remote Sensing of Environment</em> 185: 57–70. <a href="https://doi.org/10.1016/j.rse.2015.12.024">https://doi.org/10.1016/j.rse.2015.12.024</a>.
+</div>
+<div id="ref-roy_examination_2017" class="csl-entry" role="listitem">
+Roy, David P., Jian Li, Hankui K. Zhang, Lin Yan, Haiyan Huang, and Zhongbin Li. 2017. <span>“Examination of <span>Sentinel-2A</span> Multi-Spectral Instrument (<span>MSI</span>) Reflectance Anisotropy and the Suitability of a General Method to Normalize <span>MSI</span> Reflectance to Nadir <span>BRDF</span> Adjusted Reflectance.”</span> <em>Remote Sensing of Environment</em> 199: 25–38. <a href="https://doi.org/10.1016/j.rse.2017.06.019">https://doi.org/10.1016/j.rse.2017.06.019</a>.
+</div>
+<div id="ref-roy_adjustment_2017" class="csl-entry" role="listitem">
+Roy, David P., Zhongbin Li, and Hankui K. Zhang. 2017. <span>“Adjustment of <span>Sentinel-2</span> Multi-Spectral Instrument (<span>MSI</span>) Red-Edge Band Reflectance to Nadir <span>BRDF</span> Adjusted Reflectance (<span>NBAR</span>) and Quantification of Red-Edge Band <span>BRDF</span> Effects.”</span> <em>Remote Sensing</em> 9 (12): 1325. <a href="https://doi.org/10.3390/rs9121325">https://doi.org/10.3390/rs9121325</a>.
+</div>
+<div id="ref-roy_general_2016" class="csl-entry" role="listitem">
+Roy, David P., H. K. Zhang, J. Ju, et al. 2016. <span>“A General Method to Normalize <span>Landsat</span> Reflectance Data to Nadir <span>BRDF</span> Adjusted Reflectance.”</span> <em>Remote Sensing of Environment</em> 176: 255–71. <a href="https://doi.org/10.1016/j.rse.2016.01.023">https://doi.org/10.1016/j.rse.2016.01.023</a>.
+</div>
+<div id="ref-soenen_scsc_2005" class="csl-entry" role="listitem">
+Soenen, Scott A., Derek R. Peddle, and Craig A. Coburn. 2005. <span>“<span>SCS+C</span>: A Modified Sun-Canopy-Sensor Topographic Correction in Forested Terrain.”</span> <em>IEEE Transactions on Geoscience and Remote Sensing</em> 43 (9): 2148–59. <a href="https://doi.org/10.1109/TGRS.2005.852480">https://doi.org/10.1109/TGRS.2005.852480</a>.
+</div>
+<div id="ref-zheng_performance_2017" class="csl-entry" role="listitem">
+Zheng, Hongrui, Peijun Du, Jike Chen, et al. 2017. <span>“Performance Evaluation of Downscaling <span>Sentinel-2</span> Imagery for Land Use and Land Cover Classification by Spectral-Spatial Features.”</span> <em>Remote Sensing</em> 9 (12): 1274. <a href="https://doi.org/10.3390/rs9121274">https://doi.org/10.3390/rs9121274</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->

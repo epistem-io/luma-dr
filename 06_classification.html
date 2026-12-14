@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>6&nbsp; LULC Map Generation – Luma Development Reference</title>
+<title>6&nbsp; Land Use Land Cover Classification – Luma Development Reference</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,7 +26,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -89,7 +108,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./06_classification.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./06_classification.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -188,7 +207,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./03_sample_data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -200,13 +219,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05_predictor.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06_classification.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,6 +238,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./placeholders/module08_placeholder.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_multitemporal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></a>
   </div>
 </li>
       </ul>
@@ -267,25 +292,28 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#sec-sample-data-feature-extraction" id="toc-sec-sample-data-feature-extraction" class="nav-link" data-scroll-target="#sec-sample-data-feature-extraction"><span class="header-section-number">6.1</span> Extracting spectral feature from sample data</a>
   <ul class="collapse">
   <li><a href="#sec-data-split" id="toc-sec-data-split" class="nav-link" data-scroll-target="#sec-data-split"><span class="header-section-number">6.1.1</span> Splitting the sample data</a></li>
+  <li><a href="#sec-mt-feature-extraction-mod6" id="toc-sec-mt-feature-extraction-mod6" class="nav-link" data-scroll-target="#sec-mt-feature-extraction-mod6"><span class="header-section-number">6.1.2</span> Multitemporal Feature Extraction</a></li>
   </ul></li>
   <li><a href="#sec-create-classification-model" id="toc-sec-create-classification-model" class="nav-link" data-scroll-target="#sec-create-classification-model"><span class="header-section-number">6.2</span> Creating classification model</a>
   <ul class="collapse">
-  <li><a href="#creating-classification-model" id="toc-creating-classification-model" class="nav-link" data-scroll-target="#creating-classification-model"><span class="header-section-number">6.2.1</span> Creating classification model</a></li>
-  <li><a href="#sec-review-model-result" id="toc-sec-review-model-result" class="nav-link" data-scroll-target="#sec-review-model-result"><span class="header-section-number">6.2.2</span> Reviewing classification model’s quality</a></li>
-  <li><a href="#sec-view-classification-map" id="toc-sec-view-classification-map" class="nav-link" data-scroll-target="#sec-view-classification-map"><span class="header-section-number">6.2.3</span> Visualizing LULC classification map result</a></li>
-  <li><a href="#downloading-the-lulc-classification-map-result" id="toc-downloading-the-lulc-classification-map-result" class="nav-link" data-scroll-target="#downloading-the-lulc-classification-map-result"><span class="header-section-number">6.2.4</span> Downloading the LULC classification map result</a></li>
+  <li><a href="#sec-soft-classification" id="toc-sec-soft-classification" class="nav-link" data-scroll-target="#sec-soft-classification"><span class="header-section-number">6.2.1</span> Hard and Soft Classification</a></li>
+  <li><a href="#sec-multitemporal-classification" id="toc-sec-multitemporal-classification" class="nav-link" data-scroll-target="#sec-multitemporal-classification"><span class="header-section-number">6.2.2</span> Multitemporal Classification</a></li>
+  <li><a href="#sec-review-model-result" id="toc-sec-review-model-result" class="nav-link" data-scroll-target="#sec-review-model-result"><span class="header-section-number">6.2.3</span> Reviewing classification model’s quality</a></li>
+  <li><a href="#sec-view-classification-map" id="toc-sec-view-classification-map" class="nav-link" data-scroll-target="#sec-view-classification-map"><span class="header-section-number">6.2.4</span> Visualizing LULC classification map result</a></li>
+  <li><a href="#downloading-the-lulc-classification-map-result" id="toc-downloading-the-lulc-classification-map-result" class="nav-link" data-scroll-target="#downloading-the-lulc-classification-map-result"><span class="header-section-number">6.2.5</span> Downloading the LULC classification map result</a></li>
   </ul></li>
-  <li><a href="#default-classification-scheme-classification-from-probability-layers" id="toc-default-classification-scheme-classification-from-probability-layers" class="nav-link" data-scroll-target="#default-classification-scheme-classification-from-probability-layers"><span class="header-section-number">6.3</span> Default classification scheme classification from probability layers</a></li>
+  <li><a href="#default-classification-scheme-classification-from-prebuilt-maps-and-probability-layers" id="toc-default-classification-scheme-classification-from-prebuilt-maps-and-probability-layers" class="nav-link" data-scroll-target="#default-classification-scheme-classification-from-prebuilt-maps-and-probability-layers"><span class="header-section-number">6.3</span> Default classification scheme classification from prebuilt maps and probability layers</a></li>
   </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./06_classification.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./06_classification.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span id="sec-module-6" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">LULC Map Generation</span></span></h1>
+<h1 class="title"><span id="sec-module-6" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></h1>
 </div>
 
 
@@ -304,7 +332,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="module-overview" class="level1 unnumbered">
 <h1 class="unnumbered">Module Overview</h1>
-<p>This module performs supervised Random Forest classification to generate a land cover map. It includes input review, hyperparameter definition, feature extraction, model training, hard/soft classification, feature importance, and accuracy evaluation using test data.</p>
+<p>This module performs supervised Random Forest classification (<code>ee.Classifier.smileRandomForest</code>) to generate single-period or multiyear (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>) LULC maps. It includes single-period and multitemporal feature extraction, hard and soft probabilistic classification, optional Gaussian spatial smoothing of probability surfaces, feature importance extraction, model accuracy computation and cross entropy loss evaluation, class-of-interest reclassification, and prebuilt wall-to-wall map retrieval for default classification schemes.</p>
 </section>
 <section id="input" class="level1 unnumbered">
 <h1 class="unnumbered">Input</h1>
@@ -325,27 +353,37 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>Sample data split proportion</td>
 <td>User’s input</td>
-<td>Optional, if not set then use default value</td>
+<td>Optional (<code>train_ratio=0.7</code> for stratified split, <code>split_ratio=0.6</code> for random split)</td>
 </tr>
 <tr class="even">
 <td>Random Forest (RF) parameters</td>
 <td>User’s input</td>
-<td>Optional, if not set then use default value</td>
+<td>Optional (default parameter: <code>ntrees=100</code>, <code>v_split=ceil(sqrt(#bands))</code>, <code>min_leaf=1</code>, <code>seed=0</code>)</td>
 </tr>
 <tr class="odd">
-<td>Satellite imagery within the AOI</td>
+<td>Classification &amp; smoothing options</td>
+<td>User’s input</td>
+<td><code>classification_type</code> (<code>'hard'</code> or <code>'soft'</code>), <code>soft_mode</code> (<code>'ovr'</code> or <code>'multiprobability'</code>), <code>probability_scale=100</code>, optional Gaussian smoothing (<code>spatial_smoothing=False</code>, <code>smoothing_radius=1</code>, <code>smoothing_sigma=1.0</code>), and optional <code>include_log_loss=False</code></td>
+</tr>
+<tr class="even">
+<td>Multitemporal classification options</td>
+<td>User’s input</td>
+<td>Optional <code>mode</code> (<code>'auto'</code>, <code>'batch'</code>, or <code>'model_transfer'</code>), <code>reference_period='baseline'</code>, <code>common_bands</code>, and <code>period_order</code> when mapping <code>N &gt;= 2</code> periods (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>)</td>
+</tr>
+<tr class="odd">
+<td>Satellite imagery or predictor stack</td>
 <td>Input from other modules</td>
-<td>Module 1</td>
+<td>Single-period or multiyear composites (<a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a>) or predictor stacks (<a href="05_predictor.html" class="quarto-xref"><span>Chapter 5</span></a>)</td>
 </tr>
 <tr class="even">
 <td>LULC classes</td>
 <td>Input from other modules</td>
-<td>Module 2, including the selection of the classes of interest if the user uses the default classification scheme.</td>
+<td>Classification scheme from <a href="02_classification_scheme.html" class="quarto-xref"><span>Chapter 2</span></a> (used for probability band naming, legend colors, and classes-of-interest filtering)</td>
 </tr>
 <tr class="odd">
 <td>Sample data</td>
 <td>Input from other modules</td>
-<td>Module 3</td>
+<td>Single-period or per-period training data from <a href="03_sample_data.html" class="quarto-xref"><span>Chapter 3</span></a></td>
 </tr>
 </tbody>
 </table>
@@ -353,9 +391,9 @@ ul.task-list li input[type="checkbox"] {
 <section id="output" class="level1 unnumbered">
 <h1 class="unnumbered">Output</h1>
 <ol type="1">
-<li>Trained LULC classification model.</li>
-<li>Model accuracy report if validation data available (including overall accuracy, precision, recall, F1-score, Kappa, model error matrix). This output is only available if the user has a validation data from the <a href="@sec-data-split">splitted the sample data</a></li>
-<li>Classified LULC raster map.</li>
+<li>Trained LULC classification model(s)</li>
+<li>Model evaluation report when validation data are available (overall accuracy, Kappa, precision, recall, F1-score, per-class and overall G-mean, confusion matrix, and optional multi-class Log Loss for <code>MULTIPROBABILITY</code> models).</li>
+<li>Classified LULC raster map(s), either a hard <code>classification</code> band or a soft stack containing per-class probability bands (<code>prob_&lt;Class_Name&gt;</code> / <code>prob_&lt;id&gt;</code>), argmax <code>classification</code>, and maximum-probability <code>confidence</code> layers.</li>
 </ol>
 </section>
 <section id="process" class="level1 unnumbered">
@@ -365,8 +403,8 @@ ul.task-list li input[type="checkbox"] {
 <section id="sec-data-split" class="level3" data-number="6.1.1">
 <h3 data-number="6.1.1" class="anchored" data-anchor-id="sec-data-split"><span class="header-section-number">6.1.1</span> Splitting the sample data</h3>
 <ol type="1">
-<li><p>The system conducts feature extraction for both training and validation data accordingly to the proportion set by the user.</p></li>
-<li><p>The system uses stratified random split method to conduct the data splitting. This method randomly selects samples within each class to proportionally create training and testing sets while preserving class distribution.</p>
+<li><p>The system conducts feature extraction for both training and validation data according to the proportion set by the user.</p></li>
+<li><p>By default, the system uses <strong>stratified random split</strong> (<code>train_ratio=0.7</code>, <code>seed=0</code>), which randomly selects samples within each LULC class to proportionally create training and testing sets while preserving class distribution. A faster <strong>single random split</strong> (<code>split_ratio=0.6</code>) is also supported when training classes are already balanced.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -377,7 +415,45 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>classification.FeatureExtraction.stratified_split()</code> : performs stratified random split of sample data based on LULC class labels.</p>
+<p><code>classification.FeatureExtraction.stratified_split()</code>: Performs stratified random split of sample data based on LULC class labels and extracts training and testing pixel <code>FeatureCollection</code>s.</p>
+<p><code>classification.FeatureExtraction.random_split()</code>: Performs a single unstratified random split and extracts training and testing pixel <code>FeatureCollection</code>s.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-feature-extraction-mod6" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="sec-mt-feature-extraction-mod6"><span class="header-section-number">6.1.2</span> Multitemporal Feature Extraction</h3>
+<ol type="1">
+<li><p>For multiyear workflows, the system automatically routes feature extraction (<code>mode='auto'</code>) based on which periods have training data:</p>
+<ul>
+<li><strong>Model Transfer (<code>extraction_type='single'</code>)</strong>: When only <code>reference_period</code> has training data, pixel sampling is performed once on <code>reference_period</code>, and remaining target periods are recorded in <code>skipped_periods</code>.</li>
+<li><strong>Batch (<code>extraction_type='batch'</code>)</strong>: When every period has training data, splitting and pixel sampling are executed independently across all periods.</li>
+</ul></li>
+<li><p>Each period’s training input may be an unsplit <code>ee.FeatureCollection</code> or <code>GeoDataFrame</code> (split internally via <code>'stratified'</code> or <code>'random'</code>), a <code>LoadMultitemporalTrainData()</code> dictionary, a pre-split <code>(train, test)</code> tuple, or <code>None</code> for target periods in Model Transfer mode.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>classification.FeatureExtraction.extract_multitemporal_samples()</code>: Resolves the extraction mode (<code>'model_transfer'</code> or <code>'batch'</code>), converts GeoDataFrames when needed, and extracts per-period <code>(train_pix, test_pix)</code> splits from <code>predictor_stacks</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>extract_multitemporal_samples()</code> raises a <code>ValueError</code> if fewer than 2 periods are supplied, if <code>mode</code> or <code>split_method</code> is invalid, if training inputs are ambiguous or missing for required periods, if a period is missing from <code>predictor_stacks</code>, or if a training split is empty.</p>
 </div>
 </div></li>
 </ol>
@@ -385,10 +461,18 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="sec-create-classification-model" class="level2" data-number="6.2">
 <h2 data-number="6.2" class="anchored" data-anchor-id="sec-create-classification-model"><span class="header-section-number">6.2</span> Creating classification model</h2>
-<section id="creating-classification-model" class="level3" data-number="6.2.1">
-<h3 data-number="6.2.1" class="anchored" data-anchor-id="creating-classification-model"><span class="header-section-number">6.2.1</span> Creating classification model</h3>
+<section id="sec-soft-classification" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="sec-soft-classification"><span class="header-section-number">6.2.1</span> Hard and Soft Classification</h3>
 <ol type="1">
-<li><p>The system create the classification model using hard classification method.</p>
+<li><p><strong>Hard Classification</strong>: Trains a single <code>ee.Classifier.smileRandomForest</code> on extracted training samples and classifies the input image into a discrete multiclass raster (optionally trained model when <code>return_model=True</code>).</p></li>
+<li><p><strong>Soft (Probabilistic) Classification</strong>: Produces per-class probability layers scaled by <code>probability_scale</code> (default <code>100</code>, rounded to byte), optionally appending argmax <code>classification</code> and maximum-probability <code>confidence</code> bands (<code>include_final_map=True</code>). Two engines are supported:</p>
+<ul>
+<li><strong>One-versus-rest (OVR) <code>'ovr'</code></strong> : Trains one binary <code>PROBABILITY</code> Random Forest classifier per class (target class = <code>1</code>, all others = <code>0</code>). For further reading, see <span class="citation" data-cites="Saah_2020">Saah et al. (<a href="#ref-Saah_2020" role="doc-biblioref">2020</a>)</span></li>
+<li><strong>Direct Multiprobability (<code>'multiprobability'</code></strong>): Trains a single <code>smileRandomForest</code> with <code>setOutputMode('MULTIPROBABILITY')</code>, flattens the probability array into named bands, and returns a single transferable <code>ee.Classifier</code>. This mode is use for multitemporal analysis, since it is more cost effective and faster compared to OVR.</li>
+</ul></li>
+<li><p><strong>Probability Band Naming</strong>: When Module 2 <code>class_names</code> (dict, DataFrame, or class-dict list) are provided, class names are sanitized into band names (<code>prob_&lt;Class_Name&gt;</code>, e.g., <em><code>prob_Hutan_Lahan_Kering</code></em>) otherwise bands default to <code>prob_&lt;id&gt;</code>.</p></li>
+<li><p><strong>Gaussian Smoothing</strong>: When <code>spatial_smoothing=True</code>, the stacked probability bands are convolved with a normalized Gaussian kernel (<code>ee.Kernel.gaussian(radius=smoothing_radius, sigma=smoothing_sigma, units='pixels', normalize=True)</code>) prior to deriving the argmax <code>classification</code> and <code>confidence</code> bands, reducing salt-and-pepper noise by incorporating neighborhood probabilities.</p></li>
+<li><p><strong>Model Transfer Inference</strong>: A trained hard or <code>MULTIPROBABILITY</code> model can be applied directly to historical target imagery via <code>classify_with_model()</code> with identical probability naming, optional Gaussian smoothing, and argmax/confidence derivation.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -399,78 +483,161 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>classification.Generate_LULC.hard_classification()</code> : trains a RF classifier (<code>smileRandomForest</code>) using extracted training data and applies it to the input imagery to produce a hard (pixel-level) multiclass.</p>
+<p><code>classification.Generate_LULC.hard_classification()</code>: Trains a Random Forest classifier (<code>ee.smileRandomForest</code>) on extracted training samples and classifies the input image into a hard multiclass map.</p>
+<p><code>classification.Generate_LULC.soft_classification()</code>: Runs probabilistic classification in <code>'ovr'</code> or <code>'multiprobability'</code> mode, producing named probability bands plus optional Gaussian smoothing, argmax <code>classification</code>, and <code>confidence</code> layers.</p>
+<p><code>classification.Generate_LULC.classify_with_model()</code>: Applies a previously trained hard or <code>MULTIPROBABILITY</code> <code>ee.Classifier</code> to a target predictor stack (used in Model Transfer).</p>
+<p><code>classification.extract_class_name_map()</code>: Normalizes classification scheme DataFrame, or class-dict list into <code>{class_id: class_name}</code>.</p>
+<p><code>classification.build_prob_band_names()</code>: Generates unique, Earth Engine-safe probability band names (<code>prob_&lt;Class_Name&gt;</code> or <code>prob_&lt;id&gt;</code>) and a <code>{class_id: band_name}</code> map.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>hard_classification()</code> and <code>soft_classification()</code> raise a <code>ValueError</code> if <code>training_data</code> is not an <code>ee.FeatureCollection</code>, if <code>image</code> is not an <code>ee.Image</code>, if <code>mode</code> is not <code>'ovr'</code> or <code>'multiprobability'</code>, or if no distinct classes exist in <code>training_data</code>.</p>
+<p><code>classify_with_model()</code> raises a <code>ValueError</code> if <code>image</code> is not an <code>ee.Image</code>, if <code>mode</code> is invalid, or if <code>class_ids</code> is omitted for soft/multiprobability inference.</p>
 </div>
 </div></li>
 </ol>
 </section>
-<section id="sec-review-model-result" class="level3" data-number="6.2.2">
-<h3 data-number="6.2.2" class="anchored" data-anchor-id="sec-review-model-result"><span class="header-section-number">6.2.2</span> Reviewing classification model’s quality</h3>
+<section id="sec-multitemporal-classification" class="level3" data-number="6.2.2">
+<h3 data-number="6.2.2" class="anchored" data-anchor-id="sec-multitemporal-classification"><span class="header-section-number">6.2.2</span> Multitemporal Classification</h3>
 <ol type="1">
-<li><p>The system extracts feature importance from the trained Random Forest model and presents a ranked table of bands (or a fallback equal-weight estimate if true importance is unavailable).</p>
+<li><p>For multiyear mapping (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>, <a href="09_multitemporal.html#sec-mt-classification" class="quarto-xref"><span>Section 9.6.1</span></a>), <code>classify_multitemporal()</code> orchestrates training, inference, feature importance, and model evaluation across all periods in <code>period_order</code>:</p>
+<ul>
+<li><strong>Batch mode</strong>: Trains and evaluates an independent hard or soft classifier for every period, with soft classification as default options</li>
+<li><strong>Model Transfer mode</strong>: Trains one hard or soft classifier on <code>reference_period</code>, evaluates it on <code>reference_period</code>’s test split, and transfers that classifier to every remaining period via <code>classify_with_model()</code>.</li>
+</ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Functions
+<span class="screen-reader-only">Tip</span>Related Function
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>classification.Generate_LULC.get_feature_importance()</code> : extracts and returns model feature importance as a dataframe; if the model explanation is not available, falls back to an equal-weight estimate.</p>
+<p><code>classification.Generate_LULC.classify_multitemporal()</code>: Executes multiyear Random Forest classification across <code>N &gt;= 2</code> periods in <code>'batch'</code> or <code>'model_transfer'</code> mode (with automatic detection), returning <code>maps</code>, <code>models</code>, <code>feature_importance</code>, <code>model_evaluation</code>, <code>class_ids_by_period</code>, and <code>prob_bands_by_period</code>.</p>
 </div>
-</div></li>
-<li><p>The system calculates model evaluation metrics on the validation dataset. This option only available if the user perform data split.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Functions
+<span class="screen-reader-only">Important</span>Error Handling Notification
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>classification.Generate_LULC.evaluate_model()</code> :classifies the validation data with the trained classifier, builds the confusion matrix, and returns a dictionary of accuracy metrics</p>
-</div>
-</div></li>
-<li><p>Confusion matrix and model accuracy summary are then rendered in the user-interface.</p></li>
-</ol>
-</section>
-<section id="sec-view-classification-map" class="level3" data-number="6.2.3">
-<h3 data-number="6.2.3" class="anchored" data-anchor-id="sec-view-classification-map"><span class="header-section-number">6.2.3</span> Visualizing LULC classification map result</h3>
-<ol type="1">
-<li><p>The system loads the user’s class of interest stored from Module 2.</p></li>
-<li><p>The system reclassifies the default classification scheme’s map into a map that only shows the user’s class of interest and an additional class labeled as “Others”.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Functions
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><code>classification.Generate_LULC.reclassify_map_by_classes()</code>: reclassifies the default classification scheme final map to only show the user’s class of interest and show the other classes as “Others”.</p>
+<p><code>classify_multitemporal()</code> raises a <code>ValueError</code> if fewer than 2 periods are supplied, if <code>classification_type</code> or <code>mode</code> is invalid, if <code>training_splits</code> cannot resolve a valid mode or lacks <code>reference_period</code>, or if Model Transfer with <code>classification_type='soft'</code> specifies <code>soft_mode != 'multiprobability'</code>.</p>
 </div>
 </div></li>
 </ol>
 </section>
-<section id="downloading-the-lulc-classification-map-result" class="level3" data-number="6.2.4">
-<h3 data-number="6.2.4" class="anchored" data-anchor-id="downloading-the-lulc-classification-map-result"><span class="header-section-number">6.2.4</span> Downloading the LULC classification map result</h3>
+<section id="sec-review-model-result" class="level3" data-number="6.2.3">
+<h3 data-number="6.2.3" class="anchored" data-anchor-id="sec-review-model-result"><span class="header-section-number">6.2.3</span> Reviewing classification model’s quality</h3>
 <ol type="1">
-<li><p>This sub-step does not involve any operations from Luma Geospatial Engine. Direct download settings are defined from Streamlit, using the same workflow as defined in <a href="01_data_acquisition.html#sec-visualization-and-saving-data" class="quarto-xref"><span>Section 1.5</span></a>.</p></li>
+<li><p>Luma-GE extracts feature importance from the trained Random Forest model (<code>trained_model.explain()</code>) and presents a ranked DataFrame of bands, falling back to equal-weight estimates if <code>training_data</code> and <code>class_property</code> are provided and model explanation is unavailable.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>classification.Generate_LULC.get_feature_importance()</code>: Extracts and returns model feature importance as a sorted DataFrame, with optional equal-weight fallback.</p>
+</div>
+</div></li>
+<li><p>When validation data are available, the system evaluates the trained classifier against the held-out test set, returning <code>overall_accuracy</code>, <code>kappa</code>, per-class <code>precision</code>, <code>recall</code>, <code>f1_scores</code>, <code>gmean_per_class</code>, <code>overall_gmean</code>, <code>confusion_matrix</code>, <code>actual_class_ids</code>, and <code>predicted_class_ids</code> (see <a href="07_accuracy.html#sec-thematic-accuracy-assessment" class="quarto-xref"><span>Section 7.2</span></a> for metric formulas, including per-class and overall G-mean).</p></li>
+<li><p>For <code>MULTIPROBABILITY</code> classifiers, setting <code>include_log_loss=True</code> additionally computes server-side <strong>multi-class cross-entropy loss (Log Loss)</strong> (<code>eps=1e-6</code>; see <a href="07_accuracy.html#sec-thematic-accuracy-assessment" class="quarto-xref"><span>Section 7.2</span></a> for the formula), measuring raw probability calibration without hardening labels—especially valuable when downstream HMM post-classification consistency analysis (<a href="09_multitemporal.html#sec-mt-post-classification" class="quarto-xref"><span>Section 9.8</span></a>) consumes log-probabilities. A client-side NumPy equivalent (<code>compute_log_loss_from_arrays()</code>) is also provided for array-based calibration diagnostics.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>classification.Generate_LULC.evaluate_model()</code>: Classifies held-out test data (handling both hard and <code>MULTIPROBABILITY</code> classifiers), computes confusion-matrix metrics and G-mean, and optionally appends <code>log_loss</code>.</p>
+<p><code>classification.Generate_LULC.compute_log_loss()</code>: Computes server-side multi-class Log Loss on a <code>MULTIPROBABILITY</code> <code>ee.Classifier</code> against held-out <code>test_data</code>.</p>
+<p><code>classification.compute_log_loss_from_arrays()</code>: Computes multi-class Log Loss from client-side ground-truth IDs and predicted probability arrays (normalizing scaled rows and clipping by <code>eps</code>).</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>compute_log_loss_from_arrays()</code> raises a <code>ValueError</code> on empty inputs, shape mismatches between <code>y_true</code>/<code>y_prob</code>/<code>class_ids</code>, or ground-truth class IDs absent from <code>class_ids</code>.</p>
+</div>
+</div></li>
+<li><p>Confusion matrix and model accuracy summaries are then rendered in the user interface.</p></li>
+</ol>
+</section>
+<section id="sec-view-classification-map" class="level3" data-number="6.2.4">
+<h3 data-number="6.2.4" class="anchored" data-anchor-id="sec-view-classification-map"><span class="header-section-number">6.2.4</span> Visualizing LULC classification map result</h3>
+<ol type="1">
+<li><p>The system loads the user’s classes of interest stored from <a href="02_classification_scheme.html" class="quarto-xref"><span>Chapter 2</span></a>.</p></li>
+<li><p>The system reclassifies the map so only the user’s selected classes of interest retain their IDs while all other classes are remapped to <code>"Others"</code> (<code>other_class_id=999</code>), and computes an AOI frequency histogram reporting <code>existing_classes</code> and <code>missing_classes</code>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>classification.Generate_LULC.reclassify_map_by_classes()</code>: Reclassifies a map to show only selected classes of interest and remaps remaining classes to <code>other_class_id</code> (<code>999</code>), returning <code>(final_map, metadata)</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>reclassify_map_by_classes()</code> raises a <code>RuntimeError</code> if none of the requested classes of interest are present in the final classified map within the AOI.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="downloading-the-lulc-classification-map-result" class="level3" data-number="6.2.5">
+<h3 data-number="6.2.5" class="anchored" data-anchor-id="downloading-the-lulc-classification-map-result"><span class="header-section-number">6.2.5</span> Downloading the LULC classification map result</h3>
+<ol type="1">
+<li><p>This sub-step does not involve any operations from Luma Geospatial Engine. Direct download settings are defined from Streamlit, using the same workflow as defined in <a href="01_data_acquisition.html#sec-visualization-and-saving-data" class="quarto-xref"><span>Section 1.6</span></a>.</p></li>
 <li><p>For details on exporting to Google Cloud Storage, refer to Earth Engine Initialization and Authentication page.</p></li>
 </ol>
 </section>
 </section>
-<section id="default-classification-scheme-classification-from-probability-layers" class="level2" data-number="6.3">
-<h2 data-number="6.3" class="anchored" data-anchor-id="default-classification-scheme-classification-from-probability-layers"><span class="header-section-number">6.3</span> Default classification scheme classification from probability layers</h2>
+<section id="default-classification-scheme-classification-from-prebuilt-maps-and-probability-layers" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="default-classification-scheme-classification-from-prebuilt-maps-and-probability-layers"><span class="header-section-number">6.3</span> Default classification scheme classification from prebuilt maps and probability layers</h2>
 <p>When the user <a href="@sec-user-select-existing-lulc-template">chose to use default classification scheme</a>, <a href="#sec-sample-data-feature-extraction" class="quarto-xref"><span>Section 6.1</span></a> and <a href="#sec-create-classification-model" class="quarto-xref"><span>Section 6.2</span></a> are skipped.</p>
 <ol type="1">
-<li><p>The system loads the <a href="@sec-produce-prob-maps">pre-generated probability map</a> stack and clips it to the user’s AOI.</p>
+<li><p><strong>Prebuilt Wall-to-Wall Map Bypass</strong>: When a registered default scheme (currently <code>"RESTORE+ Project"</code>, covering 2013–2025 at 100 m resolution) has prebuilt national wall-to-wall Earth Engine assets, the system loads the requested year’s asset (gracefully falling back to the nearest available year if the exact year is absent), clips it to the user’s AOI, computes the AOI frequency histogram to filter <code>present_classes</code> from Module 2’s scheme, and constructs consistent <code>vis_params</code> (<code>bands</code>, <code>min</code>, <code>max</code>, <code>palette</code>, <code>class_names</code>). A multi-period wrapper retrieves clipped prebuilt maps across multiple years.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -481,55 +648,36 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>A function to load &amp; prepare the pre-generated probability map</p>
+<p><code>classification.Generate_LULC.classify_from_prebuilt()</code>: Bypasses RF training to return a clipped prebuilt wall-to-wall map, AOI-filtered <code>present_classes</code>, <code>vis_params</code>, and <code>year_used</code> for a registered default scheme.</p>
+<p><code>classification.Generate_LULC.classify_from_prebuilt_multitemporal()</code>: Retrieves clipped prebuilt wall-to-wall LULC maps across a mapping of <code>{period_label: year}</code>.</p>
 </div>
-</div></li>
-<li><p>If the user selects only a subset of classes from the classification scheme, the system retrieves the selected classes and discards the probability maps for the unselected classes.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Functions
+<span class="screen-reader-only">Important</span>Error Handling Notification
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>A function to load the chosen classification scheme</p>
+<p><code>classify_from_prebuilt()</code> raises a <code>ValueError</code> if <code>scheme_name</code> is not registered in <code>_prebuilt_registry</code>.</p>
 </div>
 </div></li>
-<li><p>For each pixel, the system retrieves the probability value from each layer and assigns a class based on the highest probability value using the argmax function.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Functions
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>A function to apply argmax</p>
-</div>
-</div></li>
-<li><p>Post-classification cleanup is performed by masking the classified map according to a predefined set of rule-based predictors.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Related Functions
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>A function to conduct post-classification</p>
-</div>
-</div></li>
+<li><p><strong>Modular Probability-Layer Assembly (Planned / Fallback)</strong>: Where <a href="@sec-produce-prob-maps">pre-generated probability maps</a> are assembled dynamically rather than loaded from a hardened prebuilt asset, the system clips the probability stack to the AOI, discards unselected classes, assigns the final class via pixel-wise <code>argmax</code>, and applies rule-based post-classification cleanup.</p></li>
 </ol>
-
-
 </section>
+</section>
+<section id="references" class="level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-Saah_2020" class="csl-entry" role="listitem">
+Saah, David, Karis Tenneson, Ate Poortinga, et al. 2020. <span>“Primitives as Building Blocks for Constructing Land Cover Maps.”</span> <em>International Journal of Applied Earth Observation and Geoinformation</em> 85: 101979. https://doi.org/<a href="https://doi.org/10.1016/j.jag.2019.101979">https://doi.org/10.1016/j.jag.2019.101979</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->
@@ -1011,8 +1159,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./05_predictor.html" class="pagination-link" aria-label="Predictor Generation">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Generation</span></span>
+      <a href="./05_predictor.html" class="pagination-link" aria-label="Predictor Engineering">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

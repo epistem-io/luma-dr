@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; Multiyear Land Use Land Cover Mapping – Luma Development Reference</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./interface_map_generation.html" rel="next">
+<link href="./placeholders/module08_placeholder.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-fd437c11ef914449285a5c26e0daa494.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./09_multitemporal.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/epistem_logo_color.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/epistem_logo_color.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Luma Development Reference</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://epistem.io/" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-globe"></i></a>
+    <a href="./files/visio_bootcamp.pdf" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-file-pdf"></i></a>
+    <a href="https://github.com/epistem-io/luma-stack" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About Luma</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./writing_guidelines.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Collaborative Development Guideline</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./testing_guidelines.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Testing Guideline for Developers</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">General Development Settings</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./python_setup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Python Environment Setup</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ee_init.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Earth Engine Initialization and Authentication</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./helpers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Helpers</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Luma Geospatial Engine</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_data_acquisition.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Acquisition of Near-Cloud-Free Satellite Imagery</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_classification_scheme.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">LULC Classification Scheme</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_sample_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Sample Data Generation and Management</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_sample_data_quality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Sample Data Quality Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_predictor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Predictor Engineering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Land Use Land Cover Classification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_accuracy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Thematic Accuracy Assessment</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./placeholders/module08_placeholder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_multitemporal.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Luma Interface</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interface_map_generation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1 Map Generation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interface_identify_change.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2 Identify Change</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interface_collaborative_mapping.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3 Collaborative Mapping</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#module-overview" id="toc-module-overview" class="nav-link active" data-scroll-target="#module-overview">Module Overview</a></li>
+  <li><a href="#input" id="toc-input" class="nav-link" data-scroll-target="#input">Input</a></li>
+  <li><a href="#output" id="toc-output" class="nav-link" data-scroll-target="#output">Output</a></li>
+  <li><a href="#process" id="toc-process" class="nav-link" data-scroll-target="#process">Process</a>
+  <ul class="collapse">
+  <li><a href="#sec-mt-period-config" id="toc-sec-mt-period-config" class="nav-link" data-scroll-target="#sec-mt-period-config"><span class="header-section-number">9.1</span> Period Configuration and Initialization</a></li>
+  <li><a href="#sec-mt-imagery" id="toc-sec-mt-imagery" class="nav-link" data-scroll-target="#sec-mt-imagery"><span class="header-section-number">9.2</span> Multiyear Imagery Acquisition and Harmonization</a>
+  <ul class="collapse">
+  <li><a href="#sec-mt-standard-compositing" id="toc-sec-mt-standard-compositing" class="nav-link" data-scroll-target="#sec-mt-standard-compositing"><span class="header-section-number">9.2.1</span> Standard Multiyear Compositing and Radiometric Matching</a></li>
+  <li><a href="#sec-mt-temporal-segmentation" id="toc-sec-mt-temporal-segmentation" class="nav-link" data-scroll-target="#sec-mt-temporal-segmentation"><span class="header-section-number">9.2.2</span> Temporal Segmentation Compositing via LandTrendr FTV (Optional)</a></li>
+  <li><a href="#sec-mt-plot-trajectory" id="toc-sec-mt-plot-trajectory" class="nav-link" data-scroll-target="#sec-mt-plot-trajectory"><span class="header-section-number">9.2.3</span> Visualizing Pixel-Level Temporal Trajectories</a></li>
+  </ul></li>
+  <li><a href="#sec-mt-training-mode" id="toc-sec-mt-training-mode" class="nav-link" data-scroll-target="#sec-mt-training-mode"><span class="header-section-number">9.3</span> Training Data Loading and Workflow Mode Detection</a></li>
+  <li><a href="#sec-mt-predictors" id="toc-sec-mt-predictors" class="nav-link" data-scroll-target="#sec-mt-predictors"><span class="header-section-number">9.4</span> Multiyear Predictor Availability and Stack Generation</a>
+  <ul class="collapse">
+  <li><a href="#sec-mt-predictor-availability" id="toc-sec-mt-predictor-availability" class="nav-link" data-scroll-target="#sec-mt-predictor-availability"><span class="header-section-number">9.4.1</span> Checking Predictor Availability Across Periods</a></li>
+  <li><a href="#sec-mt-index-filtering" id="toc-sec-mt-index-filtering" class="nav-link" data-scroll-target="#sec-mt-index-filtering"><span class="header-section-number">9.4.2</span> Filtering Compatible Spectral Indices</a></li>
+  <li><a href="#sec-mt-compute-predictors" id="toc-sec-mt-compute-predictors" class="nav-link" data-scroll-target="#sec-mt-compute-predictors"><span class="header-section-number">9.4.3</span> Computing Unified Multiyear Predictor Stacks</a></li>
+  </ul></li>
+  <li><a href="#sec-mt-quality-rfe" id="toc-sec-mt-quality-rfe" class="nav-link" data-scroll-target="#sec-mt-quality-rfe"><span class="header-section-number">9.5</span> Sample Quality, Feature Extraction, and Feature Selection</a>
+  <ul class="collapse">
+  <li><a href="#sec-mt-separability" id="toc-sec-mt-separability" class="nav-link" data-scroll-target="#sec-mt-separability"><span class="header-section-number">9.5.1</span> Multiyear Separability Assessment</a></li>
+  <li><a href="#sec-mt-feature-extraction" id="toc-sec-mt-feature-extraction" class="nav-link" data-scroll-target="#sec-mt-feature-extraction"><span class="header-section-number">9.5.2</span> Feature Extraction and Stratified Random Split</a></li>
+  <li><a href="#sec-mt-rfe" id="toc-sec-mt-rfe" class="nav-link" data-scroll-target="#sec-mt-rfe"><span class="header-section-number">9.5.3</span> Recursive Feature Elimination with Cross Validation (Optional)</a></li>
+  </ul></li>
+  <li><a href="#sec-mt-classification-accuracy" id="toc-sec-mt-classification-accuracy" class="nav-link" data-scroll-target="#sec-mt-classification-accuracy"><span class="header-section-number">9.6</span> Multiyear Classification, Accuracy, and Full Pipeline</a>
+  <ul class="collapse">
+  <li><a href="#sec-mt-classification" id="toc-sec-mt-classification" class="nav-link" data-scroll-target="#sec-mt-classification"><span class="header-section-number">9.6.1</span> Generating Multiyear LULC Maps</a></li>
+  <li><a href="#sec-mt-accuracy" id="toc-sec-mt-accuracy" class="nav-link" data-scroll-target="#sec-mt-accuracy"><span class="header-section-number">9.6.2</span> Assessing Thematic Accuracy Across Periods</a></li>
+  </ul></li>
+  <li><a href="#sec-mt-run-pipeline" id="toc-sec-mt-run-pipeline" class="nav-link" data-scroll-target="#sec-mt-run-pipeline"><span class="header-section-number">9.7</span> End-to-End Pipeline</a></li>
+  <li><a href="#sec-mt-post-classification" id="toc-sec-mt-post-classification" class="nav-link" data-scroll-target="#sec-mt-post-classification"><span class="header-section-number">9.8</span> Post-Classification Consistency Analysis and Correction</a>
+  <ul class="collapse">
+  <li><a href="#sec-mt-validate-matrix" id="toc-sec-mt-validate-matrix" class="nav-link" data-scroll-target="#sec-mt-validate-matrix"><span class="header-section-number">9.8.1</span> Validating the Transition Consistency Matrix</a></li>
+  <li><a href="#sec-mt-cross-tabulate" id="toc-sec-mt-cross-tabulate" class="nav-link" data-scroll-target="#sec-mt-cross-tabulate"><span class="header-section-number">9.8.2</span> Cross-Tabulating Transitions and Mapping Spatial Inconsistencies</a></li>
+  <li><a href="#sec-mt-correct-pair" id="toc-sec-mt-correct-pair" class="nav-link" data-scroll-target="#sec-mt-correct-pair"><span class="header-section-number">9.8.3</span> Correcting Impossible Transitions Between Two Periods</a></li>
+  <li><a href="#sec-mt-correct-sequence" id="toc-sec-mt-correct-sequence" class="nav-link" data-scroll-target="#sec-mt-correct-sequence"><span class="header-section-number">9.8.4</span> Propagating Correction Across a Multiyear Sequence</a></li>
+  <li><a href="#sec-mt-compare-accuracy" id="toc-sec-mt-compare-accuracy" class="nav-link" data-scroll-target="#sec-mt-compare-accuracy"><span class="header-section-number">9.8.5</span> Comparing Accuracy Before and After Consistency Correction</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_data_acquisition.html">Luma Geospatial Engine</a></li><li class="breadcrumb-item"><a href="./09_multitemporal.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-module-9" class="quarto-section-identifier"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Multiyear Land Use Land Cover Mapping</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="module-overview" class="level1 unnumbered">
+<h1 class="unnumbered">Module Overview</h1>
+<p>This module coordinates Land Use and Land Cover (LULC) mapping across two or more time periods so historical and baseline maps share consistent preprocessing, feature sets, and classification outputs. It ties together imagery acquisition (<a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a>), training data management (<a href="03_sample_data.html" class="quarto-xref"><span>Chapter 3</span></a>), sample separability diagnostics (<a href="04_sample_data_quality.html" class="quarto-xref"><span>Chapter 4</span></a>), predictor engineering (<a href="05_predictor.html" class="quarto-xref"><span>Chapter 5</span></a>), supervised classification (<a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a>), and thematic accuracy assessment (<a href="07_accuracy.html" class="quarto-xref"><span>Chapter 7</span></a>) into a single multiyear workflow.</p>
+<p>Depending on the user input, the module automatically operates in one of two modes:</p>
+<ul>
+<li><strong>Model Transfer mode</strong>: When training samples exist only for a single anchor period (typically the latest <code>baseline</code> period), the system harmonizes imagery across periods, aligns the shared spectral bands and predictors, trains one classifier on the reference period, and transfers that model to all other periods.</li>
+<li><strong>Batch mode</strong>: When independent training samples are provided for every period, each period is split, trained, and evaluated separately while still sharing consistent preprocessing, predictor stacking, and reporting.</li>
+</ul>
+<p>After multiyear maps are generated, the module also supports <strong>Post-Classification Consistency Analysis and Correction</strong> to detect and resolve ecologically impossible land cover transitions across consecutive periods (for example, built-up settlements reverting to primary forest) using a transition consistency matrix, spatial cross-tabulation, and either probability-driven Hidden Markov Model (HMM / Viterbi) inference or rule-based reclassification.</p>
+</section>
+<section id="input" class="level1 unnumbered">
+<h1 class="unnumbered">Input</h1>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name of Input</th>
+<th>Input Type</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Area of Interest (AOI)</td>
+<td>User’s input / Input from Other Modules</td>
+<td>Geographic boundary from <a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a> within which multiyear imagery, predictors, and classifications are processed.</td>
+</tr>
+<tr class="even">
+<td>Mapping period definitions</td>
+<td>User’s input</td>
+<td>At least two period configurations (YYYY or DD-MM-YYYY), each defining a unique label, start and end dates, satellite sensor, and optional cloud-cover, spatial scale (default <code>30</code> m), or Cloud Score+ threshold</td>
+</tr>
+<tr class="odd">
+<td>Reference period label</td>
+<td>User’s input</td>
+<td>Which period use as ‘reference’, typically recent year (baseline). Use for radiometric correction and histogram matching reference (default <code>'baseline'</code>) training source in Model Transfer mode.</td>
+</tr>
+<tr class="even">
+<td>Harmonization and compositing options</td>
+<td>User’s input</td>
+<td>Flags controlling Landsat cross-sensor harmonization (<code>harmonize_landsat=True</code>), BRDF normalization (<code>apply_brdf=False</code>), topographic correction (<code>apply_topo_correction=False</code>), aerosol band removal (<code>drop_aerosol=True</code>), sensor alignment (<code>harmonize_sensors=True</code>), histogram matching (<code>histogram_match=True</code>), radiometric matching mode and Pseudo-Invariant Feature settings (<code>radiometric_matching=None</code>, <code>pif_metric='sid'</code>, <code>pif_percentile=10.0</code>), reducer (<code>'median'</code>), and target resolution (<code>scale=30</code>).</td>
+</tr>
+<tr class="odd">
+<td>Temporal segmentation options</td>
+<td>User’s input</td>
+<td>Optional settings to build despiked, gap-filled composites via temporal segmentation (<code>temporal_segmentation=False</code>, <code>segmentation_method='landtrendr'</code>), breakpoint driver index (<code>segmentation_driver_index='NBR'</code>), minimum continuous annual window (<code>min_segmentation_years=6</code>), custom LandTrendr parameters (<code>segmentation_params=None</code>), or a pre-exported LandTrendr array asset (<code>lt_image=None</code>).</td>
+</tr>
+<tr class="even">
+<td>Training datasets availability</td>
+<td>User’s input / Input from Other Modules</td>
+<td>Training data from <a href="03_sample_data.html" class="quarto-xref"><span>Chapter 3</span></a> mapped by period label: either one dataset on the reference period (Model Transfer) or one dataset per period (Batch).</td>
+</tr>
+<tr class="odd">
+<td>LULC classification scheme</td>
+<td>Input from Other Modules</td>
+<td>Class IDs, names, and colors from <a href="02_classification_scheme.html" class="quarto-xref"><span>Chapter 2</span></a> used to validate labels and name probability output bands.</td>
+</tr>
+<tr class="even">
+<td>Predictor configuration</td>
+<td>User’s input / Input from Other Modules</td>
+<td>Selected terrain, distance, spectral index <span class="citation" data-cites="montero_standardized_2023">(<a href="#ref-montero_standardized_2023" role="doc-biblioref">Montero et al. 2023</a>)</span>, and SAR predictors (<a href="05_predictor.html" class="quarto-xref"><span>Chapter 5</span></a>), plus DEM source (default <code>'NASADEM'</code>).</td>
+</tr>
+<tr class="odd">
+<td>Feature selection and classification settings</td>
+<td>User’s input / Input from Other Modules</td>
+<td>Optional Recursive Feature Elimination (RFE) settings (including <code>enabled</code>, <code>n_features_to_select</code> / <code>min_features</code>, and <code>scoring='accuracy'</code>), classification type (<code>'soft'</code> multiprobability or <code>'hard'</code>), Random Forest hyperparameters (<code>ntrees=100</code>, <code>min_leaf=1</code>), optional Gaussian spatial smoothing, and optional log-loss evaluation (<a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a>).</td>
+</tr>
+<tr class="even">
+<td>Validation datasets availability</td>
+<td>User’s input / Input from Other Modules</td>
+<td>Optional per-period reference datasets from <a href="07_accuracy.html" class="quarto-xref"><span>Chapter 7</span></a>, with optional <code>required_periods</code> enforcement (defaults to <code>[reference_period]</code>) and optional historical validation backdating.</td>
+</tr>
+<tr class="odd">
+<td>Transition consistency matrix</td>
+<td>User’s input</td>
+<td>Square lookup table (<code>from_id</code> × <code>to_id</code> supplied as a CSV file/string, DataFrame, or nested dictionary) defining allowed (<code>1</code> / <code>True</code> or weight <code>0.0–1.0</code>) versus forbidden (<code>0</code> / <code>False</code>) class transitions between consecutive periods.</td>
+</tr>
+<tr class="even">
+<td>Consistency correction options and rules</td>
+<td>User’s input</td>
+<td>Optional correction method (<code>'auto'</code>, <code>'hmm'</code>, or <code>'reclassify'</code>), reference period anchoring (<code>anchor_reference=True</code>), explicit transition override rules (<code>(from_id, to_id) -&gt; target_id</code>), unmatched transition policy (<code>'to_future'</code> or <code>'keep'</code>), and 3×3 neighborhood spatial smoothing (<code>spatial_smoothing=False</code>, <code>spatial_weight=0.25</code>).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="output" class="level1 unnumbered">
+<h1 class="unnumbered">Output</h1>
+<ol type="1">
+<li>Harmonized satellite imagery composites for each period, either radiometrically matched median composites or despiked, gap-filled LandTrendr Fitted-to-Vertex (FTV) composites, together with the intersection of available optical bands (<code>common_bands</code>).</li>
+<li>Period-aligned predictor stacks (<code>predictor_stacks</code>) and the shared feature list (<code>common_feature_bands</code>) across all periods.</li>
+<li>Classified LULC maps for every mapping period (hard class map, plus per-class probability layers and pixel confidence when using soft multiprobability mode).</li>
+<li>Per-period diagnostic reports covering sample separability, RFE feature rankings (optional), pixel-level LandTrendr observed versus fitted trajectory plots and tables (optional), model test metrics, thematic accuracy results, and PIF historical validation backdating retention summaries (optional).</li>
+<li>Post-classification consistency outputs: transition cross-tabulation tables, spatial inconsistency masks and code rasters, temporally corrected LULC maps across periods, and pre- versus post-correction accuracy comparison metrics.</li>
+</ol>
+</section>
+<section id="process" class="level1 unnumbered">
+<h1 class="unnumbered">Process</h1>
+<section id="sec-mt-period-config" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="sec-mt-period-config"><span class="header-section-number">9.1</span> Period Configuration and Initialization</h2>
+<ol type="1">
+<li><p>Luma-GE normalizes each period entry into a structured configuration (<code>PeriodConfig</code>) containing unique identifier (label, date window, sensor identifier, cloud-cover limit)</p></li>
+<li><p>Period definitions are validated to ensure at least two periods are provided with unique identifier, then sorted chronologically by start date while recording the resulting <code>period_order</code>.</p></li>
+<li><p>The orchestrator (<code>MultitemporalAnalysis</code>) stores the AOI, verified period definitions, <code>reference_period</code>, shared harmonization/compositing defaults (including <code>radiometric_matching</code>, <code>pif_metric='sid'</code>, and <code>pif_percentile=10.0</code>), and temporal segmentation settings (<code>temporal_segmentation=False</code>, <code>segmentation_method='landtrendr'</code>, <code>segmentation_driver_index='NBR'</code>, <code>segmentation_params</code>, and <code>min_segmentation_years=6</code>) for downstream steps.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.PeriodConfig</code>: Dataclass holding a single mapping period’s label, date range, sensor, cloud cover, order index, scale, and Cloud Score+ threshold (<code>to_dict()</code> exports a plain dictionary).</p>
+<p><code>multitemporal.normalize_period_configs()</code>: Validates that at least two uniquely labeled periods exist and sorts them chronologically into <code>(ordered_configs, period_order)</code>.</p>
+<p><code>multitemporal.MultitemporalAnalysis</code>: Main orchestrator class coordinating all multiyear mapping stages across <code>N &gt;= 2</code> periods.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>normalize_period_configs()</code> raises a <code>ValueError</code> if <code>periods</code> is not a dictionary or sequence, has fewer than 2 periods, contains a period without a <code>'label'</code>, or has duplicate labels.</li>
+<li><code>MultitemporalAnalysis.__init__()</code> raises a <code>ValueError</code> if <code>aoi</code> is <code>None</code> or if <code>reference_period</code> is not present among the configured period labels.</li>
+</ul>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-imagery" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="sec-mt-imagery"><span class="header-section-number">9.2</span> Multiyear Imagery Acquisition and Harmonization</h2>
+<section id="sec-mt-standard-compositing" class="level3" data-number="9.2.1">
+<h3 data-number="9.2.1" class="anchored" data-anchor-id="sec-mt-standard-compositing"><span class="header-section-number">9.2.1</span> Standard Multiyear Compositing and Radiometric Matching</h3>
+<ol type="1">
+<li><p>When <code>temporal_segmentation=False</code> (default) or when temporal segmentation automatically falls back due to sensor or date-window incompatibility, Luma-GE retrieves and preprocesses optical satellite collections and perform normalization ensuring compatible imagery across the mapping epochs. The normalization in Luma includes the following methods:</p>
+<ul>
+<li><p><strong>Bidirectional Reflectance Distribution Function</strong> (BRDF): since different satellite sensors have different viewing angles, in which affect how spectral reflectance is recorded, BRDF models how a surface reflects light across different illumination and viewing angles. Therefore, this model normalize brightness differences between satellite sensor, orbit, and acquisition dates. The code of BRDF correction is adapted from <span class="citation" data-cites="poortinga_mapping_2019">Poortinga et al. (<a href="#ref-poortinga_mapping_2019" role="doc-biblioref">2019</a>)</span>, with parameters proposed by <span class="citation" data-cites="roy_general_2016">Roy, Zhang, et al. (<a href="#ref-roy_general_2016" role="doc-biblioref">2016</a>)</span> (Landsat) and <span class="citation" data-cites="roy_examination_2017">Roy, J. Li, et al. (<a href="#ref-roy_examination_2017" role="doc-biblioref">2017</a>)</span> and <span class="citation" data-cites="roy_adjustment_2017">Roy, Z. Li, et al. (<a href="#ref-roy_adjustment_2017" role="doc-biblioref">2017</a>)</span> (Sentinel-2).</p></li>
+<li><p><strong>Topographic correction</strong>: Rugged terrain affects the transmission process of solar radiation between the sun–surface–sensors. Topographic correction are additional pre-processing for satellite imagery to mitigate the influence of rugged terrain on surface reflectance data. Luma implement a modified sun-canopy-sensor (SCS+C) first proposed by <span class="citation" data-cites="soenen_scsc_2005">Soenen et al. (<a href="#ref-soenen_scsc_2005" role="doc-biblioref">2005</a>)</span>, with the code adapted from <span class="citation" data-cites="poortinga_mapping_2019">Poortinga et al. (<a href="#ref-poortinga_mapping_2019" role="doc-biblioref">2019</a>)</span>.</p></li>
+<li><p><strong>Histogram Matching</strong>: Histogram matching is a quick and easy way to calibrate one imagery to another. This calibration did not physically alter the spectral properties of the corrected imagery, but transforming it so that the cumulative distribution function (CDF) of values in each band matches the CDF of bands in another image.</p></li>
+<li><p><strong>Pseudo Invariant Feature (PIF) Matching</strong>. PIF matching is a relative radiometric normalization technique used to align the brightness and spectral values of different satellite. This approach works by identifying pseudo invariant features, or area with minimal spectral changes, and applying a linear transformation to the entire image based on spectral differences between these area</p></li>
+</ul></li>
+<li><p>The collections are composited per period and harmonized across sensors:</p>
+<ul>
+<li>Non-shared bands such as <code>AEROSOL</code> are dropped when configured (<code>drop_aerosol=True</code>).</li>
+<li>The optical band intersection (<code>common_bands</code>) across all periods is resolved so multi-sensor combinations (such as Landsat MSS paired with Landsat OLI or Sentinel-2) share compatible spectral bands.</li>
+<li>When <code>histogram_match=True</code> (or when a specific <code>radiometric_matching</code> mode with <code>pif_metric</code> and <code>pif_percentile</code> is configured), non-reference composites are radiometrically aligned against the <code>reference_period</code> composite within the AOI to reduce cross-sensor and cross-year tonal differences before predictor calculation.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.acquire_imagery()</code>: Runs multiyear collection retrieval and builds either standard harmonized composites or LandTrendr FTV composites, returning <code>optical_data</code>, <code>composites</code>, <code>period_order</code>, and <code>common_bands</code>.</p>
+<p><code>data_acquisition.Reflectance_Data.get_multitemporal_optical_data()</code>: Retrieves and preprocesses optical collections for all periods with optional Landsat harmonization, BRDF correction, and topographic correction.</p>
+<p><code>data_acquisition.final_Image.get_multitemporal_composites()</code>: Builds per-period composites, aligns shared optical bands, and applies CDF histogram or PIF-based radiometric matching relative to the reference period.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-temporal-segmentation" class="level3" data-number="9.2.2">
+<h3 data-number="9.2.2" class="anchored" data-anchor-id="sec-mt-temporal-segmentation"><span class="header-section-number">9.2.2</span> Temporal Segmentation Compositing via LandTrendr FTV (Optional)</h3>
+<p>LandTrendr (<em>Landsat-based detection of Trends in Disturbance and Recovery</em>) is a spectral-temporal segmentation algorithms useful for change detection in a time series of moderate resolution satellite imagery (primarily Landsat). Landtrendr is also use for generating trajectory-based spectral time series data, harmonized across sensor as well as accounting inter-annual noise. Further reading for landtrendr implementation in google earth engine can be found in <a href="https://emapr.github.io/LT-GEE/introduction.html">LT-GEE</a></p>
+<ol type="1">
+<li><p>When <code>temporal_segmentation=True</code>, Luma-GE replaces independent per-period median composites with temporally smoothed, gap-filled <strong>Fitted-to-Vertex (FTV)</strong> reflectance composites derived from a continuous annual time series using Google Earth Engine’s native <strong>LandTrendr</strong> algorithm (<code>ee.Algorithms.TemporalSegmentation.LandTrendr</code>), first proposed by <span class="citation" data-cites="kennedy_2010">Kennedy et al. (<a href="#ref-kennedy_2010" role="doc-biblioref">2010</a>)</span> and implemented in Google Earth Engine <span class="citation" data-cites="kennedy_implementation_2018">Kennedy et al. (<a href="#ref-kennedy_implementation_2018" role="doc-biblioref">2018</a>)</span>. Because temporal segmentation fits a piece-wise linear trajectory through the multiyear spectral history of each pixel, transient cloud/haze spikes and data gaps in individual years are suppressed while genuine land cover disturbances and recoveries are preserved.</p></li>
+<li><p>Before running LandTrendr, the system validates the segmentation configuration:</p>
+<ul>
+<li>It confirms that <code>segmentation_method</code> is <code>'landtrendr'</code>.</li>
+<li>It checks whether all configured periods use compatible 30 m harmonized sensors (Landsat 4–9 Surface Reflectance) and evaluates the annual span (<code>min_segmentation_years=6</code> by default, auto-padding the continuous annual window when needed).</li>
+<li>If the period configuration is incompatible (for example, when using Sentinel-2 10 m or historical Landsat MSS sensors), the system logs a warning explaining the reason and automatically falls back to standard multiyear median compositing (<a href="#sec-mt-standard-compositing" class="quarto-xref"><span>Section 9.2.1</span></a>).</li>
+</ul></li>
+<li><p>When compatible, the system builds the continuous annual collection stack (<code>build_annual_collection()</code>) using the maximum <code>cloud_cover</code> threshold across configured periods, automatically selecting optimal Landsat sensors per year to avoid Landsat 7 SLC-off striping once Landsat 8/9 are operational (using Landsat 7 only as a 2012 bridge between Landsat 5 and Landsat 8) and applying optional corrections: BRDF normalization, then SCSc topographic correction, then Landsat TM/ETM+ to OLI cross-sensor harmonization <span class="citation" data-cites="roy_characterization_2016">(<a href="#ref-roy_characterization_2016" role="doc-biblioref">Roy, Kovalskyy, et al. 2016</a>)</span>, before prepending the inverted <code>segmentation_driver_index</code> (<code>'NBR'</code> [default], <code>'NDVI'</code>, or <code>'NDMI'</code>).</p></li>
+<li><p>The system then runs LandTrendr (<code>run_landtrendr()</code>, using <code>DEFAULT_LANDTRENDR_PARAMS</code>: <code>maxSegments=6</code>, <code>spikeThreshold=0.9</code>, <code>vertexCountOvershoot=3</code>, <code>preventOneYearRecovery=True</code>, <code>recoveryThreshold=0.25</code>, <code>pvalThreshold=0.05</code>, <code>bestModelProportion=0.75</code>, <code>minObservationsNeeded=6</code>, or user overrides in <code>segmentation_params</code>; or loads a pre-exported <code>lt_image</code> array asset if supplied). It extracts the FTV surface reflectance composite for each target period across <code>['BLUE', 'GREEN', 'RED', 'NIR', 'SWIR1', 'SWIR2']</code> via linear vertex interpolation, unmasks any pixels lacking sufficient observations back to the raw annual median composite, and skips post-FTV CDF histogram matching. Period date and sensor metadata are recorded into <code>optical_data</code> so downstream SAR predictors inherit each period’s date range cleanly.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>temporal_segmentation.LandTrendr_fit.validate_and_resolve_window()</code>: Validates whether the configured periods and sensors are compatible with LandTrendr FTV compositing and resolves the continuous annual segmentation window.</p>
+<p><code>temporal_segmentation.LandTrendr_fit.build_annual_collection()</code>: Builds the annual harmonized surface reflectance <code>ee.ImageCollection</code> with automatic Landsat-7 SLC-off avoidance, optional BRDF/SCSc/RMA corrections, and the prepended inverted segmentation driver band.</p>
+<p><code>temporal_segmentation.LandTrendr_fit.run_landtrendr()</code>: Executes <code>ee.Algorithms.TemporalSegmentation.LandTrendr</code> on the annual collection using <code>DEFAULT_LANDTRENDR_PARAMS</code> (or custom <code>lt_params</code>).</p>
+<p><code>temporal_segmentation.LandTrendr_fit.extract_fitted_year()</code>: Extracts a single target year’s FTV optical bands from the LandTrendr result via vertex linear interpolation, with raw-composite fallback unmasking.</p>
+<p><code>temporal_segmentation.LandTrendr_fit.extract_fitted_composites()</code>: Extracts FTV composites for all configured mapping periods in a multiyear workflow.</p>
+<p><code>temporal_segmentation.LandTrendr_fit.generate_multitemporal_composites()</code>: Full <code>LandTrendr_fit</code> entry point chaining window validation, annual stack building, LandTrendr execution (or <code>lt_image</code> loading), and FTV composite extraction.</p>
+<p><code>data_acquisition.final_Image.get_landtrendr_composites()</code>: Module 1 entry point delegating multitemporal LandTrendr FTV compositing to <code>temporal_segmentation.LandTrendr_fit.generate_multitemporal_composites()</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>acquire_imagery()</code> raises a <code>ValueError</code> if <code>temporal_segmentation=True</code> and <code>segmentation_method</code> is not <code>'landtrendr'</code>. Incompatible sensor combinations or date windows do not raise an exception; instead, they log a warning and fall back to standard median compositing.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-plot-trajectory" class="level3" data-number="9.2.3">
+<h3 data-number="9.2.3" class="anchored" data-anchor-id="sec-mt-plot-trajectory"><span class="header-section-number">9.2.3</span> Visualizing Pixel-Level Temporal Trajectories</h3>
+<ol type="1">
+<li><p>After running <code>acquire_imagery()</code> with <code>temporal_segmentation=True</code>, users can inspect how LandTrendr smoothed the spectral history at any geographic location (<code>(lon, lat)</code> tuple or <code>ee.Geometry.Point</code>).</p></li>
+<li><p>The trajectory plotter extracts the annual time series at the target point and plots the raw observed reflectance alongside the LandTrendr FTV fitted trajectory for the requested <code>bands</code> (defaulting to <code>('SWIR1',)</code>, as SWIR1 is sensitive to canopy structure and less prone to high-biomass saturation than NIR), optionally including the segmentation driver index (<code>show_driver=True</code>) and vertical markers for the target mapping years (<code>show_target_years=True</code>). It returns both the matplotlib figure and the extracted time-series DataFrame <code>(fig, df)</code>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.plot_landtrendr_trajectory()</code>: Samples and plots observed versus LandTrendr FTV fitted spectral trajectories at a point location, returning <code>(fig, df)</code>.</p>
+<p><code>temporal_segmentation.LandTrendr_fit.plot_trajectory_from_result()</code>: Extracts pixel time-series values from the LandTrendr compositing result and renders the trajectory plot.</p>
+<p><code>temporal_segmentation.LandTrendr_fit.sample_pixel_trajectory()</code>: Samples annual observed and LandTrendr FTV fitted values (plus vertex flags) at a point location into a pandas DataFrame.</p>
+<p><code>temporal_segmentation.LandTrendr_fit.plot_pixel_trajectory()</code>: Renders the LT-GEE style observed-versus-fitted trajectory figure with vertex markers and optional target-year shading.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>plot_landtrendr_trajectory()</code> raises a <code>RuntimeError</code> if called before <code>acquire_imagery()</code> has populated <code>composites_result</code>.</p>
+</div>
+</div></li>
+</ol>
+</section>
+</section>
+<section id="sec-mt-training-mode" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="sec-mt-training-mode"><span class="header-section-number">9.3</span> Training Data Loading and Workflow Mode Detection</h2>
+<ol type="1">
+<li><p>The system validates the supplied per-period training sources against the LULC classification scheme and AOI, checking minimum class sample counts (<code>min_samples=20</code> by default).</p></li>
+<li><p>Based on which periods contain valid training data, the system automatically sets the workflow <code>mode</code> to either <code>'model_transfer'</code> (only <code>reference_period</code> has training data) or <code>'batch'</code> (all periods have training data) and clears any cached feature-extraction state. Existing training data validation workflow remain the same</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.load_training_data()</code>: Loads and validates 1-or-<code>N</code> period training sources and records the detected workflow mode (<code>'model_transfer'</code> or <code>'batch'</code>).</p>
+<p><code>sample_data.SyncTrainData.LoadMultitemporalTrainData()</code>: Validates multiyear training datasets against <code>landcover_df</code> and <code>aoi_geometry</code> and determines the workflow mode.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-predictors" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="sec-mt-predictors"><span class="header-section-number">9.4</span> Multiyear Predictor Availability and Stack Generation</h2>
+<section id="sec-mt-predictor-availability" class="level3" data-number="9.4.1">
+<h3 data-number="9.4.1" class="anchored" data-anchor-id="sec-mt-predictor-availability"><span class="header-section-number">9.4.1</span> Checking Predictor Availability Across Periods</h3>
+<ol type="1">
+<li><p>Before computing covariates, the system can evaluate which registered predictors (spectral indices, terrain, distance, and radar) are supported across every configured period’s sensor and date range.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.check_predictor_availability()</code>: Evaluates predictor availability across all configured periods.</p>
+<p><code>predictor.predictor_catalog.check_multitemporal_availability()</code>: Checks catalog support across every period’s sensor and date window.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-index-filtering" class="level3" data-number="9.4.2">
+<h3 data-number="9.4.2" class="anchored" data-anchor-id="sec-mt-index-filtering"><span class="header-section-number">9.4.2</span> Filtering Compatible Spectral Indices</h3>
+<ol type="1">
+<li><p>Because older Landsat sensors may omit bands required by certain indices (for example, Landsat MSS lacks <code>BLUE</code>, <code>SWIR1</code>, and <code>SWIR2</code>), the system maps standardized Luma band names to Awesome Spectral Indices (<code>spyndex</code>) <span class="citation" data-cites="montero_standardized_2023">(<a href="#ref-montero_standardized_2023" role="doc-biblioref">Montero et al. 2023</a>)</span> band codes and partitions requested indices into <code>compatible_indices</code> and <code>skipped_indices</code>.</p></li>
+<li><p>When computing indices on a single composite image, custom index coefficients (or catalog defaults) are validated before index computation.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.filter_compatible_indices()</code>: Splits requested spectral indices into <code>(compatible_indices, skipped_indices)</code> based on the bands present in <code>available_bands</code>.</p>
+<p><code>multitemporal.compute_single_image_indices()</code>: Computes compatible spectral indices directly on a single composite <code>ee.Image</code> using validated custom or default coefficients.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>compute_single_image_indices()</code> raises a <code>ValueError</code> if user-supplied coefficients for a compatible index fail <code>validate_coefficients()</code>. Unrecognized or band-incompatible indices are logged as warnings and placed in <code>skipped_indices</code>.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-compute-predictors" class="level3" data-number="9.4.3">
+<h3 data-number="9.4.3" class="anchored" data-anchor-id="sec-mt-compute-predictors"><span class="header-section-number">9.4.3</span> Computing Unified Multiyear Predictor Stacks</h3>
+<ol type="1">
+<li><p>Static landscape layers such as terrain (<code>elevation</code>, <code>slope</code>, <code>aspect</code>, <code>landform</code> ) and distance metrics (<code>dist_roads</code>, <code>dist_coast</code>, <code>dist_settlement</code>) are computed once for the AOI and shared across all periods.</p></li>
+<li><p>For each period, the system stacks the optical bands (restricted to <code>common_bands</code> when aligned), static terrain/distance layers, and compatible spectral indices. When neither CDF nor PIF radiometric matching was applied (<code>histogram_matched=False</code> and <code>radiometric_matching not in ('cdf', 'pif')</code>), the period does not use an unscaled Sentinel-2 collection (<code>S2_SR</code>/<code>S2</code>, whose composite is scaled by <code>0.0001</code> to <code>[0, 1]</code> while raw collections retain <code>0–10000</code> DN), and all six standard optical bands (<code>BLUE</code>, <code>GREEN</code>, <code>RED</code>, <code>NIR</code>, <code>SWIR1</code>, <code>SWIR2</code>) are present alongside raw collections, indices are computed across the image collection; otherwise they are computed directly from the period’s harmonized composite image so indices never bypass PIF/CDF matching or mix DN and surface reflectance scales.</p></li>
+<li><p>If Sentinel-1 or ALOS PALSAR <span class="citation" data-cites="mullissa_sentinel_2021">(<a href="#ref-mullissa_sentinel_2021" role="doc-biblioref">Mullissa et al. 2021</a>)</span> predictors are requested, each sensor is retrieved for every period’s date window. SAR bands are added only when valid imagery is returned for <strong>all</strong> periods; if any period lacks coverage, those SAR bands are dropped across all periods so every stack maintains identical input bands.</p></li>
+<li><p>Finally, the system intersects band names across all period stacks to produce <code>common_feature_bands</code>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.compute_predictors()</code>: Orchestrator wrapper that builds predictor stacks for all periods using the acquired composites and optical collections.</p>
+<p><code>multitemporal.compute_multitemporal_predictors()</code>: Computes static terrain/distance layers once, calculates compatible spectral indices and all-period SAR layers, and returns <code>predictor_stacks</code>, <code>feature_bands</code>, <code>common_feature_bands</code>, <code>compatible_indices</code>, and <code>skipped_indices</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>MultitemporalAnalysis.compute_predictors()</code> raises a <code>RuntimeError</code> if called before <code>acquire_imagery()</code>.</li>
+<li><code>compute_multitemporal_predictors()</code> raises a <code>ValueError</code> if fewer than 2 periods are supplied.</li>
+</ul>
+</div>
+</div></li>
+</ol>
+</section>
+</section>
+<section id="sec-mt-quality-rfe" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="sec-mt-quality-rfe"><span class="header-section-number">9.5</span> Sample Quality, Feature Extraction, and Feature Selection</h2>
+<section id="sec-mt-separability" class="level3" data-number="9.5.1">
+<h3 data-number="9.5.1" class="anchored" data-anchor-id="sec-mt-separability"><span class="header-section-number">9.5.1</span> Multiyear Separability Assessment</h3>
+<ol type="1">
+<li><p>The system evaluates class separability (Transformed Divergence by default, with optional Silhouette analysis) on periods that have training data using either the raw harmonized composites (<code>use_predictors=False</code>) or the computed predictor stacks (<code>use_predictors=True</code>).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.check_separability()</code>: Runs multiyear separability diagnostics on raw composites or computed predictor stacks for periods with training data.</p>
+<p><code>sample_data_quality.sample_quality.run_multitemporal_separability()</code>: Computes per-period separability metrics (and optional Silhouette scores) across the configured <code>period_order</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>check_separability()</code> raises a <code>RuntimeError</code> if called before <code>acquire_imagery()</code> (when neither composites nor predictors exist) or before <code>load_training_data()</code>.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-feature-extraction" class="level3" data-number="9.5.2">
+<h3 data-number="9.5.2" class="anchored" data-anchor-id="sec-mt-feature-extraction"><span class="header-section-number">9.5.2</span> Feature Extraction and Stratified Random Split</h3>
+<ol type="1">
+<li><p>Training samples are split into training and validation sets (default <code>train_ratio=0.7</code> using stratified sampling) and pixel values are extracted from the period predictor stacks:</p>
+<ul>
+<li>In <strong>Model Transfer</strong> mode, splitting and pixel sampling occur once on <code>reference_period</code> using <code>common_feature_bands</code>.</li>
+<li>In <strong>Batch</strong> mode, splitting and pixel sampling are executed independently for every period.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.extract_features()</code>: Resolves the effective workflow mode and extracts stratified training/test pixel feature collections.</p>
+<p><code>classification.FeatureExtraction.extract_multitemporal_samples()</code>: Performs single-period or multi-period stratified splitting and <code>ee.Image</code> pixel sampling across <code>predictor_stacks</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>extract_features()</code> raises a <code>RuntimeError</code> if called before <code>compute_predictors()</code> or before <code>load_training_data()</code>.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-rfe" class="level3" data-number="9.5.3">
+<h3 data-number="9.5.3" class="anchored" data-anchor-id="sec-mt-rfe"><span class="header-section-number">9.5.3</span> Recursive Feature Elimination with Cross Validation (Optional)</h3>
+<ol type="1">
+<li><p>If feature selection is requested, the system runs cross-validated Recursive Feature Elimination (<code>RFE_CV</code>, supporting <code>scoring='accuracy'</code> and target feature count via <code>n_features_to_select</code> or <code>min_features</code>) to prune low-importance predictors:</p>
+<ul>
+<li>By default (<code>per_period_rfe=False</code>, or whenever <code>mode_used == 'model_transfer'</code>), RFE runs once on the <code>reference_period</code> training split over <code>common_feature_bands</code>, then subsets <strong>all</strong> periods’ predictor stacks to that unified feature list so cross-period feature schemas remain identical.</li>
+<li>In Batch mode with <code>per_period_rfe=True</code>, RFE is fit separately per period and each period stack is subset to its own selected features.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.run_feature_selection()</code>: Executes unified or per-period <code>RFE_CV</code> and updates <code>predictor_stacks</code>, <code>feature_bands</code>, and <code>common_feature_bands</code> in place.</p>
+<p><code>predictor.RFE_CV</code>: Cross-validated Random Forest Recursive Feature Elimination estimator used to rank and select predictor subsets.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>run_feature_selection()</code> raises a <code>ValueError</code> if both <code>min_features</code> and <code>n_features_to_select</code> are provided with conflicting values.</li>
+<li>It raises a <code>RuntimeError</code> if called before <code>compute_predictors()</code>, or if automatic <code>extract_features()</code> execution fails to produce a feature extraction result.</li>
+</ul>
+</div>
+</div></li>
+</ol>
+</section>
+</section>
+<section id="sec-mt-classification-accuracy" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="sec-mt-classification-accuracy"><span class="header-section-number">9.6</span> Multiyear Classification, Accuracy, and Full Pipeline</h2>
+<section id="sec-mt-classification" class="level3" data-number="9.6.1">
+<h3 data-number="9.6.1" class="anchored" data-anchor-id="sec-mt-classification"><span class="header-section-number">9.6.1</span> Generating Multiyear LULC Maps</h3>
+<ol type="1">
+<li><p>If pixel features have not yet been extracted, the orchestrator runs <code>extract_features()</code> automatically.</p></li>
+<li><p>The classifier trains a Random Forest model (default <code>ntrees=100</code>, <code>classification_type='soft'</code>, <code>soft_mode='multiprobability'</code>, <code>probability_scale=100</code>) and generates LULC maps across every period:</p>
+<ul>
+<li>In <strong>Model Transfer</strong> mode, one classifier is trained on <code>reference_period</code> using <code>common_feature_bands</code> and applied to all remaining periods.</li>
+<li>In <strong>Batch</strong> mode, each period trains and applies its own classifier.</li>
+</ul></li>
+<li><p>When <code>spatial_smoothing=True</code>, probability bands are smoothed with a Gaussian kernel (<code>smoothing_radius</code>, <code>smoothing_sigma</code>) prior to class assignment. When <code>include_log_loss=True</code>, probability calibration is evaluated alongside confusion-matrix metrics.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.run_classification()</code>: Triggers feature extraction if needed and delegates multiyear classification to <code>Generate_LULC</code>.</p>
+<p><code>classification.Generate_LULC.classify_multitemporal()</code>: Trains and applies Random Forest classification across <code>predictor_stacks</code> in Model Transfer or Batch mode, returning maps, probability band names, and evaluation metrics.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>run_classification()</code> raises a <code>RuntimeError</code> if called before <code>compute_predictors()</code>.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-accuracy" class="level3" data-number="9.6.2">
+<h3 data-number="9.6.2" class="anchored" data-anchor-id="sec-mt-accuracy"><span class="header-section-number">9.6.2</span> Assessing Thematic Accuracy Across Periods</h3>
+<ol type="1">
+<li><p>Using independent validation datasets per period, the system runs thematic accuracy assessment across <code>period_order</code>, enforcing any <code>required_periods</code> (defaulting to <code>[reference_period]</code>) and safely skipping non-required periods that lack validation data.</p></li>
+<li><p><strong>Advisory Historical Validation Backdating via PIF (<code>pif_backdate=True</code>)</strong>: When historical periods lack independent ground-truth points, setting <code>pif_backdate=True</code> generates advisory historical validation points from the modern reference validation set (<code>validation_by_period[reference_period]</code>) using Pseudo-Invariant Feature (PIF) masking <span class="citation" data-cites="sujaswara_assessing_2026">(<a href="#ref-sujaswara_assessing_2026" role="doc-biblioref">Sujaswara et al. 2026</a>)</span>:</p>
+<ul>
+<li>Explicit validation datasets already supplied for historical periods are never overwritten.</li>
+<li>For each target period lacking validation data, the system computes a PIF mask between the reference and target optical composites (<code>pif_metric</code> defaulting to the orchestrator’s <code>'sid'</code>, or <code>'sam'</code>/<code>'sed'</code>; <code>pif_percentile</code> defaulting to <code>10.0%</code>), samples the reference validation points against that mask (<code>_is_pif == 1</code>), and retains only spectrally invariant points.</li>
+<li>Users can optionally restrict backdating to structurally stable classes via <code>pif_stable_classes</code> (allowlist) or drop dynamic classes via <code>pif_exclude_classes</code> (mutually exclusive; no classes are excluded by default).</li>
+<li>When <code>pif_compute_summary=True</code> (default), per-class and overall retention counts and rates (<code>original</code>, <code>candidate</code>, <code>retained</code>, <code>retention_rate</code>) are fetched in a single server-side <code>getInfo()</code> call and returned under <code>accuracy_result['pif_backdate']</code>.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.assess_accuracy()</code>: Runs post-classification thematic accuracy across mapped periods using <code>self.classification_result['maps']</code>, with optional PIF historical validation backdating (<code>pif_backdate=True</code>).</p>
+<p><code>imagery_correction.PIF_Normalization.backdate_validation_samples()</code>: Retains reference validation points falling inside the PIF mask between <code>reference_image</code> and <code>target_image</code>, returning <code>{'validation_data', 'pif_mask', 'distance_image', 'retention_summary', 'advisory', 'metric', 'pif_percentile', 'stable_classes', 'exclude_classes'}</code>.</p>
+<p><code>accuracy.thematic_accuracy.run_multitemporal_assessment()</code>: Evaluates per-period confusion matrices and accuracy metrics while enforcing required validation periods.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Feature Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>PIF validation backdating is an <strong>advisory</strong> historical check: it is most reliable for structurally stable land cover classes (such as mature forest, water, mangrove, and established urban areas) and less reliable for fast-cycling plantations or rotational croplands.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>assess_accuracy()</code> raises a <code>RuntimeError</code> if called before <code>run_classification()</code>, or if <code>pif_backdate=True</code> is requested before <code>acquire_imagery()</code> has populated <code>composites_result</code> (or if the reference composite is missing).</li>
+<li><code>assess_accuracy(pif_backdate=True)</code> raises a <code>ValueError</code> if <code>validation_by_period[reference_period]</code> is <code>None</code>.</li>
+<li><code>PIF_Normalization.backdate_validation_samples()</code> raises a <code>ValueError</code> if <code>reference_validation</code> is <code>None</code> or empty, if both <code>stable_classes</code> and <code>exclude_classes</code> are provided simultaneously, or if <code>metric</code> / <code>pif_percentile</code> fail validation.</li>
+</ul>
+</div>
+</div></li>
+</ol>
+</section>
+</section>
+<section id="sec-mt-run-pipeline" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="sec-mt-run-pipeline"><span class="header-section-number">9.7</span> End-to-End Pipeline</h2>
+<ol type="1">
+<li><p>For automated execution, <code>run_pipeline()</code> chains imagery acquisition, training data loading, predictor computation, feature extraction, optional RFE (<code>rfe_config</code>, executed when <code>rfe_config.get('enabled', True)</code>), optional separability checking (<code>run_separability=True</code>), classification, and optional accuracy assessment (when <code>validation_by_period</code> is provided, forwarding <code>pif_backdate</code>, <code>pif_exclude_classes</code>, and <code>pif_stable_classes</code> to <code>assess_accuracy()</code>) in a single call, returning a dictionary consolidating the outputs of every stage.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>multitemporal.MultitemporalAnalysis.run_pipeline()</code>: Executes the complete multiyear LULC workflow from imagery acquisition through optional accuracy assessment and returns all stage outputs.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-post-classification" class="level2" data-number="9.8">
+<h2 data-number="9.8" class="anchored" data-anchor-id="sec-mt-post-classification"><span class="header-section-number">9.8</span> Post-Classification Consistency Analysis and Correction</h2>
+<p>Independent per-period classifications as well as transferred models influenced by residual atmospheric noise and seasonal phenological effect can produce spurious, ecologically implausible LULC trajectories over time. For example, urban settlements converting back into primary forest. To address this issue, Luma-GE post-classification consistency workflow evaluates consecutive classification maps against domain-defined ecological transition rules to resolve these temporal inconsistencies. deterministic rules.</p>
+<p>The core algorithm to correct implausible transition is Hidden Markov Model (HMM). HMM corrects ecologically implausible land cover transitions by treating the initial classifications as imperfect, noisy observations rather than the definitive truth <span class="citation" data-cites="gong_using_2017">(<a href="#ref-gong_using_2017" role="doc-biblioref">Gong et al. 2017</a>)</span>. By utilizing user define transition rule, HMM assigned high likelihood to plausible changes as stable states, while implausible changes are penalized with near-zero transition probabilities. Since posterior class probability information exist, HMM can assign conflicting pixels with its runner-up class eliminating implausible transitions <span class="citation" data-cites="hermosilla_disturbance_2018">(<a href="#ref-hermosilla_disturbance_2018" role="doc-biblioref">Hermosilla et al. 2018</a>)</span>.</p>
+<section id="sec-mt-validate-matrix" class="level3" data-number="9.8.1">
+<h3 data-number="9.8.1" class="anchored" data-anchor-id="sec-mt-validate-matrix"><span class="header-section-number">9.8.1</span> Validating the Transition Consistency Matrix</h3>
+<ol type="1">
+<li><p>The user supplies a transition matrix covering all active LULC class IDs (<code>from_id</code> in rows, <code>to_id</code> in columns) as a CSV file path, CSV text/bytes, <code>pandas.DataFrame</code>, or nested dictionary.</p></li>
+<li><p>The system normalizes each cell into a numerical transition weight between <code>0.0</code> and <code>1.0</code>:</p>
+<ul>
+<li>Values greater than <code>0.0</code> (including <code>1</code>, <code>True</code>, <code>'yes'</code>, or <code>'allowed'</code>, as well as continuous prior weights such as <code>0.8</code>) indicate plausible transitions.</li>
+<li>Values equal to <code>0.0</code> (including <code>0</code>, <code>False</code>, <code>'no'</code>, or <code>'forbidden'</code>) indicate impossible transitions.</li>
+</ul></li>
+<li><p>The validator checks that every <code>(from_id, to_id)</code> pair is defined across the active class list and returns a standardized dictionary containing the validity flag (<code>valid</code>), any <code>missing_pairs</code>, the normalized <code>matrix_df</code>, the boolean lookup (<code>binary_matrix</code>), and the continuous weights (<code>weight_matrix</code>).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>post_classification.consistency_analysis</code>: Main class handling transition matrix validation, cross-tabulation, and multiyear consistency correction (also lazily exported at the package top level).</p>
+<p><code>post_classification.consistency_analysis.validate_transition_matrix()</code>: Parses and validates a <code>from_id</code> × <code>to_id</code> transition matrix against <code>class_ids</code>, returning both binary and weighted transition structures.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>validate_transition_matrix()</code> raises a <code>ValueError</code> if <code>class_ids</code> is empty, if a class ID is boolean, or if any cell weight is <code>NaN</code> or outside <code>[0.0, 1.0]</code>.</li>
+<li>A <code>FileNotFoundError</code> is raised if a file path is provided for <code>matrix</code> but does not exist on disk.</li>
+<li>Downstream cross-tabulation and correction methods raise a <code>ValueError</code> if the matrix is missing any <code>(from_id, to_id)</code> pairs.</li>
+</ul>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-cross-tabulate" class="level3" data-number="9.8.2">
+<h3 data-number="9.8.2" class="anchored" data-anchor-id="sec-mt-cross-tabulate"><span class="header-section-number">9.8.2</span> Cross-Tabulating Transitions and Mapping Spatial Inconsistencies</h3>
+<ol type="1">
+<li><p>To inspect changes between an earlier map (<code>historical_map</code>) and a later map (<code>baseline_map</code>), the system encodes each pixel’s transition as a single integer code (<code>past_class * multiplier + future_class</code>, where <code>multiplier</code> is a power of 10 scaled to the maximum class ID, at least <code>1000</code>) and computes a server-side frequency histogram within the AOI.</p></li>
+<li><p>Each observed transition code is decoded back into <code>from_id</code> and <code>to_id</code>, attached to human-readable class names (<code>from_name</code>, <code>to_name</code>), converted into pixel counts and physical area (<code>area_m2</code>), and flagged with <code>is_consistent</code> based on the validated matrix.</p></li>
+<li><p>Alongside the full summary table (<code>transitions_df</code>) and the subset of forbidden transitions (<code>inconsistent_transitions</code>), the system generates two spatial layers in Earth Engine:</p>
+<ul>
+<li><code>inconsistent_mask</code>: a self-masked binary raster (<code>1</code>) pinpointing pixels where forbidden transitions occur.</li>
+<li><code>inconsistent_code_image</code>: a raster preserving the encoded <code>from_id</code>/<code>to_id</code> transition code at every inconsistent pixel for visual inspection.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>post_classification.consistency_analysis.cross_tabulate()</code>: Computes server-side transition pixel counts, areas, filtered inconsistent transition tables, and spatial inconsistency masks between <code>past_map</code> and <code>future_map</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>cross_tabulate()</code> raises a <code>ValueError</code> if <code>aoi</code> is <code>None</code> or if <code>consistency_matrix</code> is missing any required class pairs.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-correct-pair" class="level3" data-number="9.8.3">
+<h3 data-number="9.8.3" class="anchored" data-anchor-id="sec-mt-correct-pair"><span class="header-section-number">9.8.3</span> Correcting Impossible Transitions Between Two Periods</h3>
+<ol type="1">
+<li><p>When correcting a pair of consecutive maps (<code>historical_map</code> and <code>baseline_map</code>), Luma-GE first checks for per-class soft probability bands on <code>historical_map</code> (matching explicit <code>prob_band_map</code> entries, scheme-based <code>prob_&lt;Class_Name&gt;</code> bands, or numeric <code>prob_&lt;id&gt;</code> bands). When <code>method='auto'</code>, it automatically selects probability-based HMM correction if probability bands exist, or falls back to rule-based reclassification for hard maps.</p></li>
+<li><p><strong>Primary Method: Probability-Based HMM / Viterbi Correction (<code>method='hmm'</code>)</strong>:</p>
+<p>In standard hard classification, only the single winning class (<code>argmax</code>) is kept at each pixel, discarding how confident the classifier was about its second- or third-best candidate. If a borderline pixel is classified as <em>Built-up</em> in 2015 (e.g., 48% <em>Built-up</em>, 45% <em>Bare Land</em>) and <em>Forest</em> in 2025, a deterministic rule has to overwrite one of the dates without knowing the pixel’s spectral probabilities.</p>
+<p>The <strong>Hidden Markov Model (HMM)</strong> approach <span class="citation" data-cites="abercrombie_improving_2016 gong_using_2017">(<a href="#ref-abercrombie_improving_2016" role="doc-biblioref">Abercrombie and Friedl 2016</a>; <a href="#ref-gong_using_2017" role="doc-biblioref">Gong et al. 2017</a>)</span> solves this by treating the true land cover class at each time step as an unobserved (“hidden”) state and combining two sources of evidence in log-probability space for every pixel:</p>
+<ul>
+<li><strong>Emission log-likelihood (classifier + spatial evidence)</strong>: Each class’s scaled Random Forest probability (<code>0..probability_scale</code>, default <code>100.0</code>) is divided by <code>probability_scale</code>, clamped to a minimum floor (<code>1e-6</code>) to avoid <span class="math inline">\(\ln(0)\)</span>, and converted to its natural logarithm <span class="math inline">\(\ln P_t(c_i)\)</span>. When <code>spatial_smoothing=True</code>, the system also computes the fraction of surrounding pixels in a 3×3 window (<code>ee.Kernel.square(1)</code>) belonging to each class and adds <span class="math inline">\(\alpha \cdot \text{Neighborhood}_t(c_i)\)</span> (<code>spatial_weight</code>, default <code>0.25</code>) to suppress isolated salt-and-pepper noise.</li>
+<li><strong>Transition log-score (domain matrix evidence)</strong>: Each weight <span class="math inline">\(W_{i,j}\)</span> from the validated transition matrix is converted into a log-transition score <span class="math inline">\(\ln W_{i,j}\)</span>. Allowed transitions with <span class="math inline">\(W_{i,j} = 1.0\)</span> add <code>0.0</code> (no penalty), lower-weight plausible transitions (<span class="math inline">\(0 &lt; W_{i,j} &lt; 1\)</span>) add a proportional negative offset, and forbidden transitions (<span class="math inline">\(W_{i,j} = 0.0\)</span>) receive a severe negative penalty (<code>-1e6</code>) that effectively rules them out.</li>
+</ul>
+<p>Depending on <code>anchor_reference</code>, the two-period HMM is solved in one of two ways:</p>
+<ul>
+<li><strong>Anchored pairwise MAP inference (<code>anchor_reference=True</code>, default)</strong>: The later reference map (<code>baseline_map</code>, typically the baseline year with the strongest training data) is held fixed. For a pixel whose fixed future class is <span class="math inline">\(c_j\)</span>, the system evaluates every candidate past class <span class="math inline">\(c_i\)</span> by summing its emission score and the transition score from <span class="math inline">\(c_i \rightarrow c_j\)</span>: <span class="math display">\[\text{Score}(c_i \mid c_j) = \ln P_{\text{past}}(c_i) + \alpha \cdot \text{Neighborhood}_{\text{past}}(c_i) + \ln W_{i, j}\]</span> The pixel in <code>historical_map</code> is assigned the class <span class="math inline">\(c_i\)</span> that maximizes this sum. If the pixel’s original past class already forms an allowed transition into <span class="math inline">\(c_j\)</span>, it remains unchanged; if the original transition is forbidden (penalized by <code>-1e6</code>), the pixel shifts to the <strong>next most probable past class</strong> that is allowed to transition into <span class="math inline">\(c_j\)</span>. As a safeguard, if a future class <span class="math inline">\(c_j\)</span> has zero allowed incoming transitions in the matrix, the pixel retains <span class="math inline">\(c_j\)</span>.</li>
+<li><strong>Joint 2-step Viterbi decoding (<code>anchor_reference=False</code>)</strong>: Neither map is held fixed. Both <code>historical_map</code> and <code>baseline_map</code> must provide soft probability bands, and the system searches across all <span class="math inline">\((c_i, c_j)\)</span> pairs to maximize <span class="math inline">\(\text{Emission}_{\text{past}}(c_i) + \ln W_{i,j} + \text{Emission}_{\text{future}}(c_j)\)</span>, allowing a high-confidence past pixel to correct an uncertain future pixel when needed.</li>
+<li><strong>Optional manual rule overrides</strong>: If explicit user <code>rules</code> (<code>{(from_id, to_id): target_id}</code> or <code>'from-&gt;to': target_id</code>) are also supplied, they are applied after HMM decoding on any pixel whose original <code>(past, future)</code> pair matches a rule <span class="citation" data-cites="hermosilla_disturbance_2018">(<a href="#ref-hermosilla_disturbance_2018" role="doc-biblioref">Hermosilla et al. 2018</a>)</span>.</li>
+</ul></li>
+<li><p><strong>Secondary Method — Rule-Based Reclassification (<code>method='reclassify'</code>)</strong>:</p>
+<ul>
+<li>Operates directly on discrete <code>'classification'</code> bands without requiring soft probabilities.</li>
+<li>Pixels matching explicit <code>rules</code> are remapped to their specified <code>target_id</code>.</li>
+<li>Remaining forbidden transitions (optionally restricted to <code>selected_transitions</code>) are either snapped to the later period’s class (<code>unmatched_policy='to_future'</code>, default) or left unchanged (<code>unmatched_policy='keep'</code>).</li>
+</ul></li>
+<li><p>When <code>compute_stats=True</code> and <code>aoi</code> is provided, the system summarizes the correction in Earth Engine by counting how many pixels changed class (<code>corrected_pixel_count</code>) and how many forbidden transition pixels remain (<code>remaining_inconsistent_count</code>).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>post_classification.consistency_analysis.correct_inconsistencies()</code>: Resolves impossible transitions between <code>past_map</code> and <code>future_map</code> via anchored HMM, joint 2-step Viterbi, or rule-based reclassification, and returns the corrected map(s) and pixel change counts.</p>
+<p><code>post_classification.consistency_analysis._emission_log_probs()</code>: Converts scaled per-class probability bands into log-likelihood bands and optionally blends 3×3 neighborhood class proportions.</p>
+<p><code>post_classification.consistency_analysis._log_transition_matrix()</code>: Converts the <code>from_id</code> × <code>to_id</code> weight matrix into log-transition scores with <code>-1e6</code> penalty on forbidden transitions.</p>
+<p><code>post_classification.consistency_analysis._run_hmm_anchored_pair()</code>: Executes transition-constrained Maximum A Posteriori (MAP) inference on <code>past_map</code> while holding <code>future_map</code> fixed.</p>
+<p><code>post_classification.consistency_analysis._run_rule_reclassify_pair()</code>: Applies deterministic rule-based reclassification and <code>unmatched_policy</code> handling to discrete <code>past_map</code> and <code>future_map</code> bands.</p>
+<p><code>post_classification.consistency_analysis._apply_rules_override()</code>: Applies explicit <code>(from_id, to_id) -&gt; target_id</code> overrides onto the decoded classification image.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>correct_inconsistencies()</code> raises a <code>ValueError</code> if:</p>
+<ul>
+<li><code>method</code> is not <code>'auto'</code>, <code>'hmm'</code>, or <code>'reclassify'</code>.</li>
+<li><code>method='hmm'</code> is explicitly requested when <code>past_map</code> lacks soft probability bands.</li>
+<li><code>anchor_reference=False</code> is used in HMM mode when <code>future_map</code> lacks soft probability bands.</li>
+<li><code>unmatched_policy</code> is not <code>'to_future'</code> or <code>'keep'</code>, or a key in <code>rules</code> is not a <code>(from_id, to_id)</code> tuple or <code>'from-&gt;to'</code> / <code>'from,to'</code> string.</li>
+</ul>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-correct-sequence" class="level3" data-number="9.8.4">
+<h3 data-number="9.8.4" class="anchored" data-anchor-id="sec-mt-correct-sequence"><span class="header-section-number">9.8.4</span> Propagating Correction Across a Multiyear Sequence</h3>
+<ol type="1">
+<li><p>For timelines with two or more chronologically ordered maps (<code>period_order</code>, from oldest <span class="math inline">\(t_0\)</span> to newest <span class="math inline">\(t_{T-1}\)</span>), the system propagates consistency constraints across the entire sequence using one of two strategies:</p>
+<ul>
+<li><strong>Anchored backward cascade (<code>anchor_reference=True</code>, default)</strong>: The most recent map (<code>period_order[-1]</code>) is held fixed as the baseline anchor, and the system steps backward through each adjacent pair (<span class="math inline">\(t_{T-2} \rightarrow t_{T-3} \rightarrow \dots \rightarrow t_0\)</span>). At each step, the newly corrected map for period <span class="math inline">\(t + 1\)</span> becomes the fixed future anchor used to correct period <span class="math inline">\(t\)</span>. This guarantees that earlier historical maps remain consistent with the baseline map and with every intermediate period.</li>
+<li><strong>Joint</strong> <span class="math inline">\(N\)</span>-period Viterbi decoding (<code>anchor_reference=False</code>): When soft probability bands are present on every period in <code>period_order</code>, the system runs the dynamic-programming <strong>Viterbi algorithm</strong> across all <span class="math inline">\(T\)</span> periods simultaneously to find the single most probable end-to-end class trajectory <span class="math inline">\((c_0, c_1, \dots, c_{T-1})\)</span> at each pixel in two passes:
+<ol type="1">
+<li><strong>Forward pass (accumulating path scores and backpointers)</strong>: Starting at <span class="math inline">\(t = 0\)</span> with <span class="math inline">\(V_0(c_i) = \text{Emission}_0(c_i)\)</span>, the algorithm steps chronologically from <span class="math inline">\(t = 1\)</span> to <span class="math inline">\(T - 1\)</span>. For each candidate class <span class="math inline">\(c_j\)</span> at period <span class="math inline">\(t\)</span>, it computes the best cumulative log-score reachable from any predecessor class <span class="math inline">\(c_i\)</span> at period <span class="math inline">\(t - 1\)</span>: <span class="math display">\[V_t(c_j) = \text{Emission}_t(c_j) + \max_{c_i} \bigl( V_{t-1}(c_i) + \ln W_{i, j} \bigr)\]</span> At each step <span class="math inline">\(t\)</span>, it also stores a multi-band <strong>backpointer image</strong> recording which predecessor class <span class="math inline">\(c_i\)</span> achieved that maximum score for each state <span class="math inline">\(c_j\)</span>.</li>
+<li><strong>Backward pass (backtracing the winning sequence)</strong>: At the final period <span class="math inline">\(T - 1\)</span>, the algorithm selects the class index with the highest total score <span class="math inline">\(\arg\max_{c_j} V_{T-1}(c_j)\)</span> and follows the stored backpointer bands backward from <span class="math inline">\(t = T - 2\)</span> down to <span class="math inline">\(0\)</span> to reconstruct the globally optimal class for every period (followed by any explicit rule overrides from newest to oldest). Unlike backward cascading, joint Viterbi allows strong classifier confidence in earlier and later periods to jointly correct an uncertain or cloudy intermediate period.</li>
+</ol></li>
+</ul></li>
+<li><p>The method returns <code>corrected_maps</code> ordered by <code>period_order</code>, the effective <code>method_used</code> (<code>'hmm'</code>, <code>'reclassify'</code>, <code>'mixed'</code>, or <code>'hmm_joint_viterbi'</code>), and per-pair correction summaries (<code>pair_summaries</code>).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>post_classification.consistency_analysis.correct_multitemporal_sequence()</code>: Applies anchored backward pairwise correction or joint <span class="math inline">\(N\)</span>-period Viterbi decoding across all periods in <code>period_order</code>.</p>
+<p><code>post_classification.consistency_analysis._run_viterbi_sequence()</code>: Executes the forward cumulative-score pass and backward backpointer trace across an ordered sequence of soft probability maps.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>correct_multitemporal_sequence()</code> raises a <code>ValueError</code> if <code>period_order</code> contains fewer than 2 periods, if any period label in <code>period_order</code> is missing from <code>maps_by_period</code>, or if <code>method='hmm'</code> with <code>anchor_reference=False</code> is missing probability bands on any period.</p>
+</div>
+</div></li>
+</ol>
+</section>
+<section id="sec-mt-compare-accuracy" class="level3" data-number="9.8.5">
+<h3 data-number="9.8.5" class="anchored" data-anchor-id="sec-mt-compare-accuracy"><span class="header-section-number">9.8.5</span> Comparing Accuracy Before and After Consistency Correction</h3>
+<ol type="1">
+<li><p>When independent validation data is available for a corrected period, the thematic accuracy dictionary from the uncorrected map (<code>raw_results</code>) can be compared against the thematic accuracy dictionary from the consistency-corrected map (<code>corrected_results</code>).</p></li>
+<li><p>The comparison reports before-and-after Overall Accuracy (<code>oa_raw</code>, <code>oa_corrected</code>, <code>oa_delta</code>), Kappa coefficient (<code>kappa_raw</code>, <code>kappa_corrected</code>, <code>kappa_delta</code>), total and correctly classified validation sample counts (<code>n_total</code>, <code>n_correct_raw</code>, <code>n_correct_corrected</code>), and per-class F1 score changes (<code>per_class_f1_delta</code>).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>accuracy.thematic_accuracy.compare_accuracy()</code>: Computes Overall Accuracy, Kappa, sample count, and per-class F1 deltas between raw and post-classification corrected accuracy assessment results.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Error Handling Notification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>compare_accuracy()</code> raises a <code>ValueError</code> if an <code>'error'</code> key is present in either <code>raw_results</code> or <code>corrected_results</code>.</p>
+</div>
+</div></li>
+</ol>
+</section>
+</section>
+</section>
+<section id="references" class="level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-abercrombie_improving_2016" class="csl-entry" role="listitem">
+Abercrombie, S. Parker, and Mark A. Friedl. 2016. <span>“Improving the Consistency of Multitemporal Land Cover Maps Using a Hidden <span>Markov</span> Model.”</span> <em>IEEE Transactions on Geoscience and Remote Sensing</em> 54 (2): 703–13. <a href="https://doi.org/10.1109/TGRS.2015.2463689">https://doi.org/10.1109/TGRS.2015.2463689</a>.
+</div>
+<div id="ref-gong_using_2017" class="csl-entry" role="listitem">
+Gong, Wei, Shenghui Fang, Gang Yang, and Meng Ge. 2017. <span>“Using a Hidden <span>Markov</span> Model for Improving the Spatial-Temporal Consistency of Time Series Land Cover Classification.”</span> <em>ISPRS International Journal of Geo-Information</em> 6 (10): 292. <a href="https://doi.org/10.3390/ijgi6100292">https://doi.org/10.3390/ijgi6100292</a>.
+</div>
+<div id="ref-hermosilla_disturbance_2018" class="csl-entry" role="listitem">
+Hermosilla, Txomin, Michael A. Wulder, Joanne C. White, Nicholas C. Coops, and Geordie W. Hobart. 2018. <span>“Disturbance-Informed Annual Land Cover Classification Maps of <span>Canada</span>’s Forested Ecosystems for a 29-Year <span>Landsat</span> Time Series.”</span> <em>Canadian Journal of Remote Sensing</em> 44 (1): 67–87. <a href="https://doi.org/10.1080/07038992.2018.1437719">https://doi.org/10.1080/07038992.2018.1437719</a>.
+</div>
+<div id="ref-kennedy_2010" class="csl-entry" role="listitem">
+Kennedy, Robert E., Zhiqiang Yang, and Warren B. Cohen. 2010. <span>“Detecting Trends in Forest Disturbance and Recovery Using Yearly Landsat Time Series: 1. LandTrendr — Temporal Segmentation Algorithms.”</span> <em>Remote Sensing of Environment</em> 114 (12): 2897–910. https://doi.org/<a href="https://doi.org/10.1016/j.rse.2010.07.008">https://doi.org/10.1016/j.rse.2010.07.008</a>.
+</div>
+<div id="ref-kennedy_implementation_2018" class="csl-entry" role="listitem">
+Kennedy, Robert E., Zhiqiang Yang, Noel Gorelick, et al. 2018. <span>“Implementation of the <span>LandTrendr</span> Algorithm on <span>Google Earth Engine</span>.”</span> <em>Remote Sensing</em> 10 (5): 691. <a href="https://doi.org/10.3390/rs10050691">https://doi.org/10.3390/rs10050691</a>.
+</div>
+<div id="ref-montero_standardized_2023" class="csl-entry" role="listitem">
+Montero, David, César Aybar, Miguel D. Mahecha, Francesco Martinuzzi, Maximilian Söchting, and Sebastian Wieneke. 2023. <span>“A Standardized Catalogue of Spectral Indices to Advance the Use of Remote Sensing in Earth System Research.”</span> <em>Scientific Data</em> 10: 157. <a href="https://doi.org/10.1038/s41597-023-02096-0">https://doi.org/10.1038/s41597-023-02096-0</a>.
+</div>
+<div id="ref-mullissa_sentinel_2021" class="csl-entry" role="listitem">
+Mullissa, Adugna, Andreas Vollrath, Christelle Odongo-Braun, et al. 2021. <span>“Sentinel-1 SAR Backscatter Analysis Ready Data Preparation in Google Earth Engine.”</span> <em>Remote Sensing</em> 13 (10): 1954. <a href="https://doi.org/10.3390/rs13101954">https://doi.org/10.3390/rs13101954</a>.
+</div>
+<div id="ref-poortinga_mapping_2019" class="csl-entry" role="listitem">
+Poortinga, Ate, Karis Tenneson, Aurélie Shapiro, et al. 2019. <span>“Mapping Plantations in <span>Myanmar</span> by Fusing <span>Landsat-8</span>, <span>Sentinel-2</span> and <span>Sentinel-1</span> Data Along with Systematic Error Quantification.”</span> <em>Remote Sensing</em> 11 (7): 831. <a href="https://doi.org/10.3390/rs11070831">https://doi.org/10.3390/rs11070831</a>.
+</div>
+<div id="ref-roy_characterization_2016" class="csl-entry" role="listitem">
+Roy, David P., Valeriy Kovalskyy, Hankui K. Zhang, et al. 2016. <span>“Characterization of <span>Landsat-7</span> to <span>Landsat-8</span> Reflective Wavelength and Normalized Difference Vegetation Index Continuity.”</span> <em>Remote Sensing of Environment</em> 185: 57–70. <a href="https://doi.org/10.1016/j.rse.2015.12.024">https://doi.org/10.1016/j.rse.2015.12.024</a>.
+</div>
+<div id="ref-roy_examination_2017" class="csl-entry" role="listitem">
+Roy, David P., Jian Li, Hankui K. Zhang, Lin Yan, Haiyan Huang, and Zhongbin Li. 2017. <span>“Examination of <span>Sentinel-2A</span> Multi-Spectral Instrument (<span>MSI</span>) Reflectance Anisotropy and the Suitability of a General Method to Normalize <span>MSI</span> Reflectance to Nadir <span>BRDF</span> Adjusted Reflectance.”</span> <em>Remote Sensing of Environment</em> 199: 25–38. <a href="https://doi.org/10.1016/j.rse.2017.06.019">https://doi.org/10.1016/j.rse.2017.06.019</a>.
+</div>
+<div id="ref-roy_adjustment_2017" class="csl-entry" role="listitem">
+Roy, David P., Zhongbin Li, and Hankui K. Zhang. 2017. <span>“Adjustment of <span>Sentinel-2</span> Multi-Spectral Instrument (<span>MSI</span>) Red-Edge Band Reflectance to Nadir <span>BRDF</span> Adjusted Reflectance (<span>NBAR</span>) and Quantification of Red-Edge Band <span>BRDF</span> Effects.”</span> <em>Remote Sensing</em> 9 (12): 1325. <a href="https://doi.org/10.3390/rs9121325">https://doi.org/10.3390/rs9121325</a>.
+</div>
+<div id="ref-roy_general_2016" class="csl-entry" role="listitem">
+Roy, David P., H. K. Zhang, J. Ju, et al. 2016. <span>“A General Method to Normalize <span>Landsat</span> Reflectance Data to Nadir <span>BRDF</span> Adjusted Reflectance.”</span> <em>Remote Sensing of Environment</em> 176: 255–71. <a href="https://doi.org/10.1016/j.rse.2016.01.023">https://doi.org/10.1016/j.rse.2016.01.023</a>.
+</div>
+<div id="ref-soenen_scsc_2005" class="csl-entry" role="listitem">
+Soenen, Scott A., Derek R. Peddle, and Craig A. Coburn. 2005. <span>“<span>SCS+C</span>: A Modified Sun-Canopy-Sensor Topographic Correction in Forested Terrain.”</span> <em>IEEE Transactions on Geoscience and Remote Sensing</em> 43 (9): 2148–59. <a href="https://doi.org/10.1109/TGRS.2005.852480">https://doi.org/10.1109/TGRS.2005.852480</a>.
+</div>
+<div id="ref-sujaswara_assessing_2026" class="csl-entry" role="listitem">
+Sujaswara, Azwar Azmillah, Sithong Thongmanivong, Gordon John, Yoth Vanhnasin, Nasiri bin Sabiah, and Grace Y. Wong. 2026. <span>“Assessing Model Transferability for Land Cover Classification in Predominantly Plantation Regions: A Comparison of <span>Luang Namtha, Laos</span> and <span>Sabah, Malaysia</span>.”</span> <em>Remote Sensing Applications: Society and Environment</em> 43: 102137. https://doi.org/<a href="https://doi.org/10.1016/j.rsase.2026.102137">https://doi.org/10.1016/j.rsase.2026.102137</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./placeholders/module08_placeholder.html" class="pagination-link" aria-label="Post Classification Analysis">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Post Classification Analysis</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./interface_map_generation.html" class="pagination-link" aria-label="1 Map Generation">
+        <span class="nav-page-text">1 Map Generation</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
