@@ -22,7 +22,7 @@ This module is diagnostic only and does not produce required inputs for subseque
 1.  Sample count, class balance, and per-class pixel spectral/predictor statistics tables.
 2.  Pairwise and per-class separability reports (TD, JM, and/or Silhouette Score), including lowest-separability class pairs and Good/Weak/Poor summaries.
 3.  Predictor-set comparison summary table ranking candidate feature subsets.
-4.  Interactive and static visualizations of spectral distributions (histograms, boxplots, 2D/3D scatter plots) and high-dimensional projections (2D/3D t-SNE and PCA biplots with feature loadings).
+4.  Interactive and static visualizations of spectral distributions (histograms, boxplots, 2D/3D scatter plots) and high-dimensional projections (2D/3D t-SNE and PCA biplots).
 5.  Per-period multitemporal separability results (`per_period`, `analyzed_periods`, `skipped_periods`) for multiyear workflows.
 
 # Process {.unnumbered}
@@ -212,19 +212,21 @@ This sub-step does not involve any operations within the Luma Geospatial Engine.
     `sample_data_quality.spectral_plotter.scatter_plot_3d()`: Builds an interactive 3D Plotly scatter plot to explore three-band feature space and rotate/zoom clusters.
     :::
 
-2.  **High-Dimensional Feature-Space Projections (t-SNE and PCA)**: When analyzing multi-band predictor stacks beyond 2–3 bands, the system standardizes the value all selected predictors (`StandardScaler`), performs stratified subsampling, and projects samples into 2D or 3D space:
+2.  **High-Dimensional Feature-Space Projections**: When analyzing multi-band predictor stacks beyond 2–3 bands many of which did not have linear relations, feature projections is required. Luma-GE standardizes the value all selected predictors, performs stratified subsampling, and projects samples into 2D or 3D feature space. Currently, two approach are supported:
 
-    -   **t-SNE**: Computes non-linear 2D or 3D embeddings (`n_components=2` or `3`, `perplexity=30.0` automatically clamped for small sample sizes, PCA initialization, `max_samples=3000`) and renders interactive plot (`interactive=True`) or static plots.
-    -   **PCA Biplot**: Computes linear 2D or 3D principal component projections (`max_samples=5000`), explained variance ratios, and ranked feature loadings, optionally overlaying the top predictor loading arrows (`show_loadings=True`, `top_n_loadings=8`) in 2D mode to reveal which predictors drive class separation.
+    -   **t-SNE (t-distributed Stochastic Neighbor Embedding)**: Computes non-linear 2D or 3D embeddings (`n_components=2` or `3`, `perplexity=30.0` automatically clamped for small sample sizes, PCA initialization, `max_samples=3000`) and renders interactive plot (`interactive=True`) or static plots.
+    -   **PCA (Principal Component Analysis)**: Computes linear 2D or 3D principal component projections (`max_samples=5000`), explained variance ratios, and ranked feature loadings, optionally overlaying the top predictor loading arrows (`show_loadings=True`, `top_n_loadings=8`) in 2D mode to reveal which predictors drive class separation.
 
     ::: callout-tip
     ## Related Functions
 
     `sample_data_quality.sample_quality.compute_tsne_coordinates()`: Computes 2D or 3D t-SNE embedding coordinates on standardized predictor features, returning a DataFrame with `TSNE_1`, `TSNE_2` (and `TSNE_3`) plus class metadata.
 
-    `sample_data_quality.spectral_plotter.plot_tsne()`: Renders an interactive Plotly or static Matplotlib 2D/3D t-SNE scatter plot from extracted sample features.
+    `sample_data_quality.spectral_plotter.plot_tsne()`: Renders an interactive or static 2D/3D t-SNE scatter plot from extracted sample features.
 
     `sample_data_quality.sample_quality.compute_pca_coordinates()`: Computes PCA projection coordinates, explained variance ratios, and ranked feature loadings on standardized predictor features.
 
-    `sample_data_quality.spectral_plotter.plot_pca()`: Renders an interactive Plotly or static Matplotlib 2D/3D PCA projection with optional 2D predictor loading arrows (biplot).
+    `sample_data_quality.spectral_plotter.plot_pca()`: Renders an interactive or static 2D/3D PCA projection with optional 2D predictor loading arrows (biplot).
     :::
+
+# References {.unnumbered}
