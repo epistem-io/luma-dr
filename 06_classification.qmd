@@ -2,7 +2,7 @@
 
 # Module Overview {.unnumbered}
 
-This module performs supervised Random Forest classification (`ee.Classifier.smileRandomForest`) to generate single-period or multiyear (@sec-module-9) LULC maps. It includes single-period and multitemporal feature extraction, hard and soft probabilistic classification, optional Gaussian spatial smoothing of probability surfaces, feature importance extraction, model accuracy computation and cross entropy loss evaluation, class-of-interest reclassification, and prebuilt wall-to-wall map retrieval for default classification schemes.
+This module performs supervised Random Forest classification (`ee.Classifier.smileRandomForest`) to generate single-period or multiyear (@sec-module-9) LULC maps. It includes single-period and multitemporal feature extraction, hard and soft probabilistic classification, optional Gaussian spatial smoothing of probability surfaces, feature importance extraction, model accuracy computation and cross entropy loss evaluation, spatial uncertainty and confusion mapping, wall-to-wall per-class confusion summarization, active-learning candidate sample site suggestion, class-of-interest reclassification, and prebuilt wall-to-wall map retrieval for default classification schemes.
 
 # Input {.unnumbered}
 
@@ -10,8 +10,10 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
 |------------------------|------------------------|------------------------|
 | Sample data split proportion | User's input | Optional (`train_ratio=0.7` for stratified split, `split_ratio=0.6` for random split) |
 | Random Forest (RF) parameters | User's input | Optional (default parameter: `ntrees=100`, `v_split=ceil(sqrt(#bands))`, `min_leaf=1`, `seed=0`) |
-| Classification & smoothing options | User's input | `classification_type` (`'hard'` or `'soft'`), `soft_mode` (`'ovr'` or `'multiprobability'`), `probability_scale=100`, optional Gaussian smoothing (`spatial_smoothing=False`, `smoothing_radius=1`, `smoothing_sigma=1.0`), and optional `include_log_loss=False` |
+| Classification & smoothing options | User's input | `classification_type` (`'hard'` or `'soft'`), `soft_mode` (`'ovr'` or `'multiprobability'`), `probability_scale=100`, optional Gaussian smoothing (`spatial_smoothing=False`, `smoothing_radius=1`, `smoothing_sigma=1.0`), optional spatial uncertainty bands (`include_uncertainty=False`, `include_entropy=False`, requiring `'multiprobability'`), and optional `include_log_loss=False` |
 | Multitemporal classification options | User's input | Optional `mode` (`'auto'`, `'batch'`, or `'model_transfer'`), `reference_period='baseline'`, `common_bands`, and `period_order` when mapping `N >= 2` periods (@sec-module-9) |
+| Spatial uncertainty & active-learning options | User's input | Optional spatial `scale=30`, `n_samples=30` (or `50` in standalone spacing), `min_distance_m` (default `max(scale * 10, 300)` m), `strategy` (`'stratified_uncertainty'` or `'top_uncertainty'`), `confusion_threshold` or `uncertainty_quantile=0.8`, optional `target_classes`, and sampling safeguards (`oversample_factor=15`, `max_candidates=2000`, `seed=0`, `tile_scale=4`, `max_pixels=1e9`) |
+| Area of Interest (AOI) | Input from other modules | AOI geometry or `FeatureCollection` from @sec-module-1 (used for per-class confusion summarization and candidate sample site suggestion) |
 | Satellite imagery or predictor stack | Input from other modules | Single-period or multiyear composites (@sec-module-1) or predictor stacks (@sec-module-5) |
 | LULC classes | Input from other modules | Classification scheme from @sec-module-2 (used for probability band naming, legend colors, and classes-of-interest filtering) |
 | Sample data | Input from other modules | Single-period or per-period training data from @sec-module-3 |
@@ -20,7 +22,9 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
 
 1.  Trained LULC classification model(s)
 2.  Model evaluation report when validation data are available (overall accuracy, Kappa, precision, recall, F1-score, per-class and overall G-mean, confusion matrix, and optional multi-class Log Loss for `MULTIPROBABILITY` models).
-3.  Classified LULC raster map(s), either a hard `classification` band or a soft stack containing per-class probability bands (`prob_<Class_Name>` / `prob_<id>`), argmax `classification`, and maximum-probability `confidence` layers.
+3.  Classified LULC raster map(s), either a hard `classification` band or a soft stack containing per-class probability bands (`prob_<Class_Name>` / `prob_<id>`), optional argmax `classification` and maximum-probability `confidence` layers, and—for `MULTIPROBABILITY` runs—optional spatial uncertainty bands (`confusion`, `runner_up`, and `entropy`).
+4.  Wall-to-wall per-class confusion summary (optional), reporting `class_id`, `class_name`, `mean_confusion`, and `pixel_count` sorted from highest to lowest confusion.
+5.  Suggested active-learning candidate sample sites (optional), returned as an `EPSG:4326` point `GeoDataFrame` (and optionally an `ee.FeatureCollection`) annotated with `priority_rank`, `predicted_class`, `predicted_class_name`, optional `runner_up_class` and `runner_up_class_name`, and `confusion_score`.
 
 # Process {.unnumbered}
 
@@ -70,22 +74,22 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
 2.  **Soft (Probabilistic) Classification**: Produces per-class probability layers scaled by `probability_scale` (default `100`, rounded to byte), optionally appending argmax `classification` and maximum-probability `confidence` bands (`include_final_map=True`). Two engines are supported:
 
     -   **One-versus-rest (OVR) `'ovr'`** : Trains one binary `PROBABILITY` Random Forest classifier per class (target class = `1`, all others = `0`). For further reading, see @Saah_2020
-    -   **Direct Multiprobability (`'multiprobability'`**): Trains a single `smileRandomForest` with `setOutputMode('MULTIPROBABILITY')`, flattens the probability array into named bands, and returns a single transferable `ee.Classifier`. This mode is use for multitemporal analysis, since it is more cost effective and faster compared to OVR.
+    -   **Direct Multiprobability (`'multiprobability'`)**: Trains a single `smileRandomForest` with `setOutputMode('MULTIPROBABILITY')`, flattens the probability array into named bands, and returns a single transferable `ee.Classifier`. This mode is used for spatial uncertainty diagnostics (@sec-model-uncertainty) and multitemporal analysis, since it is more cost effective and faster compared to OVR.
 
 3.  **Probability Band Naming**: When Module 2 `class_names` (dict, DataFrame, or class-dict list) are provided, class names are sanitized into band names (`prob_<Class_Name>`, e.g., *`prob_Hutan_Lahan_Kering`*) otherwise bands default to `prob_<id>`.
 
-4.  **Gaussian Smoothing**: When `spatial_smoothing=True`, the stacked probability bands are convolved with a normalized Gaussian kernel (`ee.Kernel.gaussian(radius=smoothing_radius, sigma=smoothing_sigma, units='pixels', normalize=True)`) prior to deriving the argmax `classification` and `confidence` bands, reducing salt-and-pepper noise by incorporating neighborhood probabilities.
+4.  **Gaussian Smoothing**: When `spatial_smoothing=True`, the stacked probability bands are convolved with a normalized Gaussian kernel (`ee.Kernel.gaussian(radius=smoothing_radius, sigma=smoothing_sigma, units='pixels', normalize=True)`) prior to deriving the argmax `classification`, `confidence`, and optional spatial uncertainty bands, reducing salt-and-pepper noise by incorporating neighborhood probabilities.
 
-5.  **Model Transfer Inference**: A trained hard or `MULTIPROBABILITY` model can be applied directly to historical target imagery via `classify_with_model()` with identical probability naming, optional Gaussian smoothing, and argmax/confidence derivation.
+5.  **Model Transfer Inference & Optional Uncertainty Bands**: A trained hard or `MULTIPROBABILITY` model can be applied directly to target imagery via `classify_with_model()` with identical probability naming, optional Gaussian smoothing, and argmax/confidence derivation. For `MULTIPROBABILITY` (or `'soft'` in `classify_with_model()`) runs, setting `include_uncertainty=True` appends margin-based `confusion` and `runner_up` bands, and setting `include_entropy=True` appends normalized Shannon `entropy` (see @sec-model-uncertainty). Both flags can be requested independently of `include_final_map`. When `soft_classification(..., return_model=True)` is called with either flag enabled, the returned `model_info` dictionary also includes an `'uncertainty_bands'` list naming the appended bands.
 
     ::: callout-tip
     ## Related Functions
 
     `classification.Generate_LULC.hard_classification()`: Trains a Random Forest classifier (`ee.smileRandomForest`) on extracted training samples and classifies the input image into a hard multiclass map.
 
-    `classification.Generate_LULC.soft_classification()`: Runs probabilistic classification in `'ovr'` or `'multiprobability'` mode, producing named probability bands plus optional Gaussian smoothing, argmax `classification`, and `confidence` layers.
+    `classification.Generate_LULC.soft_classification()`: Runs probabilistic classification in `'ovr'` or `'multiprobability'` mode, producing named probability bands plus optional Gaussian smoothing, argmax `classification`, `confidence`, and (for `'multiprobability'`) `confusion`, `runner_up`, and `entropy` layers.
 
-    `classification.Generate_LULC.classify_with_model()`: Applies a previously trained hard or `MULTIPROBABILITY` `ee.Classifier` to a target predictor stack (used in Model Transfer).
+    `classification.Generate_LULC.classify_with_model()`: Applies a previously trained hard or `MULTIPROBABILITY` `ee.Classifier` to a target predictor stack (used in Model Transfer and single-period soft classification with optional spatial uncertainty layers).
 
     `classification.extract_class_name_map()`: Normalizes classification scheme DataFrame, or class-dict list into `{class_id: class_name}`.
 
@@ -95,9 +99,9 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
     ::: callout-important
     ## Error Handling Notification
 
-    `hard_classification()` and `soft_classification()` raise a `ValueError` if `training_data` is not an `ee.FeatureCollection`, if `image` is not an `ee.Image`, if `mode` is not `'ovr'` or `'multiprobability'`, or if no distinct classes exist in `training_data`.
+    `hard_classification()` and `soft_classification()` raise a `ValueError` if `training_data` is not an `ee.FeatureCollection`, if `image` is not an `ee.Image`, if `mode` is not `'ovr'` or `'multiprobability'`, or if no distinct classes exist in `training_data`. `soft_classification()` also raises a `ValueError` if `include_uncertainty=True` or `include_entropy=True` is requested with `mode='ovr'`.
 
-    `classify_with_model()` raises a `ValueError` if `image` is not an `ee.Image`, if `mode` is invalid, or if `class_ids` is omitted for soft/multiprobability inference.
+    `classify_with_model()` raises a `ValueError` if `image` is not an `ee.Image`, if `mode` is invalid, if `class_ids` is omitted for soft/multiprobability inference, or if `include_uncertainty=True` or `include_entropy=True` is requested with `mode='hard'`.
     :::
 
 ### Multitemporal Classification {#sec-multitemporal-classification}
@@ -106,6 +110,7 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
 
     -   **Batch mode**: Trains and evaluates an independent hard or soft classifier for every period, with soft classification as default options
     -   **Model Transfer mode**: Trains one hard or soft classifier on `reference_period`, evaluates it on `reference_period`'s test split, and transfers that classifier to every remaining period via `classify_with_model()`.
+    -   **Optional spatial uncertainty**: When `classification_type='soft'`, `include_uncertainty=False` and `include_entropy=False` are forwarded to `soft_classification()` and `classify_with_model()` for every period (requiring `soft_mode='multiprobability'`).
 
     ::: callout-tip
     ## Related Function
@@ -131,7 +136,7 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
 
 2.  When validation data are available, the system evaluates the trained classifier against the held-out test set, returning `overall_accuracy`, `kappa`, per-class `precision`, `recall`, `f1_scores`, `gmean_per_class`, `overall_gmean`, `confusion_matrix`, `actual_class_ids`, and `predicted_class_ids` (see @sec-thematic-accuracy-assessment for metric formulas, including per-class and overall G-mean).
 
-3.  For `MULTIPROBABILITY` classifiers, setting `include_log_loss=True` additionally computes server-side **multi-class cross-entropy loss (Log Loss)** (`eps=1e-6`; see @sec-thematic-accuracy-assessment for the formula), measuring raw probability calibration without hardening labels—especially valuable when downstream HMM post-classification consistency analysis (@sec-mt-post-classification) consumes log-probabilities. A client-side NumPy equivalent (`compute_log_loss_from_arrays()`) is also provided for array-based calibration diagnostics.
+3.  For `MULTIPROBABILITY` classifiers, setting `include_log_loss=True` additionally computes server-side **multi-class cross-entropy loss (Log Loss)** (`eps=1e-6`; see @sec-thematic-accuracy-assessment for the formula), measuring raw probability calibration without hardening labels—especially valuable when downstream HMM post-classification consistency analysis (@sec-mt-post-classification) consumes log-probabilities.
 
     ::: callout-tip
     ## Related Functions
@@ -139,17 +144,70 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
     `classification.Generate_LULC.evaluate_model()`: Classifies held-out test data (handling both hard and `MULTIPROBABILITY` classifiers), computes confusion-matrix metrics and G-mean, and optionally appends `log_loss`.
 
     `classification.Generate_LULC.compute_log_loss()`: Computes server-side multi-class Log Loss on a `MULTIPROBABILITY` `ee.Classifier` against held-out `test_data`.
+    :::
 
-    `classification.compute_log_loss_from_arrays()`: Computes multi-class Log Loss from client-side ground-truth IDs and predicted probability arrays (normalizing scaled rows and clipping by `eps`).
+4.  Confusion matrix and model accuracy summaries are then rendered in the user interface.
+
+### Classification Model's Uncertainty {#sec-model-uncertainty}
+
+Model accuracy assessment primarily produces non-spatial statistics derived from a confusion matrix between predicted values and test data. However, those metrics do not reveal the spatial distribution of model confusion and errors, which is valuable for diagnosing weak areas and improving classification map quality [@comber_spatial_2012]. Luma-GE complements held-out evaluation with three spatial uncertainty and active-learning capabilities built on multi-class probability stacks.
+
+1.  **Deriving Spatial Uncertainty Layers**: Given a multi-band probability stack (`prob_stack`, supporting both `0..1` float and `0..100` byte scales) and matching `class_ids`, the system normalizes pixel probabilities server-side ($p_i = \text{prob}_i / \max(\sum_j \text{prob}_j,\, 10^{-6})$) and constructs a lazy Earth Engine image containing:
+
+    -   **`confusion`** (`uint8` when `probability_scale <= 255`, otherwise `int32`; range `0..probability_scale`, default `100`): Margin-based confusion comparing the highest ($P_1$) and second-highest ($P_2$) normalized class probabilities:
+
+        $$\text{confusion} = \operatorname{round}\!\left(\operatorname{clamp}\!\left(1 - (P_1 - P_2),\, 0,\, 1\right) \times \text{probability\_scale}\right)$$
+
+        A value of `0` indicates complete certainty ($P_1 = 1,\, P_2 = 0$), whereas `probability_scale` indicates maximum confusion (a tie between the top two classes).
+
+    -   **`runner_up`** (`int32`): Class ID of the second-most-likely class. The calculation is tie-safe: the winning band index is masked out before computing the second `argmax`, ensuring `runner_up` never equals the winning class when two or more classes exist.
+
+    -   **`entropy`** (optional, when `include_entropy=True`; `uint8` when `probability_scale <= 255`, otherwise `int32`; range `0..probability_scale`): Normalized Shannon entropy capturing overall uncertainty across all $K$ classes [@shannon_mathematical_1948], with non-positive probabilities guarded before taking the natural logarithm:
+
+        $$\text{entropy} = \operatorname{round}\!\left(\operatorname{clamp}\!\left(-\frac{\sum_{i=1}^{K} p_i \ln(p_i)}{\ln(K)},\, 0,\, 1\right) \times \text{probability\_scale}\right)$$
+
+    For the single-class edge case ($K = 1$), `confusion` (and `entropy`, if requested) is returned as a constant `0` and `runner_up` equals the sole class ID, preserving the input mask.
+
+    ::: callout-caution
+    ## Feature Note
+
+    Low `confusion` (or high `confidence`) reflects internal Random Forest tree agreement rather than guaranteed ground truth. Formal map accuracy remains the role of held-out model evaluation (`evaluate_model()`) and independent Thematic Accuracy Assessment (@sec-module-7).
+    :::
+
+2.  **Wall-to-Wall Per-Class Confusion Summary**: To identify which mapped classes exhibit the highest spatial confusion across the entire AOI—including classes whose held-out test-set F1 may appear strong—the system runs a single grouped Earth Engine `reduceRegion` call (`ee.Reducer.mean()` combined with `ee.Reducer.count()`, `bestEffort=True`, `scale=30`, `maxPixels=1e9`, `tileScale=4`) over `classification_img` and `confusion_img`. Integer class IDs are mapped to names using optional `class_names` (defaulting to `'Class <id>'`), and records are returned sorted by `mean_confusion` descending (tie-broken by `class_id` ascending) with keys `class_id`, `class_name`, `mean_confusion` (rounded to 2 decimal places), and `pixel_count`.
+
+3.  **Active-Learning Candidate Sample Site Suggestion**: To guide targeted labeling rounds toward uncertain yet spatially dispersed locations, the system masks high-confusion pixels, draws a bounded oversampled candidate pool from Earth Engine, and applies deterministic client-side spatial spacing:
+
+    -   **Eligibility Masking**: Retains pixels with `confusion_score >= confusion_threshold` when an explicit threshold is given. Otherwise, computes the AOI-wide server-side `uncertainty_quantile` percentile (default `0.8`, i.e., the top 20% most confused pixels; setting `0.0` retains all unmasked pixels). Optional `target_classes` restricts candidates to a subset of predicted class IDs (passing an empty sequence returns an empty result immediately).
+    -   **Bounded Server-Side Sampling**: Sets `pool_size = min(max(n_samples * oversample_factor, n_samples), max_candidates)` (defaults: `n_samples=30`, `oversample_factor=15`, `max_candidates=2000`, `seed=0`, `tile_scale=4`):
+        -   `'stratified_uncertainty'` *(default)*: Calls `stratifiedSample` on `predicted_class` using `per_class_pool = max(1, min(ceil(pool_size / est_classes), 250))` (where `est_classes` is `len(target_classes)` or `5` when unset), capped with `.limit(max_candidates)`.
+        -   `'top_uncertainty'`: Calls `sample` with `numPixels=pool_size`.
+    -   **Greedy Spatial Spacing**: `select_spaced_candidates()` (also exported at the top level of `luma_ge` with standalone defaults `n_samples=50`, `min_distance_m=500.0`, `strategy='stratified_uncertainty'`) filters candidates using great-circle Haversine distance (`EPSG:4326`) so no two selected sites are closer than `min_distance_m` (defaulting to `max(scale * 10, 300)` meters inside `suggest_sample_sites()`; set to `0` to disable spacing). Ties are broken deterministically by `(-confusion_score, lat, lon, predicted_class)`. In `'stratified_uncertainty'` mode, selection proceeds round-robin across sorted predicted classes (backfilling if a class runs out of spaced candidates); in `'top_uncertainty'` mode, it selects strictly by descending `confusion_score` across all classes.
+    -   **Output & Re-training Practice**: Returns an `EPSG:4326` point `GeoDataFrame` with columns `priority_rank` (1-based), `predicted_class`, `predicted_class_name`, `runner_up_class`, `runner_up_class_name` (populated when `runner_up_img` is provided; otherwise `None`), `confusion_score` (rounded to 2 decimal places), and `geometry`. Setting `return_ee=True` returns `(gdf, ee.FeatureCollection)`. When no pixels match, an empty `GeoDataFrame` (and empty `FeatureCollection` if `return_ee=True`) with the same schema is returned. When iterating across labeling rounds, append newly labeled points strictly to the training split while keeping the held-out test split fixed so round-over-round accuracy comparisons remain unbiased.
+
+    ::: callout-tip
+    ## Related Functions
+
+    `classification.Generate_LULC.compute_uncertainty_layers()`: Builds a pure server-side Earth Engine image containing margin-based `confusion`, tie-safe `runner_up`, and optional normalized Shannon `entropy` bands from a probability stack.
+
+    `classification.Generate_LULC.summarize_class_confusion()`: Aggregates wall-to-wall per-class mean confusion and pixel counts across an AOI using a single grouped `reduceRegion` call.
+
+    `classification.Generate_LULC.suggest_sample_sites()`: Masks high-confusion pixels, draws a bounded oversampled candidate pool from Earth Engine, and returns spatially separated, ranked active-learning sites as a `GeoDataFrame` (and optional `ee.FeatureCollection`).
+
+    `classification.select_spaced_candidates()`: Greedily selects up to `n_samples` spatially separated candidate records using Haversine distance (`min_distance_m`) and either `'stratified_uncertainty'` or `'top_uncertainty'` ordering, annotating each with a 1-based `priority_rank`.
     :::
 
     ::: callout-important
     ## Error Handling Notification
 
-    `compute_log_loss_from_arrays()` raises a `ValueError` on empty inputs, shape mismatches between `y_true`/`y_prob`/`class_ids`, or ground-truth class IDs absent from `class_ids`.
-    :::
+    `compute_uncertainty_layers()` raises a `ValueError` if `prob_stack` is not an `ee.Image`, if `class_ids` is empty, or if `probability_scale <= 0`.
 
-4.  Confusion matrix and model accuracy summaries are then rendered in the user interface.
+    `summarize_class_confusion()` raises a `ValueError` if `classification_img` or `confusion_img` is not an `ee.Image`, or if `scale <= 0`.
+
+    `suggest_sample_sites()` raises a `ValueError` if `uncertainty_img` or `classification_img` is not an `ee.Image`, if `runner_up_img` is neither an `ee.Image` nor `None`, if `scale <= 0`, `n_samples <= 0`, `min_distance_m < 0`, `oversample_factor <= 0`, or `max_candidates <= 0`, if `strategy` is not `'stratified_uncertainty'` or `'top_uncertainty'`, or if `uncertainty_quantile` is outside `[0.0, 1.0)`.
+
+    `select_spaced_candidates()` raises a `ValueError` if `n_samples <= 0`, `min_distance_m < 0`, or `strategy` is not `'stratified_uncertainty'` or `'top_uncertainty'`.
+    :::
 
 ### Visualizing LULC classification map result {#sec-view-classification-map}
 
