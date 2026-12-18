@@ -4,6 +4,12 @@
 
 This module performs a comprehensive thematic accuracy assessment of single-period and multiyear (@sec-module-9) land cover maps using independent ground reference data. The framework for this module is based on *Good Practices for Estimating Area and Assessing Accuracy of Land Change* by @olofsson_good_2014, adapting its sampling design and analysis components (response design protocols for field data collection are not yet supported). The implementation of this this modules is adapted from AcaTama QGIS plugins, see @Llano_2026 for detail reference. Module 7 supports multitemporal thematic accuracy assessment across `N >= 2` periods and pre- versus post-correction accuracy comparison to evaluate post-classification consistency corrections (@sec-mt-post-classification).
 
+::: callout-caution
+## Model uncertainty and active-learning sites are not accuracy assessment data
+
+Module 6 spatial uncertainty layers (@sec-model-uncertainty) measure internal model agreement rather than thematic map accuracy. Do not reuse active-learning candidate sites suggested in @sec-module-6 for Module 7 thematic accuracy assessment: because those sites are purposively drawn from high-confusion pixels to improve training data, reusing them violates probability sampling assumptions [@olofsson_good_2014] and biases accuracy estimates downward. Always use an independent probability-based reference sample.
+:::
+
 # Input {.unnumbered}
 
 | Name of input | Input type | Details |
@@ -198,11 +204,11 @@ The required sample for each class is allocated in the area of interest using `e
 
     -   **Multi-Class Cross-Entropy Loss (Log Loss)**
 
-        Probabilistic calibration metric measuring how closely a soft classifier's predicted class probabilities match the true ground-truth labels, without hardening predictions via `argmax`. Unlike Overall Accuracy, Log Loss strongly penalizes confident wrong predictions and rewards well-calibrated probabilities—making it especially informative when downstream HMM post-classification consistency analysis (@sec-mt-post-classification) consumes log-probabilities. In Luma-GE, Log Loss is computed server-side in @sec-module-6 via `classification.Generate_LULC.compute_log_loss()` for `MULTIPROBABILITY` models (`evaluate_model(..., include_log_loss=True)`):
+        Proper scoring rule measuring overall probabilistic prediction quality (combining discrimination and calibration) without hardening predictions via `argmax`. Unlike Overall Accuracy, Log Loss strongly penalizes confident wrong predictions and rewards accurate, well-calibrated probabilities, making it especially informative when downstream HMM post-classification consistency analysis (@sec-mt-post-classification) consumes log-probabilities. In Luma-GE, Log Loss is computed server-side in @sec-module-6 via `classification.Generate_LULC.compute_log_loss()` for `MULTIPROBABILITY` models (`evaluate_model(..., include_log_loss=True)`):
 
         $$\mathcal{L}_{\text{CE}} = -\frac{1}{N} \sum_{n=1}^{N} \ln\!\left(\operatorname{clip}\!\left(\hat{p}_{n,\, y_n},\, \varepsilon,\, 1 - \varepsilon\right)\right)$$
 
-        Where $N$ is the number of validation samples, $\hat{p}_{n,\, y_n}$ is the predicted probability assigned to the true class $y_n$ for sample $n$, and $\varepsilon = 10^{-6}$ (`eps=1e-6`) clips probabilities to $[\varepsilon,\, 1 - \varepsilon]$ to prevent $\ln(0)$. Lower values indicate better probability calibration (approaching $0$ for accurate, confident predictions).
+        Where $N$ is the number of validation samples, $\hat{p}_{n,\, y_n}$ is the predicted probability assigned to the true class $y_n$ for sample $n$, and $\varepsilon = 10^{-6}$ (`eps=1e-6`) clips probabilities to $[\varepsilon,\, 1 - \varepsilon]$ to prevent $\ln(0)$. Lower values indicate better probabilistic predictions (approaching $0$ when high probability is assigned to the true class).
 
 ### Spatial Distribution of Error
 

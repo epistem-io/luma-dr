@@ -304,7 +304,7 @@ LandTrendr (*Landsat-based detection of Trends in Disturbance and Recovery*) is 
     -   In **Model Transfer** mode, one classifier is trained on `reference_period` using `common_feature_bands` and applied to all remaining periods.
     -   In **Batch** mode, each period trains and applies its own classifier.
 
-3.  When `spatial_smoothing=True`, probability bands are smoothed with a Gaussian kernel (`smoothing_radius`, `smoothing_sigma`) prior to class assignment. For `multiprobability` soft runs, `classify_multitemporal()` also accepts `include_uncertainty=False` and `include_entropy=False` to append spatial uncertainty bands (`confusion`, `runner_up`, and `entropy`; see @sec-model-uncertainty) to each period's map. When `include_log_loss=True`, probability calibration is evaluated alongside confusion-matrix metrics.
+3.  When `spatial_smoothing=True` in `multiprobability` mode, Gaussian smoothing (`smoothing_radius`, `smoothing_sigma`) affects only the displayed `classification` band while keeping output probability bands unsmoothed and retaining `model_classification` for diagnostics (see @sec-soft-classification). For `multiprobability` soft runs, `classify_multitemporal()` also accepts `include_uncertainty=False` and `include_entropy=False` to append spatial uncertainty bands (`confusion`, `runner_up`, and `entropy`; see @sec-model-uncertainty) to each period's map. When `include_log_loss=True`, probabilistic prediction quality (multi-class Log Loss) is evaluated alongside confusion-matrix metrics.
 
     ::: callout-tip
     ## Related Functions
