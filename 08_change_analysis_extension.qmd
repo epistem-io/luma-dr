@@ -9,9 +9,9 @@ the Luma platform to support multitemporal land use and land cover
 Map Creation and Quality Report for an individual map identity. This
 change analysis extension activates when a project contains two or more
 classified LULC maps generated under a shared, harmonized classification
-scheme from [Module 6](@sec-module-6).
+scheme from [Module 6](06_classification.qmd).
 
-This experimental implementation compares classified maps across
+This module compares classified maps across
 observation periods, summarises mapped transitions and class-level
 dynamics, provides mapped outputs and reference visualisations, and
 exports structured tables for reporting. Optional trajectory mapping is
@@ -32,7 +32,7 @@ reference adapts the primary functionalities to the Luma workflow.
 
 - **Optional trajectory mapping:** group specific `(from_id, to_id)`
   transitions into named categories with custom colours, generating a
-  trajectory map (PNG and GeoTIFF) and legend CSV. Trajectory mapping
+  trajectory map (PNG and GeoTIFF), legend CSV and mapping CSV. This
   remains optional and is not a prerequisite for change analysis.
 
 - **Possible further extension:** analysis by planning unit and
@@ -65,26 +65,25 @@ reference adapts the primary functionalities to the Luma workflow.
     sensor identifiers, spatial bounding boundaries, and model
     parameters.
 2.  Geometric boundary of the Area of Interest (AOI) from [Module
-    1](@sec-module-1).
+    1](01_data_acquisition.qmd).
 3.  Harmonized LULC classification scheme with $K$ classes from [Module
-    2](@sec-module-2).
+    2](02_classification_scheme.qmd).
 
 **Input from Other Modules**
 
 1.  Classified raster map for epoch $T_a$ with model metadata from
-    [Module 6](@sec-module-6) and accuracy assessment from [Module
-    7](@sec-module-7) (if evaluated).
+    [Module 6](06_classification.qmd) and accuracy assessment from [Module
+    7](07_accuracy.qmd) (if evaluated).
 2.  Classified raster map for epoch $T_b$ with model metadata from
-    [Module 6](@sec-module-6).
+    [Module 6](06_classification.qmd).
 3.  Minimum-cloud composite parameters, sensor metadata, and date
-    parsing records from [Module 1](@sec-module-1).
+    parsing records from [Module 1](01_data_acquisition.qmd).
 
 ## Process
 
-White containers represent the Luma User Journey built in the user
-interface. Pink containers represent the Luma Geospatial Engine
-(Luma-GE) system response. Blue steps are Luma-GE processes; yellow
-steps are results returned by Luma-GE.
+White containers represent the user journey. Pink containers show
+system responses across Luma-GE and the platform. Blue steps show
+processing and yellow steps show results.
 
 ```{mermaid}
 flowchart TD
@@ -108,6 +107,8 @@ flowchart TD
   subgraph RS82[System Response 8.2: Calculate Change]
     R1[Calculate mapped transition areas]
     R2[Build matrix and class summaries]
+    T1{Trajectory groups supplied?}
+    T2[Validate groups and map trajectories]
     R3[Prepare charts]
     R4[/Tables, charts, and change layer/]
   end
@@ -129,7 +130,7 @@ flowchart TD
   end
 
   subgraph RS84[System Response 8.4: Deliver Export]
-    E1[Dispatch export]
+    E1[Prepare files and dispatch through platform]
     E2[/Export status and outputs/]
   end
 
@@ -139,7 +140,10 @@ flowchart TD
   P1 -->|No| P4 --> DONE
   P1 -->|Yes| U2 --> P2 --> P3
   P3 -->|No| P5 --> U2
-  P3 -->|Yes| P6 --> U3 --> R1 --> R2 --> R3 --> R4
+  P3 -->|Yes| P6 --> U3 --> R1 --> R2 --> T1
+  T1 -->|Yes| T2 --> R3
+  T1 -->|No| R3
+  R3 --> R4
   R4 --> V1 --> V2 --> H1 --> H2 --> V3 --> V4
   V4 -->|No| DONE
   V4 -->|Yes| X1 --> E1 --> E2 --> DONE
@@ -149,7 +153,7 @@ flowchart TD
   classDef userProcess fill:#FFFFFF,stroke:#555555,color:#000000
   classDef startEnd fill:#ED1C24,stroke:#8A0F14,color:#FFFFFF
 
-  class P1,P2,P3,P4,P5,R1,R2,R3,H1,E1 sysProcess
+  class P1,P2,P3,P4,P5,R1,R2,T1,T2,R3,H1,E1 sysProcess
   class P6,R4,H2,E2 sysData
   class U1,U2,U3,V1,V2,V3,V4,X1 userProcess
   class START,DONE startEnd
@@ -170,7 +174,7 @@ flowchart TD
     `export_map_raster()` for binary change (`mode="change"`,
     `change_map_{y1}_{y2}.tif`), per-class persistence/gain/loss
     (`mode="class"`, `class_map_{cid}_{y1}_{y2}.tif`), and optional
-    custom trajectory groups (`mode="custom"`,
+    trajectory groups (`export_trajectory()`,
     `trajectory_map_{y1}_{y2}.tif`).
 2.  **LULC Transition Matrix**: a square $K \times K$ cross-tabulation
     matrix reporting transition area in absolute hectares ($ha$,
@@ -192,21 +196,22 @@ flowchart TD
 6.  **Multitemporal Export Bundle**: multi-sheet Excel workbook
     (`lulc_crosstab_{y1}_{y2}.xlsx`), categorical raster GeoTIFFs +
     legend CSVs (`change_map`, `class_maps`, and optional
-    `trajectory_map`), and 200-DPI static PNGs.
+    `trajectory_map` with its mapping CSV), and 200-DPI static PNGs.
 
 ------------------------------------------------------------------------
 
 ## Checking Multitemporal Prerequisites {#sec-module-8-change-prerequisites}
 
 This is part of **System Response 8.1: Check Multitemporal Inputs**.
-Luma-GE checks the Project Map Registry when the user opens Tab 2.
+The platform should check the Project Map Registry when the user opens
+Tab 2. Luma-GE requires at least two distinct observation years.
 
 ::: callout-important
 ## Error Handling Notification: Minimum Map Requirement
 
 Module 8's Tab 2 (LULC Change Analysis) cannot be accessed if fewer than
 two classified LULC maps have been produced by [Module
-6](@sec-module-6). If only a single map exists, Tab 2 remains disabled
+6](06_classification.qmd). If only a single map exists, Tab 2 remains disabled
 and displays this notification:
 
 *"Change analysis requires at least two classified LULC maps. Classify
@@ -239,14 +244,20 @@ Luma-GE verifies the selected pair before calculating mapped change.
     (`hits_aoi`), have compatible spatial resolutions (`max_res_ratio`,
     default `2.0`), stay within the grid pixel limit (`max_pixels`,
     default `150,000,000`), and contain only class IDs defined in the
-    harmonized lookup table. Record relevant differences in sensor,
-    acquisition conditions, and processing inherited from upstream
-    modules.
-2.  **Common analysis grid and valid area**: Reproject and resample all
-    inputs onto a common UTM analysis grid (`build_grid`,
-    nearest-neighbour resampling) and compare only pixels with valid
-    class values within the rasterized AOI. Record the area included and
-    excluded by this rule in `area_summary`.
+    harmonised lookup table. For CSV and DataFrame inputs, the engine
+    requires unique integer IDs and unique, non-empty class names and
+    sorts the lookup by ID. The platform should record differences in
+    sensors, acquisition conditions and processing.
+2.  **Common analysis grid and valid area**: `build_grid` derives the
+    UTM grid origin and extent from the AOI and resolution. The engine
+    uses `target_res_m` when supplied, otherwise the earliest map's
+    estimated resolution rounded to 0.1 m. It resamples by nearest
+    neighbour. A common grid cannot correct source misregistration.
+
+    Each pair uses only pixels inside the rasterised AOI that are valid
+    in both periods. `area_summary` records included and excluded areas.
+    With three or more periods, the engine warns when valid coverage
+    differs across years. Pair totals may therefore cover different areas.
 
 ::: callout-tip
 ## Related Function
@@ -297,7 +308,8 @@ under an integrated contract:
 ### Module 2: Classification Scheme
 
 Establishes a single project-wide classification scheme with $K$ classes
-applied across all observation periods.
+applied across all observation periods. The engine checks class IDs.
+Upstream modules must ensure that class definitions remain consistent.
 
 ### Module 3: Sample Data Preparation with Image Composite Attribution
 
@@ -359,7 +371,10 @@ This is part of **System Response 8.2: Calculate Mapped Change**.
 The `luma_ge.comparison` engine supports both local GeoTIFFs and Google
 Earth Engine image assets (`ee://...` read in tiles via `read_ee`),
 aligning all inputs to a common UTM analysis grid before computing
-transitions in NumPy.
+transitions in NumPy. `compute_spatial_transitions()` compares two
+maps chronologically. With three or more periods, it compares consecutive
+observations and the first and last observations, and produces a class
+area time series using each year's own valid area.
 
 1.  **Common Grid Alignment & Index Encoding**: After
     `validate_and_align()` resamples each map to the target UTM grid
@@ -376,11 +391,16 @@ transitions in NumPy.
     analysis CRS, resolution, grid dimensions, resampling method, and
     included/excluded areas in `info` and `area_summary`.
 
-3.  **Tabular Matrix Compilation**: `run_crosstab()` produces the square
-    $K \times K$ area matrix (`wide`, in $ha$), row-normalized
-    transition ratios (`wide_ratio`), and long-format tables (`long`,
-    `long_ratio`) with `pct_of_included` and `type` (`persistence` vs
-    `change`).
+3.  **Tabular Matrix Compilation**: In `run_crosstab()`, rows are origin classes
+    and columns are destination classes. The $K \times K$ area matrix
+    (ha) in `wide` is shown with marginal totals. `wide_ratio` divides each row by its
+    origin area. A zero origin area gives an undefined ratio (`NaN`).
+
+    The wide tables support visual comparison. The long tables contain
+    one row per observed pair for further processing. `long` reports
+    `area_ha` and `pct_of_included` (share of all included area), while
+    `long_ratio` reports `ratio` (share of the origin class). Both
+    classify each pair as `persistence` or `change` in `type`.
 
 4.  **Landscape Dynamics Formulation**:
 
@@ -426,8 +446,17 @@ example, *Stable Forest*, *Recovery to Forest*, or *Forest Loss*),
 assigning unmapped valid transitions to an `Other transitions` fallback
 category.
 
-Trajectory mapping remains optional. Without a confirmed mapping, the
-change analysis, tables, and exports still run. Trajectory maps,
+`lulc_comparison.compute_trajectories()` passes the aligned pair and
+shared valid mask to `luma_ge.trajectory.build_trajectory()`. Each group
+has a name, a list of class ID pairs and an optional colour. The engine
+rejects unknown IDs and pairs assigned to more than one group.
+
+The internal raster reserves `0` for excluded pixels and `1` for other
+valid transitions. Named groups receive codes from `2` to `255` in
+configuration order (up to 254 groups).
+
+With no mapping or an empty mapping, `compute_trajectories()` returns
+`None`. Standard change analysis and exports remain available. Trajectory maps,
 summaries, and report sections are omitted. The system must not infer
 policy meanings from class names alone.
 
@@ -476,7 +505,7 @@ technology are implementation decisions.
 
 Produces the standard single-map quality report for any selected map
 identity ($T_i$), adhering to the specifications in [Module
-8](@sec-module-8#sec-generate-report): - Report identity block (AOI,
+8](08_.qmd#sec-generate-report): - Report identity block (AOI,
 date, sensor). - At a Glance plain-language accuracy summary. -
 Comprehensive section-by-section breakdown (Data Acquisition, Scheme,
 Sample Data, Separability, Predictors, Model Accuracy, Thematic
@@ -484,10 +513,11 @@ Accuracy).
 
 ### Tab 2: Land Use and Land Cover Map Change Analysis Report
 
-The report identifies the selected maps, comparison periods, and area of
-interest; summarises mapped change with tables and simple charts; and
-prominently states the experimental status and limitations described in
-@sec-scientific-rigor-change. It shows the relevant source-map
+The report identifies the selected maps, comparison periods and area of
+interest. It summarises mapped change with tables and simple charts.
+It explains the methodological limitations described in
+@sec-scientific-rigor-change and their implications for interpreting
+the results. It shows the relevant source-map
 provenance, comparability checks, and validation status supplied by
 Modules 1–7 without repeating their detailed methods.
 
@@ -518,37 +548,48 @@ workbook and reference PNGs. Platform-level HTML/PDF report assembly
 ## Asset Export and Housekeeping {#sec-export-change-assets}
 
 The user selects and requests outputs in **User Journey 8.4: Request
-Exports**. Luma-GE dispatches the export and returns its status in
-**System Response 8.4: Deliver Exports**.
+Exports**. In **System Response 8.4: Deliver Exports**, Luma-GE writes
+local files and returns their paths. The platform is responsible for
+report assembly, access checks, browser downloads, asynchronous delivery
+to cloud storage or Earth Engine, and status tracking.
 
 The engine produces three categories of exportable artifacts:
 
 1.  **Tabular summaries**: `info`, `area_summary`, `crosstab_wide`,
     `crosstab_long`, `crosstab_wide_ratio`, `crosstab_long_ratio`,
     `area_t1`, `area_t2`, `gain_loss`, and `top10_changes`.
-2.  **Report and reference figures**: the Land Use and Land Cover Map
-    Change Analysis Report and static reference plots (`plot_gain_loss`,
+2.  **Reference figures**: static plots (`plot_gain_loss`,
     `plot_change_map`, `plot_class_map`, `plot_top_changes`).
 3.  **Spatial raster layers**: categorical `uint8` LZW GeoTIFFs and
     matching legend CSVs produced by `lulc_comparison.export_raster()` /
     `export_map_raster()` across three modes: `change` (binary
     unchanged/changed), `class` (per-class persistence/gain/loss), and
-    `custom` (optional trajectory groups).
+    `custom` (caller-supplied categories).
 
-The engine exports tables (`lulc_crosstab_{y1}_{y2}.xlsx`) and 200-DPI
-PNGs via `lulc_comparison.save()`, and categorical GeoTIFFs with legend
-CSVs via `lulc_comparison.export_raster()`. In the web app, the platform
-layer delivers these outputs via browser download or asynchronous
-cloud/Drive/GEE export with status tracking.
+For each comparison, `save()` writes `lulc_crosstab_{y1}_{y2}.xlsx`
+and 200-DPI reference figures. For three or more periods it also writes
+`lulc_summary_{first_year}_{last_year}.xlsx` with `info`, `area_summary`
+and `area_timeseries`.
+
+**Raster integrity.** Exports preserve the analysis CRS, affine transform,
+dimensions and extent. The writer replaces excluded pixels with the
+selected NoData value (default `0`) and records it in the GeoTIFF metadata.
+It rejects values outside 0–255, collisions with legend codes, mismatched
+grid dimensions and invalid category codes.
+
+**Optional trajectory outputs.** `export_trajectory()` writes
+`trajectory_map_{y1}_{y2}.tif`, a matching `_legend.csv` and a
+`_mapping.csv`. The reference notebook can also save a PNG.
+The mapping records observed pairs and any configured pairs absent from
+the maps. Each row links `from_id`, `to_id`, `from_name` and `to_name`
+to the trajectory `code`, `label` and `color`.
 
 ::: callout-tip
 ## Related Function
 
-`luma_ge.comparison.lulc_comparison.export_raster()` and
-`luma_ge.comparison.export_map_raster()`: unified categorical raster
-exporter writing LZW-compressed `uint8` GeoTIFFs and matching
-`_legend.csv` files for `change`, `class`, and `custom` (trajectory)
-modes.
+`lulc_comparison.export_raster()` and `export_map_raster()` write the
+raster and legend. For grouped transitions, use `export_trajectory()`
+to include the mapping CSV as well.
 :::
 
 ------------------------------------------------------------------------
@@ -567,35 +608,36 @@ periods also cannot establish the precise timing or cause of change, and
 this implementation does not determine compliance with any policy or
 regulation.
 
-### Experimental Status and Caveats
+### Interpretation and limitations
 
 ::: callout-important
-This implementation is at a preliminary stage. The trustworthiness of
-its mapped transitions depends chiefly on the quality and comparability
-of the two input maps. Missing or misclassified pixels, inconsistent
-class meanings, differing observation conditions, and spatial
-misalignment can appear as change; correct transition arithmetic cannot
-remove those problems. The comparison therefore checks and records map
-compatibility and the common valid area. Detailed requirements for
-imagery, training data, classification, and single-map validation remain
-with Modules 1–7.
+Post-classification comparison identifies differences between land-cover
+maps. The reliability of the results depends on the accuracy and
+comparability of the input maps. Classification errors, inconsistent
+class definitions, differences in observation conditions and spatial
+misalignment can produce apparent changes even when land cover remains
+unchanged.
 
-Reported areas describe mapped categories, not independently verified
-change on the ground or error-adjusted estimates of its true area.
-Accuracy results for individual maps, when available, must be shown
-separately and must not be presented as the accuracy of the change map
-[@olofsson_good_2014].
+Reported transition areas represent mapped changes. Estimating actual
+land-cover change and its associated uncertainty requires an independent
+accuracy assessment. The accuracy of individual maps alone cannot
+establish the accuracy of the change map [@olofsson_good_2014].
 
-These results should not be used alone for formal quantitative claims or
-regulatory decisions. Users are responsible for checking whether the
-inputs and methods suit their purpose and for independently verifying
-consequential findings. Epistem does not assume responsibility for
-decisions or claims made from unverified use of these experimental
-outputs.
+Users are responsible for assessing whether the input maps, analytical
+methods and results are suitable for their intended use. Findings that
+inform formal quantitative claims or regulatory decisions require
+independent verification.
+
+Epistem assumes no responsibility for decisions or claims based on
+unverified results.
 :::
 
 ### Possible Further Extension
 
+- Define a project reference grid (CRS, resolution, origin, affine
+  transform and extent) before map production to keep periods aligned.
+- Preserve class definitions and scheme versions with each map so
+  users can check whether the same IDs still have the same meaning.
 - Review selected apparent changes against independent imagery or
   reference information, and report what was checked.
 - Use additional observation periods where available to distinguish
