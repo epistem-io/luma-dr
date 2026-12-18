@@ -71,14 +71,14 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
 
 1.  **Hard Classification**: Trains a single `ee.Classifier.smileRandomForest` on extracted training samples and classifies the input image into a discrete multiclass raster (optionally trained model when `return_model=True`).
 
-2.  **Soft (Probabilistic) Classification**: Produces per-class probability layers scaled by `probability_scale` (default `100`, rounded to byte), optionally appending argmax `classification` and maximum-probability `confidence` bands (`include_final_map=True`). Two engines are supported:
+2.  **Soft (Probabilistic) Classification**: Produces per-class probability layers scaled by `probability_scale` (default `100`, rounded to `uint8` through scale 255 and `int32` above it), optionally appending argmax `classification` and maximum-probability `confidence` bands (`include_final_map=True`). Two engines are supported:
 
     -   **One-versus-rest (OVR) `'ovr'`** : Trains one binary `PROBABILITY` Random Forest classifier per class (target class = `1`, all others = `0`). For further reading, see @Saah_2020
     -   **Direct Multiprobability (`'multiprobability'`)**: Trains a single `smileRandomForest` with `setOutputMode('MULTIPROBABILITY')`, flattens the probability array into named bands, and returns a single transferable `ee.Classifier`. This mode is used for spatial uncertainty diagnostics (@sec-model-uncertainty) and multitemporal analysis, since it is more cost effective and faster compared to OVR.
 
 3.  **Probability Band Naming**: When Module 2 `class_names` (dict, DataFrame, or class-dict list) are provided, class names are sanitized into band names (`prob_<Class_Name>`, e.g., *`prob_Hutan_Lahan_Kering`*) otherwise bands default to `prob_<id>`.
 
-4.  **Gaussian Smoothing**: When `spatial_smoothing=True`, the stacked probability bands are convolved with a normalized Gaussian kernel (`ee.Kernel.gaussian(radius=smoothing_radius, sigma=smoothing_sigma, units='pixels', normalize=True)`) prior to deriving the argmax `classification`, `confidence`, and optional spatial uncertainty bands, reducing salt-and-pepper noise by incorporating neighborhood probabilities.
+4.  **Gaussian smoothing** is optional and off by default. In `multiprobability` mode, Luma-GE selects the winning class from floating-point probabilities before rounding the output bands. With `spatial_smoothing=True`, a Gaussian filter (default radius and sigma of one pixel) affects only the final `classification`. Neighbouring pixels can change the mapped class, especially for small features. When a final map is requested, `model_classification` retains the original winner alongside the smoothed map. Use `classification_band="model_classification"` for per-class summaries and candidate selection in this case.
 
 5.  **Model Transfer Inference & Optional Uncertainty Bands**: A trained hard or `MULTIPROBABILITY` model can be applied directly to target imagery via `classify_with_model()` with identical probability naming, optional Gaussian smoothing, and argmax/confidence derivation. For `MULTIPROBABILITY` (or `'soft'` in `classify_with_model()`) runs, setting `include_uncertainty=True` appends margin-based `confusion` and `runner_up` bands, and setting `include_entropy=True` appends normalized Shannon `entropy` (see @sec-model-uncertainty). Both flags can be requested independently of `include_final_map`. When `soft_classification(..., return_model=True)` is called with either flag enabled, the returned `model_info` dictionary also includes an `'uncertainty_bands'` list naming the appended bands.
 
@@ -150,15 +150,15 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
 
 ### Classification Model's Uncertainty {#sec-model-uncertainty}
 
-Model accuracy assessment primarily produces non-spatial statistics derived from a confusion matrix between predicted values and test data. However, those metrics do not reveal the spatial distribution of model confusion and errors, which is valuable for diagnosing weak areas and improving classification map quality [@comber_spatial_2012]. Luma-GE complements held-out evaluation with three spatial uncertainty layers built on multi-class probability stacks. Supported layers are Spatial Confusion map, Runner-up classification map, and Shannon Entropy Map. These spatial information has been as indicator for spatial information in various literature, namely @Loosevelt_2012 and @Tamga_2023. Computing the spatial layers are as follows:
+The model can give similar support to competing classes at a particular pixel [@comber_spatial_2012; @Loosevelt_2012; @Tamga_2023]. At the default scale, `confidence` is the highest model probability expressed as a percentage. Least confidence is $100 - \text{confidence}$. The `confusion` and `entropy` indices describe ambiguity on a scale of 0 to 100. The `runner_up` class helps users identify which classes compete. All four outputs describe the original prediction, even when the final map is smoothed.
 
-1.  **Computing Uncertainty Layer**: Given a multi-band probability stack (`prob_stack`, supporting both `0..1` float and `0..100` byte scales) and matching `class_ids`, the system normalizes pixel probabilities ($p_i = \text{prob}_i / \max(\sum_j \text{prob}_j,\, 10^{-6})$) and constructs earth engine image containing:
+1.  **Computing uncertainty layers**. For matching probability bands and class IDs, Luma-GE normalises each pixel using $p_i = \text{prob}_i / \sum_j \text{prob}_j$. Sums across classes use unweighted reductions so fractional spatial masks do not distort the probabilities or entropy. Zero-sum inputs are masked. Recomputing indicators from rounded output bands can change close rankings and scores.
 
     -   **`confusion`** (`uint8` when `probability_scale <= 255`, otherwise `int32`; range `0..probability_scale`, default `100`): Margin-based confusion comparing the highest ($P_1$) and second-highest ($P_2$) normalized class probabilities:
 
         $$\text{confusion} = \operatorname{round}\!\left(\operatorname{clamp}\!\left(1 - (P_1 - P_2),\, 0,\, 1\right) \times \text{probability\_scale}\right)$$
 
-        A value of `0` indicates complete certainty ($P_1 = 1,\, P_2 = 0$), whereas `probability_scale` indicates maximum confusion (a tie between the top two classes).
+        Low `confusion` indicates strong model agreement on the winning class. Values near `probability_scale` indicate similar support for the two leading classes. Pixels with a zero probability sum are masked in all uncertainty layers.
 
     -   **`runner_up`** (`int32`): Class ID of the second-most-likely class. The calculation is tie-safe: the winning band index is masked out before computing the second `argmax`, ensuring `runner_up` never equals the winning class when two or more classes exist.
 
@@ -169,9 +169,9 @@ Model accuracy assessment primarily produces non-spatial statistics derived from
     -   For the single-class edge case ($K = 1$), `confusion` (and `entropy`, if requested) is returned as a constant `0` and `runner_up` equals the sole class ID, preserving the input mask.
 
     ::: callout-caution
-    ## Feature Note
+    ## Model agreement does not establish map accuracy
 
-    Low `confusion` (or high `confidence`) reflects internal Random Forest tree agreement rather than guaranteed ground truth. Formal map accuracy remains the role of held-out model evaluation (`evaluate_model()`) and independent Thematic Accuracy Assessment (@sec-module-7).
+    A model can strongly favour the wrong class. Use reference observations to check whether a pixel was misclassified. Use held-out data to evaluate model performance (`evaluate_model()`) and independent reference data to assess thematic map accuracy (@sec-module-7).
     :::
 
 2.  **Per-Class Confusion Summary**: To identify which mapped classes exhibit the highest spatial confusion across the entire AOI, including classes whose held-out test-set F1 may appear strong (due to lack of rigorous testing data) Luma-GE runs a single grouped Earth Engine `reduceRegion` call (`ee.Reducer.mean()` combined with `ee.Reducer.count()`, `bestEffort=True`, `scale=30`, `maxPixels=1e9`, `tileScale=4`) over `classification_img` and `confusion_img`. Integer class IDs are mapped to names using optional `class_names` (defaulting to `'Class <id>'`), and records are returned sorted by `mean_confusion` descending (tie-broken by `class_id` ascending) with keys `class_id`, `class_name`, `mean_confusion` (rounded to 2 decimal places), and `pixel_count`.
@@ -206,7 +206,7 @@ To guide targeted labeling rounds toward uncertain yet spatially dispersed locat
 ::: callout-important
 ## Error Handling Notification
 
-`compute_uncertainty_layers()` raises a `ValueError` if `prob_stack` is not an `ee.Image`, if `class_ids` is empty, or if `probability_scale <= 0`.
+`compute_uncertainty_layers()` raises a `ValueError` if `prob_stack` is not an `ee.Image`, if `class_ids` is empty, or if `probability_scale` is outside the integer range 1 to 2,147,483,647.
 
 `summarize_class_confusion()` raises a `ValueError` if `classification_img` or `confusion_img` is not an `ee.Image`, or if `scale <= 0`.
 
