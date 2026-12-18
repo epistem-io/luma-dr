@@ -150,9 +150,9 @@ This module performs supervised Random Forest classification (`ee.Classifier.smi
 
 ### Classification Model's Uncertainty {#sec-model-uncertainty}
 
-Model accuracy assessment primarily produces non-spatial statistics derived from a confusion matrix between predicted values and test data. However, those metrics do not reveal the spatial distribution of model confusion and errors, which is valuable for diagnosing weak areas and improving classification map quality [@comber_spatial_2012]. Luma-GE complements held-out evaluation with three spatial uncertainty and active-learning capabilities built on multi-class probability stacks.
+Model accuracy assessment primarily produces non-spatial statistics derived from a confusion matrix between predicted values and test data. However, those metrics do not reveal the spatial distribution of model confusion and errors, which is valuable for diagnosing weak areas and improving classification map quality [@comber_spatial_2012]. Luma-GE complements held-out evaluation with three spatial uncertainty layers built on multi-class probability stacks. Supported layers are Spatial Confusion map, Runner-up classification map, and Shannon Entropy Map. These spatial information has been as indicator for spatial information in various literature, namely @Loosevelt_2012 and @Tamga_2023. B
 
-1.  **Deriving Spatial Uncertainty Layers**: Given a multi-band probability stack (`prob_stack`, supporting both `0..1` float and `0..100` byte scales) and matching `class_ids`, the system normalizes pixel probabilities server-side ($p_i = \text{prob}_i / \max(\sum_j \text{prob}_j,\, 10^{-6})$) and constructs a lazy Earth Engine image containing:
+1.  **Deriving Spatial Uncertainty Layers**: Given a multi-band probability stack (`prob_stack`, supporting both `0..1` float and `0..100` byte scales) and matching `class_ids`, the system normalizes pixel probabilities server-side ($p_i = \text{prob}_i / \max(\sum_j \text{prob}_j,\, 10^{-6})$) and constructs earth engine image containing:
 
     -   **`confusion`** (`uint8` when `probability_scale <= 255`, otherwise `int32`; range `0..probability_scale`, default `100`): Margin-based confusion comparing the highest ($P_1$) and second-highest ($P_2$) normalized class probabilities:
 
@@ -174,40 +174,42 @@ Model accuracy assessment primarily produces non-spatial statistics derived from
     Low `confusion` (or high `confidence`) reflects internal Random Forest tree agreement rather than guaranteed ground truth. Formal map accuracy remains the role of held-out model evaluation (`evaluate_model()`) and independent Thematic Accuracy Assessment (@sec-module-7).
     :::
 
-2.  **Wall-to-Wall Per-Class Confusion Summary**: To identify which mapped classes exhibit the highest spatial confusion across the entire AOI—including classes whose held-out test-set F1 may appear strong—the system runs a single grouped Earth Engine `reduceRegion` call (`ee.Reducer.mean()` combined with `ee.Reducer.count()`, `bestEffort=True`, `scale=30`, `maxPixels=1e9`, `tileScale=4`) over `classification_img` and `confusion_img`. Integer class IDs are mapped to names using optional `class_names` (defaulting to `'Class <id>'`), and records are returned sorted by `mean_confusion` descending (tie-broken by `class_id` ascending) with keys `class_id`, `class_name`, `mean_confusion` (rounded to 2 decimal places), and `pixel_count`.
+2.  **Per-Class Confusion Summary**: To identify which mapped classes exhibit the highest spatial confusion across the entire AOI, including classes whose held-out test-set F1 may appear strong (due to lack of rigorous testing data) Luma-GE runs a single grouped Earth Engine `reduceRegion` call (`ee.Reducer.mean()` combined with `ee.Reducer.count()`, `bestEffort=True`, `scale=30`, `maxPixels=1e9`, `tileScale=4`) over `classification_img` and `confusion_img`. Integer class IDs are mapped to names using optional `class_names` (defaulting to `'Class <id>'`), and records are returned sorted by `mean_confusion` descending (tie-broken by `class_id` ascending) with keys `class_id`, `class_name`, `mean_confusion` (rounded to 2 decimal places), and `pixel_count`.
 
-3.  **Active-Learning Candidate Sample Site Suggestion**: To guide targeted labeling rounds toward uncertain yet spatially dispersed locations, the system masks high-confusion pixels, draws a bounded oversampled candidate pool from Earth Engine, and applies deterministic client-side spatial spacing:
+### Active Learning Sample Suggestion
 
-    -   **Eligibility Masking**: Retains pixels with `confusion_score >= confusion_threshold` when an explicit threshold is given. Otherwise, computes the AOI-wide server-side `uncertainty_quantile` percentile (default `0.8`, i.e., the top 20% most confused pixels; setting `0.0` retains all unmasked pixels). Optional `target_classes` restricts candidates to a subset of predicted class IDs (passing an empty sequence returns an empty result immediately).
-    -   **Bounded Server-Side Sampling**: Sets `pool_size = min(max(n_samples * oversample_factor, n_samples), max_candidates)` (defaults: `n_samples=30`, `oversample_factor=15`, `max_candidates=2000`, `seed=0`, `tile_scale=4`):
-        -   `'stratified_uncertainty'` *(default)*: Calls `stratifiedSample` on `predicted_class` using `per_class_pool = max(1, min(ceil(pool_size / est_classes), 250))` (where `est_classes` is `len(target_classes)` or `5` when unset), capped with `.limit(max_candidates)`.
-        -   `'top_uncertainty'`: Calls `sample` with `numPixels=pool_size`.
-    -   **Greedy Spatial Spacing**: `select_spaced_candidates()` (also exported at the top level of `luma_ge` with standalone defaults `n_samples=50`, `min_distance_m=500.0`, `strategy='stratified_uncertainty'`) filters candidates using great-circle Haversine distance (`EPSG:4326`) so no two selected sites are closer than `min_distance_m` (defaulting to `max(scale * 10, 300)` meters inside `suggest_sample_sites()`; set to `0` to disable spacing). Ties are broken deterministically by `(-confusion_score, lat, lon, predicted_class)`. In `'stratified_uncertainty'` mode, selection proceeds round-robin across sorted predicted classes (backfilling if a class runs out of spaced candidates); in `'top_uncertainty'` mode, it selects strictly by descending `confusion_score` across all classes.
-    -   **Output & Re-training Practice**: Returns an `EPSG:4326` point `GeoDataFrame` with columns `priority_rank` (1-based), `predicted_class`, `predicted_class_name`, `runner_up_class`, `runner_up_class_name` (populated when `runner_up_img` is provided; otherwise `None`), `confusion_score` (rounded to 2 decimal places), and `geometry`. Setting `return_ee=True` returns `(gdf, ee.FeatureCollection)`. When no pixels match, an empty `GeoDataFrame` (and empty `FeatureCollection` if `return_ee=True`) with the same schema is returned. When iterating across labeling rounds, append newly labeled points strictly to the training split while keeping the held-out test split fixed so round-over-round accuracy comparisons remain unbiased.
+To guide targeted labeling rounds toward uncertain yet spatially dispersed locations, Luma-GE masks high-confusion pixels, draws a bounded oversampled candidate pool from Earth Engine, and applies deterministic spatial spacing to generate candidate sample sites that will be pooled with the user training data. Active learning is considered to be an effective approach in producing sufficient classification accuracy when there's limited number of training samples [@Su_2020].
 
-    ::: callout-tip
-    ## Related Functions
+-   **Eligibility Masking**: Retains pixels with `confusion_score >= confusion_threshold` when an explicit threshold is given. Otherwise, computes the AOI-wide server-side `uncertainty_quantile` percentile (default `0.8`, i.e., the top 20% most confused pixels; setting `0.0` retains all unmasked pixels). Optional `target_classes` restricts candidates to a subset of predicted class IDs (passing an empty sequence returns an empty result immediately).
+-   **Bounded Sampling**: Sets `pool_size = min(max(n_samples * oversample_factor, n_samples), max_candidates)` (defaults: `n_samples=30`, `oversample_factor=15`, `max_candidates=2000`, `seed=0`, `tile_scale=4`):
+    -   `'stratified_uncertainty'` *(default)*: Calls `stratifiedSample` on `predicted_class` using `per_class_pool = max(1, min(ceil(pool_size / est_classes), 250))` (where `est_classes` is `len(target_classes)` or `5` when unset), capped with `.limit(max_candidates)`.
+    -   `'top_uncertainty'`: Calls `sample` with `numPixels=pool_size`.
+-   **Spatial Spacing**: `select_spaced_candidates()` (also exported at the top level of `luma_ge` with standalone defaults `n_samples=50`, `min_distance_m=500.0`, `strategy='stratified_uncertainty'`) filters candidates using great-circle Haversine distance (`EPSG:4326`) so no two selected sites are closer than `min_distance_m` (defaulting to `max(scale * 10, 300)` meters inside `suggest_sample_sites()`; set to `0` to disable spacing). Ties are broken deterministically by `(-confusion_score, lat, lon, predicted_class)`. In `'stratified_uncertainty'` mode, selection proceeds round-robin across sorted predicted classes (backfilling if a class runs out of spaced candidates); in `'top_uncertainty'` mode, it selects strictly by descending `confusion_score` across all classes.
+-   **Output & Re-training Practice**: Returns an `EPSG:4326` point `GeoDataFrame` with columns `priority_rank` (1-based), `predicted_class`, `predicted_class_name`, `runner_up_class`, `runner_up_class_name` (populated when `runner_up_img` is provided; otherwise `None`), `confusion_score` (rounded to 2 decimal places), and `geometry`. Setting `return_ee=True` returns `(gdf, ee.FeatureCollection)`. When no pixels match, an empty `GeoDataFrame` (and empty `FeatureCollection` if `return_ee=True`) with the same schema is returned. When iterating across labeling rounds, append newly labeled points strictly to the training split while keeping the held-out test split fixed so round-over-round accuracy comparisons remain unbiased.
 
-    `classification.Generate_LULC.compute_uncertainty_layers()`: Builds a pure server-side Earth Engine image containing margin-based `confusion`, tie-safe `runner_up`, and optional normalized Shannon `entropy` bands from a probability stack.
+::: callout-tip
+## Related Functions
 
-    `classification.Generate_LULC.summarize_class_confusion()`: Aggregates wall-to-wall per-class mean confusion and pixel counts across an AOI using a single grouped `reduceRegion` call.
+`classification.Generate_LULC.compute_uncertainty_layers()`: Builds a pure server-side Earth Engine image containing margin-based `confusion`, tie-safe `runner_up`, and optional normalized Shannon `entropy` bands from a probability stack.
 
-    `classification.Generate_LULC.suggest_sample_sites()`: Masks high-confusion pixels, draws a bounded oversampled candidate pool from Earth Engine, and returns spatially separated, ranked active-learning sites as a `GeoDataFrame` (and optional `ee.FeatureCollection`).
+`classification.Generate_LULC.summarize_class_confusion()`: Aggregates wall-to-wall per-class mean confusion and pixel counts across an AOI using a single grouped `reduceRegion` call.
 
-    `classification.select_spaced_candidates()`: Greedily selects up to `n_samples` spatially separated candidate records using Haversine distance (`min_distance_m`) and either `'stratified_uncertainty'` or `'top_uncertainty'` ordering, annotating each with a 1-based `priority_rank`.
-    :::
+`classification.Generate_LULC.suggest_sample_sites()`: Masks high-confusion pixels, draws a bounded oversampled candidate pool from Earth Engine, and returns spatially separated, ranked active-learning sites as a `GeoDataFrame` (and optional `ee.FeatureCollection`).
 
-    ::: callout-important
-    ## Error Handling Notification
+`classification.select_spaced_candidates()`: Greedily selects up to `n_samples` spatially separated candidate records using Haversine distance (`min_distance_m`) and either `'stratified_uncertainty'` or `'top_uncertainty'` ordering, annotating each with a 1-based `priority_rank`.
+:::
 
-    `compute_uncertainty_layers()` raises a `ValueError` if `prob_stack` is not an `ee.Image`, if `class_ids` is empty, or if `probability_scale <= 0`.
+::: callout-important
+## Error Handling Notification
 
-    `summarize_class_confusion()` raises a `ValueError` if `classification_img` or `confusion_img` is not an `ee.Image`, or if `scale <= 0`.
+`compute_uncertainty_layers()` raises a `ValueError` if `prob_stack` is not an `ee.Image`, if `class_ids` is empty, or if `probability_scale <= 0`.
 
-    `suggest_sample_sites()` raises a `ValueError` if `uncertainty_img` or `classification_img` is not an `ee.Image`, if `runner_up_img` is neither an `ee.Image` nor `None`, if `scale <= 0`, `n_samples <= 0`, `min_distance_m < 0`, `oversample_factor <= 0`, or `max_candidates <= 0`, if `strategy` is not `'stratified_uncertainty'` or `'top_uncertainty'`, or if `uncertainty_quantile` is outside `[0.0, 1.0)`.
+`summarize_class_confusion()` raises a `ValueError` if `classification_img` or `confusion_img` is not an `ee.Image`, or if `scale <= 0`.
 
-    `select_spaced_candidates()` raises a `ValueError` if `n_samples <= 0`, `min_distance_m < 0`, or `strategy` is not `'stratified_uncertainty'` or `'top_uncertainty'`.
-    :::
+`suggest_sample_sites()` raises a `ValueError` if `uncertainty_img` or `classification_img` is not an `ee.Image`, if `runner_up_img` is neither an `ee.Image` nor `None`, if `scale <= 0`, `n_samples <= 0`, `min_distance_m < 0`, `oversample_factor <= 0`, or `max_candidates <= 0`, if `strategy` is not `'stratified_uncertainty'` or `'top_uncertainty'`, or if `uncertainty_quantile` is outside `[0.0, 1.0)`.
+
+`select_spaced_candidates()` raises a `ValueError` if `n_samples <= 0`, `min_distance_m < 0`, or `strategy` is not `'stratified_uncertainty'` or `'top_uncertainty'`.
+:::
 
 ### Visualizing LULC classification map result {#sec-view-classification-map}
 
