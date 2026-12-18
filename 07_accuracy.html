@@ -359,6 +359,19 @@ window.Quarto = {
 <section id="module-overview" class="level1 unnumbered">
 <h1 class="unnumbered">Module Overview</h1>
 <p>This module performs a comprehensive thematic accuracy assessment of single-period and multiyear (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>) land cover maps using independent ground reference data. The framework for this module is based on <em>Good Practices for Estimating Area and Assessing Accuracy of Land Change</em> by <span class="citation" data-cites="olofsson_good_2014">Olofsson et al. (<a href="#ref-olofsson_good_2014" role="doc-biblioref">2014</a>)</span>, adapting its sampling design and analysis components (response design protocols for field data collection are not yet supported). The implementation of this this modules is adapted from AcaTama QGIS plugins, see <span class="citation" data-cites="Llano_2026">Llano et al. (<a href="#ref-Llano_2026" role="doc-biblioref">2026</a>)</span> for detail reference. Module 7 supports multitemporal thematic accuracy assessment across <code>N &gt;= 2</code> periods and pre- versus post-correction accuracy comparison to evaluate post-classification consistency corrections (<a href="09_multitemporal.html#sec-mt-post-classification" class="quarto-xref"><span>Section 9.8</span></a>).</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Model uncertainty and active-learning sites are not accuracy assessment data
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Module 6 spatial uncertainty layers (<a href="06_classification.html#sec-model-uncertainty" class="quarto-xref"><span>Section 6.2.4</span></a>) measure internal model agreement rather than thematic map accuracy. Do not reuse active-learning candidate sites suggested in <a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a> for Module 7 thematic accuracy assessment: because those sites are purposively drawn from high-confusion pixels to improve training data, reusing them violates probability sampling assumptions <span class="citation" data-cites="olofsson_good_2014">(<a href="#ref-olofsson_good_2014" role="doc-biblioref">Olofsson et al. 2014</a>)</span> and biases accuracy estimates downward. Always use an independent probability-based reference sample.</p>
+</div>
+</div>
 </section>
 <section id="input" class="level1 unnumbered">
 <h1 class="unnumbered">Input</h1>
@@ -604,9 +617,9 @@ Tip
 <p><span class="math display">\[\text{G-mean}_{\text{overall}} = \exp\!\left(\frac{1}{K} \sum_{i : \text{G-mean}_i &gt; 0} \ln(\text{G-mean}_i)\right)\]</span></p></li>
 </ul></li>
 <li><p><strong>Multi-Class Cross-Entropy Loss (Log Loss)</strong></p>
-<p>Probabilistic calibration metric measuring how closely a soft classifier’s predicted class probabilities match the true ground-truth labels, without hardening predictions via <code>argmax</code>. Unlike Overall Accuracy, Log Loss strongly penalizes confident wrong predictions and rewards well-calibrated probabilities—making it especially informative when downstream HMM post-classification consistency analysis (<a href="09_multitemporal.html#sec-mt-post-classification" class="quarto-xref"><span>Section 9.8</span></a>) consumes log-probabilities. In Luma-GE, Log Loss is computed in <a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a> (<code>classification.Generate_LULC.compute_log_loss()</code> for server-side <code>MULTIPROBABILITY</code> models via <code>evaluate_model(..., include_log_loss=True)</code>, and <code>classification.compute_log_loss_from_arrays()</code> for client-side probability arrays, which automatically normalizes scaled rows whose sums exceed <code>1.5</code>):</p>
+<p>Proper scoring rule measuring overall probabilistic prediction quality (combining discrimination and calibration) without hardening predictions via <code>argmax</code>. Unlike Overall Accuracy, Log Loss strongly penalizes confident wrong predictions and rewards accurate, well-calibrated probabilities, making it especially informative when downstream HMM post-classification consistency analysis (<a href="09_multitemporal.html#sec-mt-post-classification" class="quarto-xref"><span>Section 9.8</span></a>) consumes log-probabilities. In Luma-GE, Log Loss is computed server-side in <a href="06_classification.html" class="quarto-xref"><span>Chapter 6</span></a> via <code>classification.Generate_LULC.compute_log_loss()</code> for <code>MULTIPROBABILITY</code> models (<code>evaluate_model(..., include_log_loss=True)</code>):</p>
 <p><span class="math display">\[\mathcal{L}_{\text{CE}} = -\frac{1}{N} \sum_{n=1}^{N} \ln\!\left(\operatorname{clip}\!\left(\hat{p}_{n,\, y_n},\, \varepsilon,\, 1 - \varepsilon\right)\right)\]</span></p>
-<p>Where <span class="math inline">\(N\)</span> is the number of validation samples, <span class="math inline">\(\hat{p}_{n,\, y_n}\)</span> is the predicted probability assigned to the true class <span class="math inline">\(y_n\)</span> for sample <span class="math inline">\(n\)</span>, and <span class="math inline">\(\varepsilon = 10^{-6}\)</span> (<code>eps=1e-6</code>) clips probabilities to <span class="math inline">\([\varepsilon,\, 1 - \varepsilon]\)</span> to prevent <span class="math inline">\(\ln(0)\)</span>. Lower values indicate better probability calibration (approaching <span class="math inline">\(0\)</span> for accurate, confident predictions).</p></li>
+<p>Where <span class="math inline">\(N\)</span> is the number of validation samples, <span class="math inline">\(\hat{p}_{n,\, y_n}\)</span> is the predicted probability assigned to the true class <span class="math inline">\(y_n\)</span> for sample <span class="math inline">\(n\)</span>, and <span class="math inline">\(\varepsilon = 10^{-6}\)</span> (<code>eps=1e-6</code>) clips probabilities to <span class="math inline">\([\varepsilon,\, 1 - \varepsilon]\)</span> to prevent <span class="math inline">\(\ln(0)\)</span>. Lower values indicate better probabilistic predictions (approaching <span class="math inline">\(0\)</span> when high probability is assigned to the true class).</p></li>
 </ul></li>
 </ol>
 </section>
@@ -695,7 +708,7 @@ Llano, X. C., L. K. Vergara, J. A. Arias, and G. Galindo. 2026. <span>“AcATaMa
 Olofsson, Pontus, Giles M. Foody, Martin Herold, Stephen V. Stehman, Curtis E. Woodcock, and Michael A. Wulder. 2014. <span>“Good Practices for Estimating Area and Assessing Accuracy of Land Change.”</span> <em>Remote Sensing of Environment</em> 148: 42–57. <a href="https://doi.org/10.1016/j.rse.2014.02.015">https://doi.org/10.1016/j.rse.2014.02.015</a>.
 </div>
 <div id="ref-sujaswara_assessing_2026" class="csl-entry" role="listitem">
-Sujaswara, Azwar Azmillah, Sithong Thongmanivong, Gordon John, Yoth Vanhnasin, Nasiri bin Sabiah, and Grace Y. Wong. 2026. <span>“Assessing Model Transferability for Land Cover Classification in Predominantly Plantation Regions: A Comparison of <span>Luang Namtha, Laos</span> and <span>Sabah, Malaysia</span>.”</span> <em>Remote Sensing Applications: Society and Environment</em> 43: 102137. https://doi.org/<a href="https://doi.org/10.1016/j.rsase.2026.102137">https://doi.org/10.1016/j.rsase.2026.102137</a>.
+Sujaswara, Azwar Azmillah, Sithong Thongmanivong, Gordon John, Yoth Vanhnasin, Nasiri bin Sabiah, and Grace Y. Wong. 2026. <span>“Assessing Model Transferability for Land Cover Classification in Predominantly Plantation Regions: A Comparison of <span>Luang Namtha, Laos</span> and <span>Sabah, Malaysia</span>.”</span> <em>Remote Sensing Applications: Society and Environment</em> 43: 102137. <a href="https://doi.org/10.1016/j.rsase.2026.102137">https://doi.org/10.1016/j.rsase.2026.102137</a>.
 </div>
 </div>
 </section>

@@ -96,6 +96,35 @@ div.csl-indent {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -299,8 +328,10 @@ div.csl-indent {
   <li><a href="#sec-soft-classification" id="toc-sec-soft-classification" class="nav-link" data-scroll-target="#sec-soft-classification"><span class="header-section-number">6.2.1</span> Hard and Soft Classification</a></li>
   <li><a href="#sec-multitemporal-classification" id="toc-sec-multitemporal-classification" class="nav-link" data-scroll-target="#sec-multitemporal-classification"><span class="header-section-number">6.2.2</span> Multitemporal Classification</a></li>
   <li><a href="#sec-review-model-result" id="toc-sec-review-model-result" class="nav-link" data-scroll-target="#sec-review-model-result"><span class="header-section-number">6.2.3</span> Reviewing classification model’s quality</a></li>
-  <li><a href="#sec-view-classification-map" id="toc-sec-view-classification-map" class="nav-link" data-scroll-target="#sec-view-classification-map"><span class="header-section-number">6.2.4</span> Visualizing LULC classification map result</a></li>
-  <li><a href="#downloading-the-lulc-classification-map-result" id="toc-downloading-the-lulc-classification-map-result" class="nav-link" data-scroll-target="#downloading-the-lulc-classification-map-result"><span class="header-section-number">6.2.5</span> Downloading the LULC classification map result</a></li>
+  <li><a href="#sec-model-uncertainty" id="toc-sec-model-uncertainty" class="nav-link" data-scroll-target="#sec-model-uncertainty"><span class="header-section-number">6.2.4</span> Classification Model’s Uncertainty</a></li>
+  <li><a href="#active-learning-sample-suggestion" id="toc-active-learning-sample-suggestion" class="nav-link" data-scroll-target="#active-learning-sample-suggestion"><span class="header-section-number">6.2.5</span> Active Learning Sample Suggestion</a></li>
+  <li><a href="#sec-view-classification-map" id="toc-sec-view-classification-map" class="nav-link" data-scroll-target="#sec-view-classification-map"><span class="header-section-number">6.2.6</span> Visualizing LULC classification map result</a></li>
+  <li><a href="#downloading-the-lulc-classification-map-result" id="toc-downloading-the-lulc-classification-map-result" class="nav-link" data-scroll-target="#downloading-the-lulc-classification-map-result"><span class="header-section-number">6.2.7</span> Downloading the LULC classification map result</a></li>
   </ul></li>
   <li><a href="#default-classification-scheme-classification-from-prebuilt-maps-and-probability-layers" id="toc-default-classification-scheme-classification-from-prebuilt-maps-and-probability-layers" class="nav-link" data-scroll-target="#default-classification-scheme-classification-from-prebuilt-maps-and-probability-layers"><span class="header-section-number">6.3</span> Default classification scheme classification from prebuilt maps and probability layers</a></li>
   </ul></li>
@@ -332,7 +363,7 @@ div.csl-indent {
 
 <section id="module-overview" class="level1 unnumbered">
 <h1 class="unnumbered">Module Overview</h1>
-<p>This module performs supervised Random Forest classification (<code>ee.Classifier.smileRandomForest</code>) to generate single-period or multiyear (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>) LULC maps. It includes single-period and multitemporal feature extraction, hard and soft probabilistic classification, optional Gaussian spatial smoothing of probability surfaces, feature importance extraction, model accuracy computation and cross entropy loss evaluation, class-of-interest reclassification, and prebuilt wall-to-wall map retrieval for default classification schemes.</p>
+<p>This module performs supervised Random Forest classification (<code>ee.Classifier.smileRandomForest</code>) to generate single-period or multiyear (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>) LULC maps. It includes single-period and multitemporal feature extraction, hard and soft probabilistic classification, optional Gaussian spatial smoothing of probability surfaces, feature importance extraction, model accuracy computation and cross entropy loss evaluation, spatial uncertainty and confusion mapping, wall-to-wall per-class confusion summarization, active-learning candidate sample site suggestion, class-of-interest reclassification, and prebuilt wall-to-wall map retrieval for default classification schemes.</p>
 </section>
 <section id="input" class="level1 unnumbered">
 <h1 class="unnumbered">Input</h1>
@@ -353,7 +384,7 @@ div.csl-indent {
 <tr class="odd">
 <td>Sample data split proportion</td>
 <td>User’s input</td>
-<td>Optional (<code>train_ratio=0.7</code> for stratified split, <code>split_ratio=0.6</code> for random split)</td>
+<td>Optional (<code>train_ratio=0.7</code> and <code>keep_geometries=False</code> for stratified split, <code>split_ratio=0.6</code> for random split)</td>
 </tr>
 <tr class="even">
 <td>Random Forest (RF) parameters</td>
@@ -363,12 +394,22 @@ div.csl-indent {
 <tr class="odd">
 <td>Classification &amp; smoothing options</td>
 <td>User’s input</td>
-<td><code>classification_type</code> (<code>'hard'</code> or <code>'soft'</code>), <code>soft_mode</code> (<code>'ovr'</code> or <code>'multiprobability'</code>), <code>probability_scale=100</code>, optional Gaussian smoothing (<code>spatial_smoothing=False</code>, <code>smoothing_radius=1</code>, <code>smoothing_sigma=1.0</code>), and optional <code>include_log_loss=False</code></td>
+<td><code>classification_type</code> (<code>'hard'</code> or <code>'soft'</code>), <code>soft_mode</code> (<code>'ovr'</code> or <code>'multiprobability'</code>), <code>probability_scale=100</code>, optional Gaussian smoothing (<code>spatial_smoothing=False</code>, <code>smoothing_radius=1</code>, <code>smoothing_sigma=1.0</code>), optional spatial uncertainty bands (<code>include_uncertainty=False</code>, <code>include_entropy=False</code>, <code>include_ranking=False</code>, requiring <code>'multiprobability'</code>; <code>include_ranking</code> also requires <code>include_uncertainty=True</code>), and optional <code>include_log_loss=False</code></td>
 </tr>
 <tr class="even">
 <td>Multitemporal classification options</td>
 <td>User’s input</td>
 <td>Optional <code>mode</code> (<code>'auto'</code>, <code>'batch'</code>, or <code>'model_transfer'</code>), <code>reference_period='baseline'</code>, <code>common_bands</code>, and <code>period_order</code> when mapping <code>N &gt;= 2</code> periods (<a href="09_multitemporal.html" class="quarto-xref"><span>Chapter 9</span></a>)</td>
+</tr>
+<tr class="odd">
+<td>Spatial uncertainty &amp; active-learning options</td>
+<td>User’s input</td>
+<td>Optional <code>analysis_projection=None</code>, spatial <code>scale=30</code>, <code>classification_band='classification'</code> (use <code>'model_classification'</code> when smoothed), <code>ranking_band=None</code>, <code>n_samples=30</code> (or <code>50</code> in standalone spacing), <code>min_distance_m</code> (default <code>max(scale * 10, 300)</code> m), <code>strategy</code> (<code>'stratified_uncertainty'</code> or <code>'top_uncertainty'</code>), <code>confusion_threshold</code> or <code>uncertainty_quantile=0.8</code>, optional <code>target_classes</code>, reference site exclusions (<code>existing_training_sites=None</code>, <code>validation_sites=None</code>, <code>exclude_labelled_pixels=True</code>, <code>min_distance_training_m=0</code>, <code>min_distance_validation_m=0</code>), and sampling safeguards (<code>oversample_factor=15</code>, <code>max_candidates=2000</code>, <code>seed=0</code>, <code>tile_scale=4</code>, <code>max_pixels=1e9</code>)</td>
+</tr>
+<tr class="even">
+<td>Area of Interest (AOI)</td>
+<td>Input from other modules</td>
+<td>AOI geometry or <code>FeatureCollection</code> from <a href="01_data_acquisition.html" class="quarto-xref"><span>Chapter 1</span></a> (used for per-class confusion summarization and candidate sample site suggestion)</td>
 </tr>
 <tr class="odd">
 <td>Satellite imagery or predictor stack</td>
@@ -393,7 +434,9 @@ div.csl-indent {
 <ol type="1">
 <li>Trained LULC classification model(s)</li>
 <li>Model evaluation report when validation data are available (overall accuracy, Kappa, precision, recall, F1-score, per-class and overall G-mean, confusion matrix, and optional multi-class Log Loss for <code>MULTIPROBABILITY</code> models).</li>
-<li>Classified LULC raster map(s), either a hard <code>classification</code> band or a soft stack containing per-class probability bands (<code>prob_&lt;Class_Name&gt;</code> / <code>prob_&lt;id&gt;</code>), argmax <code>classification</code>, and maximum-probability <code>confidence</code> layers.</li>
+<li>Classified LULC raster map(s), either a hard <code>classification</code> band or a soft stack containing per-class probability bands (<code>prob_&lt;Class_Name&gt;</code> / <code>prob_&lt;id&gt;</code>), optional argmax <code>classification</code> and maximum-probability <code>confidence</code> layers (plus <code>model_classification</code> when <code>spatial_smoothing=True</code> in <code>MULTIPROBABILITY</code> mode), and for <code>MULTIPROBABILITY</code> runs optional spatial uncertainty bands (<code>confusion</code>, <code>runner_up</code>, <code>confusion_rank</code>, and <code>entropy</code>).</li>
+<li>Wall-to-wall per-class confusion summary (optional), reporting <code>class_id</code>, <code>class_name</code>, <code>mean_confusion</code>, and <code>pixel_count</code> sorted from highest to lowest confusion.</li>
+<li>Suggested active-learning candidate sample sites (optional), returned as an <code>EPSG:4326</code> point <code>GeoDataFrame</code> (and optionally an <code>ee.FeatureCollection</code>) annotated with <code>priority_rank</code>, <code>predicted_class</code>, <code>predicted_class_name</code>, optional <code>runner_up_class</code> and <code>runner_up_class_name</code>, and <code>confusion_score</code>, with shortfall and grid provenance recorded in <code>gdf.attrs["sampling_report"]</code> and <code>gdf.attrs["analysis_grid"]</code>.</li>
 </ol>
 </section>
 <section id="process" class="level1 unnumbered">
@@ -465,14 +508,14 @@ div.csl-indent {
 <h3 data-number="6.2.1" class="anchored" data-anchor-id="sec-soft-classification"><span class="header-section-number">6.2.1</span> Hard and Soft Classification</h3>
 <ol type="1">
 <li><p><strong>Hard Classification</strong>: Trains a single <code>ee.Classifier.smileRandomForest</code> on extracted training samples and classifies the input image into a discrete multiclass raster (optionally trained model when <code>return_model=True</code>).</p></li>
-<li><p><strong>Soft (Probabilistic) Classification</strong>: Produces per-class probability layers scaled by <code>probability_scale</code> (default <code>100</code>, rounded to byte), optionally appending argmax <code>classification</code> and maximum-probability <code>confidence</code> bands (<code>include_final_map=True</code>). Two engines are supported:</p>
+<li><p><strong>Soft (Probabilistic) Classification</strong>: Produces per-class probability layers scaled by <code>probability_scale</code> (default <code>100</code>, rounded to <code>uint8</code> through scale 255 and <code>int32</code> above it), optionally appending argmax <code>classification</code> and maximum-probability <code>confidence</code> bands (<code>include_final_map=True</code>). Two engines are supported:</p>
 <ul>
 <li><strong>One-versus-rest (OVR) <code>'ovr'</code></strong> : Trains one binary <code>PROBABILITY</code> Random Forest classifier per class (target class = <code>1</code>, all others = <code>0</code>). For further reading, see <span class="citation" data-cites="Saah_2020">Saah et al. (<a href="#ref-Saah_2020" role="doc-biblioref">2020</a>)</span></li>
-<li><strong>Direct Multiprobability (<code>'multiprobability'</code></strong>): Trains a single <code>smileRandomForest</code> with <code>setOutputMode('MULTIPROBABILITY')</code>, flattens the probability array into named bands, and returns a single transferable <code>ee.Classifier</code>. This mode is use for multitemporal analysis, since it is more cost effective and faster compared to OVR.</li>
+<li><strong>Direct Multiprobability (<code>'multiprobability'</code>)</strong>: Trains a single <code>smileRandomForest</code> with <code>setOutputMode('MULTIPROBABILITY')</code>, flattens the probability array into named bands, and returns a single transferable <code>ee.Classifier</code>. This mode is used for spatial uncertainty diagnostics (<a href="#sec-model-uncertainty" class="quarto-xref"><span>Section 6.2.4</span></a>) and multitemporal analysis, since it is more cost effective and faster compared to OVR.</li>
 </ul></li>
 <li><p><strong>Probability Band Naming</strong>: When Module 2 <code>class_names</code> (dict, DataFrame, or class-dict list) are provided, class names are sanitized into band names (<code>prob_&lt;Class_Name&gt;</code>, e.g., <em><code>prob_Hutan_Lahan_Kering</code></em>) otherwise bands default to <code>prob_&lt;id&gt;</code>.</p></li>
-<li><p><strong>Gaussian Smoothing</strong>: When <code>spatial_smoothing=True</code>, the stacked probability bands are convolved with a normalized Gaussian kernel (<code>ee.Kernel.gaussian(radius=smoothing_radius, sigma=smoothing_sigma, units='pixels', normalize=True)</code>) prior to deriving the argmax <code>classification</code> and <code>confidence</code> bands, reducing salt-and-pepper noise by incorporating neighborhood probabilities.</p></li>
-<li><p><strong>Model Transfer Inference</strong>: A trained hard or <code>MULTIPROBABILITY</code> model can be applied directly to historical target imagery via <code>classify_with_model()</code> with identical probability naming, optional Gaussian smoothing, and argmax/confidence derivation.</p>
+<li><p><strong>Gaussian smoothing</strong> is optional and off by default. In <code>multiprobability</code> mode, Luma-GE selects the winning class from floating-point probabilities before rounding the output bands. With <code>spatial_smoothing=True</code>, a Gaussian filter (default radius and sigma of one pixel) affects only the final <code>classification</code>. Neighbouring pixels can change the mapped class, especially for small features. When a final map is requested, <code>model_classification</code> retains the original winner alongside the smoothed map. Use <code>classification_band="model_classification"</code> for per-class summaries and candidate selection in this case.</p></li>
+<li><p><strong>Model Transfer Inference &amp; Optional Uncertainty Bands</strong>: A trained hard or <code>MULTIPROBABILITY</code> model can be applied directly to target imagery via <code>classify_with_model()</code> with identical probability naming, optional Gaussian smoothing, and argmax/confidence derivation. For <code>MULTIPROBABILITY</code> (or <code>'soft'</code> in <code>classify_with_model()</code>) runs, setting <code>include_uncertainty=True</code> appends margin-based <code>confusion</code> and <code>runner_up</code> bands, setting <code>include_ranking=True</code> (with <code>include_uncertainty=True</code>) appends unrounded <code>confusion_rank</code>, and setting <code>include_entropy=True</code> appends normalized Shannon <code>entropy</code> (see <a href="#sec-model-uncertainty" class="quarto-xref"><span>Section 6.2.4</span></a>). Both flags can be requested independently of <code>include_final_map</code>. When <code>soft_classification(..., return_model=True)</code> is called with either flag enabled, the returned <code>model_info</code> dictionary also includes an <code>'uncertainty_bands'</code> list naming the appended bands.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -484,8 +527,8 @@ div.csl-indent {
 </div>
 <div class="callout-body-container callout-body">
 <p><code>classification.Generate_LULC.hard_classification()</code>: Trains a Random Forest classifier (<code>ee.smileRandomForest</code>) on extracted training samples and classifies the input image into a hard multiclass map.</p>
-<p><code>classification.Generate_LULC.soft_classification()</code>: Runs probabilistic classification in <code>'ovr'</code> or <code>'multiprobability'</code> mode, producing named probability bands plus optional Gaussian smoothing, argmax <code>classification</code>, and <code>confidence</code> layers.</p>
-<p><code>classification.Generate_LULC.classify_with_model()</code>: Applies a previously trained hard or <code>MULTIPROBABILITY</code> <code>ee.Classifier</code> to a target predictor stack (used in Model Transfer).</p>
+<p><code>classification.Generate_LULC.soft_classification()</code>: Runs probabilistic classification in <code>'ovr'</code> or <code>'multiprobability'</code> mode, producing named probability bands plus optional Gaussian smoothing, argmax <code>classification</code>, <code>confidence</code>, and (for <code>'multiprobability'</code>) <code>model_classification</code> (when smoothed), <code>confusion</code>, <code>runner_up</code>, <code>confusion_rank</code>, and <code>entropy</code> layers.</p>
+<p><code>classification.Generate_LULC.classify_with_model()</code>: Applies a previously trained hard or <code>MULTIPROBABILITY</code> <code>ee.Classifier</code> to a target predictor stack (used in Model Transfer and single-period soft classification with optional spatial uncertainty layers).</p>
 <p><code>classification.extract_class_name_map()</code>: Normalizes classification scheme DataFrame, or class-dict list into <code>{class_id: class_name}</code>.</p>
 <p><code>classification.build_prob_band_names()</code>: Generates unique, Earth Engine-safe probability band names (<code>prob_&lt;Class_Name&gt;</code> or <code>prob_&lt;id&gt;</code>) and a <code>{class_id: band_name}</code> map.</p>
 </div>
@@ -500,8 +543,8 @@ div.csl-indent {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>hard_classification()</code> and <code>soft_classification()</code> raise a <code>ValueError</code> if <code>training_data</code> is not an <code>ee.FeatureCollection</code>, if <code>image</code> is not an <code>ee.Image</code>, if <code>mode</code> is not <code>'ovr'</code> or <code>'multiprobability'</code>, or if no distinct classes exist in <code>training_data</code>.</p>
-<p><code>classify_with_model()</code> raises a <code>ValueError</code> if <code>image</code> is not an <code>ee.Image</code>, if <code>mode</code> is invalid, or if <code>class_ids</code> is omitted for soft/multiprobability inference.</p>
+<p><code>hard_classification()</code> and <code>soft_classification()</code> raise a <code>ValueError</code> if <code>training_data</code> is not an <code>ee.FeatureCollection</code>, if <code>image</code> is not an <code>ee.Image</code>, if <code>mode</code> is not <code>'ovr'</code> or <code>'multiprobability'</code>, or if no distinct classes exist in <code>training_data</code>. <code>soft_classification()</code> also raises a <code>ValueError</code> if <code>include_uncertainty=True</code> or <code>include_entropy=True</code> is requested with <code>mode='ovr'</code>, if <code>include_ranking=True</code> without <code>include_uncertainty=True</code>, or if <code>probability_scale</code> is outside the integer range 1 to 2,147,483,647.</p>
+<p><code>classify_with_model()</code> raises a <code>ValueError</code> if <code>image</code> is not an <code>ee.Image</code>, if <code>mode</code> is invalid, if <code>class_ids</code> is omitted for soft/multiprobability inference, if <code>include_uncertainty=True</code> or <code>include_entropy=True</code> is requested with <code>mode='hard'</code>, if <code>include_ranking=True</code> without <code>include_uncertainty=True</code>, or if <code>probability_scale</code> is outside the integer range 1 to 2,147,483,647.</p>
 </div>
 </div></li>
 </ol>
@@ -513,6 +556,7 @@ div.csl-indent {
 <ul>
 <li><strong>Batch mode</strong>: Trains and evaluates an independent hard or soft classifier for every period, with soft classification as default options</li>
 <li><strong>Model Transfer mode</strong>: Trains one hard or soft classifier on <code>reference_period</code>, evaluates it on <code>reference_period</code>’s test split, and transfers that classifier to every remaining period via <code>classify_with_model()</code>.</li>
+<li><strong>Optional spatial uncertainty</strong>: When <code>classification_type='soft'</code>, <code>include_uncertainty=False</code> and <code>include_entropy=False</code> are forwarded to <code>soft_classification()</code> and <code>classify_with_model()</code> for every period (requiring <code>soft_mode='multiprobability'</code>).</li>
 </ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -524,7 +568,7 @@ div.csl-indent {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>classification.Generate_LULC.classify_multitemporal()</code>: Executes multiyear Random Forest classification across <code>N &gt;= 2</code> periods in <code>'batch'</code> or <code>'model_transfer'</code> mode (with automatic detection), returning <code>maps</code>, <code>models</code>, <code>feature_importance</code>, <code>model_evaluation</code>, <code>class_ids_by_period</code>, and <code>prob_bands_by_period</code>.</p>
+<p><code>classification.Generate_LULC.classify_multitemporal()</code>: Executes multiyear Random Forest classification across <code>N &gt;= 2</code> periods in <code>'batch'</code> or <code>'model_transfer'</code> mode (with automatic detection), returning <code>maps</code>, <code>models</code>, <code>feature_importance</code>, <code>model_evaluation</code>, <code>class_ids</code>, and <code>prob_bands</code>.</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -560,7 +604,7 @@ div.csl-indent {
 </div>
 </div></li>
 <li><p>When validation data are available, the system evaluates the trained classifier against the held-out test set, returning <code>overall_accuracy</code>, <code>kappa</code>, per-class <code>precision</code>, <code>recall</code>, <code>f1_scores</code>, <code>gmean_per_class</code>, <code>overall_gmean</code>, <code>confusion_matrix</code>, <code>actual_class_ids</code>, and <code>predicted_class_ids</code> (see <a href="07_accuracy.html#sec-thematic-accuracy-assessment" class="quarto-xref"><span>Section 7.2</span></a> for metric formulas, including per-class and overall G-mean).</p></li>
-<li><p>For <code>MULTIPROBABILITY</code> classifiers, setting <code>include_log_loss=True</code> additionally computes server-side <strong>multi-class cross-entropy loss (Log Loss)</strong> (<code>eps=1e-6</code>; see <a href="07_accuracy.html#sec-thematic-accuracy-assessment" class="quarto-xref"><span>Section 7.2</span></a> for the formula), measuring raw probability calibration without hardening labels—especially valuable when downstream HMM post-classification consistency analysis (<a href="09_multitemporal.html#sec-mt-post-classification" class="quarto-xref"><span>Section 9.8</span></a>) consumes log-probabilities. A client-side NumPy equivalent (<code>compute_log_loss_from_arrays()</code>) is also provided for array-based calibration diagnostics.</p>
+<li><p>For <code>MULTIPROBABILITY</code> classifiers, setting <code>include_log_loss=True</code> additionally computes server-side <strong>multi-class cross-entropy loss (Log Loss)</strong> (<code>eps=1e-6</code>; see <a href="07_accuracy.html#sec-thematic-accuracy-assessment" class="quarto-xref"><span>Section 7.2</span></a> for the formula), evaluating overall probabilistic prediction quality (a proper scoring rule sensitive to both discrimination and calibration) without hardening labels, which is especially informative when downstream HMM post-classification consistency analysis (<a href="09_multitemporal.html#sec-mt-post-classification" class="quarto-xref"><span>Section 9.8</span></a>) consumes log-probabilities.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -573,7 +617,85 @@ div.csl-indent {
 <div class="callout-body-container callout-body">
 <p><code>classification.Generate_LULC.evaluate_model()</code>: Classifies held-out test data (handling both hard and <code>MULTIPROBABILITY</code> classifiers), computes confusion-matrix metrics and G-mean, and optionally appends <code>log_loss</code>.</p>
 <p><code>classification.Generate_LULC.compute_log_loss()</code>: Computes server-side multi-class Log Loss on a <code>MULTIPROBABILITY</code> <code>ee.Classifier</code> against held-out <code>test_data</code>.</p>
-<p><code>classification.compute_log_loss_from_arrays()</code>: Computes multi-class Log Loss from client-side ground-truth IDs and predicted probability arrays (normalizing scaled rows and clipping by <code>eps</code>).</p>
+</div>
+</div></li>
+<li><p>Confusion matrix and model accuracy summaries are then rendered in the user interface.</p></li>
+</ol>
+</section>
+<section id="sec-model-uncertainty" class="level3" data-number="6.2.4">
+<h3 data-number="6.2.4" class="anchored" data-anchor-id="sec-model-uncertainty"><span class="header-section-number">6.2.4</span> Classification Model’s Uncertainty</h3>
+<p>The model can give similar support to competing classes at a particular pixel <span class="citation" data-cites="comber_spatial_2012 Loosevelt_2012 Tamga_2023">(<a href="#ref-comber_spatial_2012" role="doc-biblioref">Comber et al. 2012</a>; <a href="#ref-Loosevelt_2012" role="doc-biblioref">Loosvelt et al. 2012</a>; <a href="#ref-Tamga_2023" role="doc-biblioref">Kanmegne Tamga et al. 2023</a>)</span>. At the default scale, <code>confidence</code> is the highest model probability expressed as a percentage. Least confidence is <span class="math inline">\(100 - \text{confidence}\)</span>. The <code>confusion</code> and <code>entropy</code> indices describe ambiguity on a scale of 0 to 100. The <code>runner_up</code> class helps users identify which classes compete. All four outputs describe the original prediction, even when the final map is smoothed.</p>
+<ol type="1">
+<li><p><strong>Computing uncertainty layers</strong>. For matching probability bands and class IDs, Luma-GE normalises each pixel using <span class="math inline">\(p_i = \text{prob}_i / \sum_j \text{prob}_j\)</span>. Sums across classes use unweighted reductions so fractional spatial masks do not distort the probabilities or entropy. Zero-sum inputs are masked. Recomputing indicators from rounded output bands can change close rankings and scores.</p>
+<ul>
+<li><p><strong><code>confusion</code></strong> (<code>uint8</code> when <code>probability_scale &lt;= 255</code>, otherwise <code>int32</code>; range <code>0..probability_scale</code>, default <code>100</code>): Margin-based confusion comparing the highest (<span class="math inline">\(P_1\)</span>) and second-highest (<span class="math inline">\(P_2\)</span>) normalized class probabilities:</p>
+<p><span class="math display">\[\text{confusion} = \operatorname{round}\!\left(\operatorname{clamp}\!\left(1 - (P_1 - P_2),\, 0,\, 1\right) \times \text{probability\_scale}\right)\]</span></p>
+<p>Low <code>confusion</code> indicates strong model agreement on the winning class. Values near <code>probability_scale</code> indicate similar support for the two leading classes. Pixels with a zero probability sum are masked in all uncertainty layers.</p></li>
+<li><p><strong><code>runner_up</code></strong> (<code>int32</code>): Class ID of the second-most-likely class. The calculation is tie-safe: the winning band index is masked out before computing the second <code>argmax</code>, ensuring <code>runner_up</code> never equals the winning class when two or more classes exist.</p></li>
+<li><p><strong><code>entropy</code></strong> (optional, when <code>include_entropy=True</code>; <code>uint8</code> when <code>probability_scale &lt;= 255</code>, otherwise <code>int32</code>; range <code>0..probability_scale</code>): Normalized Shannon entropy capturing overall uncertainty across all <span class="math inline">\(K\)</span> classes <span class="citation" data-cites="shannon_mathematical_1948">(<a href="#ref-shannon_mathematical_1948" role="doc-biblioref">Shannon 1948</a>)</span>, with non-positive probabilities guarded before taking the natural logarithm:</p>
+<p><span class="math display">\[\text{entropy} = \operatorname{round}\!\left(\operatorname{clamp}\!\left(-\frac{\sum_{i=1}^{K} p_i \ln(p_i)}{\ln(K)},\, 0,\, 1\right) \times \text{probability\_scale}\right)\]</span></p></li>
+<li><p>For the single-class edge case (<span class="math inline">\(K = 1\)</span>), <code>confusion</code> (and <code>entropy</code>, if requested) is returned as a constant <code>0</code> and <code>runner_up</code> equals the sole class ID, preserving the input mask.</p></li>
+</ul>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Model agreement does not establish map accuracy
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A model can strongly favour the wrong class. Use reference observations to check whether a pixel was misclassified. Use held-out data to evaluate model performance (<code>evaluate_model()</code>) and independent reference data to assess thematic map accuracy (<a href="07_accuracy.html" class="quarto-xref"><span>Chapter 7</span></a>).</p>
+</div>
+</div></li>
+<li><p><strong>Per-class confusion summary</strong>. <code>summarize_class_confusion()</code> groups confusion by predicted class across the study area. It returns <code>class_id</code>, <code>class_name</code>, <code>mean_confusion</code> and <code>pixel_count</code>, ordered by decreasing mean confusion and then by class ID.</p>
+<p><strong>Reproducing candidate locations</strong>. Pass the same <code>analysis_projection</code> (an Earth Engine projection with the full affine transform) to the summary and <code>suggest_sample_sites()</code>. This fixes the pixel grid for the summary, percentile and both sampling strategies. It overrides <code>scale</code> and disables automatic coarsening. The summary and percentile give equal weight to valid pixels whose centres fall inside the study area. Omitting it retains scale-based sampling and allows coarser reductions if required.</p>
+<p>Record the reference scene and grid for the run. Use the projection as <code>crs</code> for pixel inspection. For GeoTIFF exports, pass its <code>crs</code> and <code>crsTransform</code> without <code>scale</code>. Cropped rasters must preserve the pixel alignment. Candidate coordinates remain in WGS84. Save <code>gdf.attrs["analysis_grid"]</code> separately when exporting points to GeoJSON because it describes the source raster.</p></li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Related Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>classification.Generate_LULC.compute_uncertainty_layers()</code>: Builds a pure server-side Earth Engine image containing margin-based <code>confusion</code>, tie-safe <code>runner_up</code>, optional unrounded <code>confusion_rank</code>, and optional normalized Shannon <code>entropy</code> bands from a probability stack.</p>
+<p><code>classification.Generate_LULC.summarize_class_confusion()</code>: Aggregates wall-to-wall per-class mean confusion and pixel counts across an AOI using a single grouped <code>reduceRegion</code> call.</p>
+</div>
+</div>
+</section>
+<section id="active-learning-sample-suggestion" class="level3" data-number="6.2.5">
+<h3 data-number="6.2.5" class="anchored" data-anchor-id="active-learning-sample-suggestion"><span class="header-section-number">6.2.5</span> Active Learning Sample Suggestion</h3>
+<p>Active learning proposes candidate sample sites for independent labelling <span class="citation" data-cites="Su_2020 Fonseca_2021">(<a href="#ref-Su_2020" role="doc-biblioref">Su et al. 2020</a>; <a href="#ref-Fonseca_2021" role="doc-biblioref">Fonseca et al. 2021</a>)</span>. A high score can reflect a mixed pixel that is difficult to label. Review each site and accept, reject or flag it as ambiguous. Add only accepted, independently verified labels to the training data.</p>
+<ul>
+<li><strong>Eligibility Masking</strong>: Retains pixels with <code>confusion_score &gt;= confusion_threshold</code> when an explicit threshold is given. Otherwise, computes the AOI-wide server-side <code>uncertainty_quantile</code> percentile (default <code>0.8</code>, i.e., the top 20% most confused pixels; setting <code>0.0</code> retains all unmasked pixels). Optional <code>target_classes</code> restricts candidates to a subset of predicted class IDs (passing an empty sequence returns an empty result immediately).</li>
+<li><strong>Reference locations</strong>. Use <code>stratified_split(..., keep_geometries=True)</code> to retain pixel centres. Supply the point collections as <code>existing_training_sites</code> and <code>validation_sites</code>. By default, the engine excludes occupied cells on the sampling grid before drawing candidates. The optional <code>min_distance_training_m</code> and <code>min_distance_validation_m</code> radii default to zero (evaluated on the raster grid via Earth Engine <code>distance()</code>, carrying up to ~1 pixel of grid-snapping tolerance). The Malaka Tengah example uses 100 m and 500 m respectively. These buffers do not establish spatial independence of the original split.</li>
+<li><strong>Bounded Sampling</strong>: Sets <code>pool_size = min(max(n_samples * oversample_factor, n_samples), max_candidates)</code> (defaults: <code>n_samples=30</code>, <code>oversample_factor=15</code>, <code>max_candidates=2000</code>, <code>seed=0</code>, <code>tile_scale=4</code>):
+<ul>
+<li><code>'stratified_uncertainty'</code> <em>(default)</em>: Calls <code>stratifiedSample</code> on <code>predicted_class</code> using <code>per_class_pool = max(1, min(ceil(pool_size / est_classes), 250))</code> (where <code>est_classes</code> is <code>len(target_classes)</code> or <code>5</code> when unset), capped with <code>.limit(max_candidates)</code>.</li>
+<li><code>'top_uncertainty'</code>: Calls <code>sample</code> with <code>numPixels=pool_size</code>.</li>
+</ul></li>
+<li><strong>Ranking and spacing</strong>. Set <code>include_uncertainty=True</code> and <code>include_ranking=True</code> in multiprobability classification, then pass <code>ranking_band="confusion_rank"</code> to <code>suggest_sample_sites()</code>. The original confusion band determines eligibility. The unrounded score ranks eligible candidates before display rounding. Without a ranking band, selection uses the supplied uncertainty scores. The seed resolves exact ties and sets the class order for stratified rounds. Each round takes one eligible site per predicted class where possible. The top uncertainty strategy ranks the sampled pool across classes. Both strategies enforce great-circle separation between selected sites (default <code>max(scale * 10, 300)</code> metres, zero disables spacing).</li>
+<li><strong>Output &amp; Re-training Practice</strong>: Returns an <code>EPSG:4326</code> point <code>GeoDataFrame</code> with columns <code>priority_rank</code> (1-based), <code>predicted_class</code>, <code>predicted_class_name</code>, <code>runner_up_class</code>, <code>runner_up_class_name</code> (populated when <code>runner_up_img</code> is provided; otherwise <code>None</code>), <code>confusion_score</code> (rounded to 2 decimal places), and <code>geometry</code>. Setting <code>return_ee=True</code> returns <code>(gdf, ee.FeatureCollection)</code>. When no pixels match, an empty <code>GeoDataFrame</code> (and empty <code>FeatureCollection</code> if <code>return_ee=True</code>) with the same schema is returned. Keep the held-out test split fixed across rounds.</li>
+</ul>
+<p>The engine reports requested and selected counts, shortfall and missing explicitly requested classes in <code>gdf.attrs["sampling_report"]</code>. It keeps the constraints even when the sampled pool cannot fill the request.</p>
+<p><strong>Proposed UI</strong>. A <em>Custom spatial sampling constraints</em> toggle should expose editable spacing between new sites (500 m in the example), exclusion of labelled pixels (on when locations are supplied), and separate optional training and held-out buffers. Explain how the held-out buffer limits proximity to new training points. Always show shortfalls and let users decide whether to change the constraints.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Related Functions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>classification.Generate_LULC.suggest_sample_sites()</code>: Masks high-confusion pixels, draws a bounded oversampled candidate pool from Earth Engine, and returns spatially separated, ranked active-learning sites as a <code>GeoDataFrame</code> (and optional <code>ee.FeatureCollection</code>).</p>
+<p><code>classification.select_spaced_candidates()</code>: Greedily selects up to <code>n_samples</code> spatially separated candidate records using Haversine distance (<code>min_distance_m</code>) and either <code>'stratified_uncertainty'</code> or <code>'top_uncertainty'</code> ordering, annotating each with a 1-based <code>priority_rank</code>.</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -586,14 +708,15 @@ div.csl-indent {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>compute_log_loss_from_arrays()</code> raises a <code>ValueError</code> on empty inputs, shape mismatches between <code>y_true</code>/<code>y_prob</code>/<code>class_ids</code>, or ground-truth class IDs absent from <code>class_ids</code>.</p>
+<p><code>compute_uncertainty_layers()</code> raises a <code>ValueError</code> if <code>prob_stack</code> is not an <code>ee.Image</code>, if <code>class_ids</code> is empty, or if <code>probability_scale</code> is outside the integer range 1 to 2,147,483,647.</p>
+<p><code>summarize_class_confusion()</code> raises a <code>ValueError</code> if <code>classification_img</code> or <code>confusion_img</code> is not an <code>ee.Image</code>, if <code>analysis_projection</code> is neither an <code>ee.Projection</code> nor <code>None</code>, or if <code>scale &lt;= 0</code>.</p>
+<p><code>suggest_sample_sites()</code> raises a <code>ValueError</code> if <code>uncertainty_img</code> or <code>classification_img</code> is not an <code>ee.Image</code>, if <code>runner_up_img</code> is neither an <code>ee.Image</code> nor <code>None</code>, if <code>analysis_projection</code> is neither an <code>ee.Projection</code> nor <code>None</code>, if <code>scale &lt;= 0</code>, <code>n_samples &lt;= 0</code>, <code>min_distance_m &lt; 0</code>, <code>oversample_factor &lt;= 0</code>, or <code>max_candidates &lt;= 0</code>, if <code>strategy</code> is not <code>'stratified_uncertainty'</code> or <code>'top_uncertainty'</code>, if <code>uncertainty_quantile</code> is outside <code>[0.0, 1.0)</code>, if <code>existing_training_sites</code> or <code>validation_sites</code> is neither an <code>ee.FeatureCollection</code> nor <code>None</code>, if <code>min_distance_training_m</code> or <code>min_distance_validation_m</code> is negative, non-finite, or positive without its matching site collection, or if supplied reference sites lack point geometries.</p>
+<p><code>select_spaced_candidates()</code> raises a <code>ValueError</code> if <code>n_samples &lt;= 0</code>, <code>min_distance_m &lt; 0</code>, or <code>strategy</code> is not <code>'stratified_uncertainty'</code> or <code>'top_uncertainty'</code>.</p>
 </div>
-</div></li>
-<li><p>Confusion matrix and model accuracy summaries are then rendered in the user interface.</p></li>
-</ol>
+</div>
 </section>
-<section id="sec-view-classification-map" class="level3" data-number="6.2.4">
-<h3 data-number="6.2.4" class="anchored" data-anchor-id="sec-view-classification-map"><span class="header-section-number">6.2.4</span> Visualizing LULC classification map result</h3>
+<section id="sec-view-classification-map" class="level3" data-number="6.2.6">
+<h3 data-number="6.2.6" class="anchored" data-anchor-id="sec-view-classification-map"><span class="header-section-number">6.2.6</span> Visualizing LULC classification map result</h3>
 <ol type="1">
 <li><p>The system loads the user’s classes of interest stored from <a href="02_classification_scheme.html" class="quarto-xref"><span>Chapter 2</span></a>.</p></li>
 <li><p>The system reclassifies the map so only the user’s selected classes of interest retain their IDs while all other classes are remapped to <code>"Others"</code> (<code>other_class_id=999</code>), and computes an AOI frequency histogram reporting <code>existing_classes</code> and <code>missing_classes</code>.</p>
@@ -625,8 +748,8 @@ div.csl-indent {
 </div></li>
 </ol>
 </section>
-<section id="downloading-the-lulc-classification-map-result" class="level3" data-number="6.2.5">
-<h3 data-number="6.2.5" class="anchored" data-anchor-id="downloading-the-lulc-classification-map-result"><span class="header-section-number">6.2.5</span> Downloading the LULC classification map result</h3>
+<section id="downloading-the-lulc-classification-map-result" class="level3" data-number="6.2.7">
+<h3 data-number="6.2.7" class="anchored" data-anchor-id="downloading-the-lulc-classification-map-result"><span class="header-section-number">6.2.7</span> Downloading the LULC classification map result</h3>
 <ol type="1">
 <li><p>This sub-step does not involve any operations from Luma Geospatial Engine. Direct download settings are defined from Streamlit, using the same workflow as defined in <a href="01_data_acquisition.html#sec-visualization-and-saving-data" class="quarto-xref"><span>Section 1.6</span></a>.</p></li>
 <li><p>For details on exporting to Google Cloud Storage, refer to Earth Engine Initialization and Authentication page.</p></li>
@@ -674,8 +797,26 @@ div.csl-indent {
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-comber_spatial_2012" class="csl-entry" role="listitem">
+Comber, Alexis, Peter Fisher, Chris Brunsdon, and Alaa Khmag. 2012. <span>“Spatial Analysis of Remote Sensing Image Classification Accuracy.”</span> <em>Remote Sensing of Environment</em> 127: 237–46. <a href="https://doi.org/10.1016/j.rse.2012.09.005">https://doi.org/10.1016/j.rse.2012.09.005</a>.
+</div>
+<div id="ref-Fonseca_2021" class="csl-entry" role="listitem">
+Fonseca, Joao, Georgios Douzas, and Fernando Bacao. 2021. <span>“Increasing the Effectiveness of Active Learning: Introducing Artificial Data Generation in Active Learning for Land Use/Land Cover Classification.”</span> <em>Remote Sensing</em> 13 (13). <a href="https://doi.org/10.3390/rs13132619">https://doi.org/10.3390/rs13132619</a>.
+</div>
+<div id="ref-Tamga_2023" class="csl-entry" role="listitem">
+Kanmegne Tamga, Dan, Hooman Latifi, Tobias Ullmann, Roland Baumhauer, Michael Thiel, and Jules Bayala. 2023. <span>“Modelling the Spatial Distribution of the Classification Error of Remote Sensing Data in Cocoa Agroforestry Systems.”</span> <em>Agroforestry Systems</em> 97 (1): 109–19. <a href="https://doi.org/10.1007/s10457-022-00791-2">https://doi.org/10.1007/s10457-022-00791-2</a>.
+</div>
+<div id="ref-Loosevelt_2012" class="csl-entry" role="listitem">
+Loosvelt, Lien, Jan Peters, Henning Skriver, et al. 2012. <span>“Random Forests as a Tool for Estimating Uncertainty at Pixel-Level in SAR Image Classification.”</span> <em>International Journal of Applied Earth Observation and Geoinformation</em> 19: 173–84. <a href="https://doi.org/10.1016/j.jag.2012.05.011">https://doi.org/10.1016/j.jag.2012.05.011</a>.
+</div>
 <div id="ref-Saah_2020" class="csl-entry" role="listitem">
-Saah, David, Karis Tenneson, Ate Poortinga, et al. 2020. <span>“Primitives as Building Blocks for Constructing Land Cover Maps.”</span> <em>International Journal of Applied Earth Observation and Geoinformation</em> 85: 101979. https://doi.org/<a href="https://doi.org/10.1016/j.jag.2019.101979">https://doi.org/10.1016/j.jag.2019.101979</a>.
+Saah, David, Karis Tenneson, Ate Poortinga, et al. 2020. <span>“Primitives as Building Blocks for Constructing Land Cover Maps.”</span> <em>International Journal of Applied Earth Observation and Geoinformation</em> 85: 101979. <a href="https://doi.org/10.1016/j.jag.2019.101979">https://doi.org/10.1016/j.jag.2019.101979</a>.
+</div>
+<div id="ref-shannon_mathematical_1948" class="csl-entry" role="listitem">
+Shannon, Claude E. 1948. <span>“A Mathematical Theory of Communication.”</span> <em>The Bell System Technical Journal</em> 27 (3): 379–423. <a href="https://doi.org/10.1002/j.1538-7305.1948.tb01338.x">https://doi.org/10.1002/j.1538-7305.1948.tb01338.x</a>.
+</div>
+<div id="ref-Su_2020" class="csl-entry" role="listitem">
+Su, Tengfei, Shengwei Zhang, and Tingxi Liu. 2020. <span>“Multi-Spectral Image Classification Based on an Object-Based Active Learning Approach.”</span> <em>Remote Sensing</em> 12 (3). <a href="https://doi.org/10.3390/rs12030504">https://doi.org/10.3390/rs12030504</a>.
 </div>
 </div>
 </section>

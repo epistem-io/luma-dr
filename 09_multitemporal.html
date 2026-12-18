@@ -879,7 +879,7 @@ window.Quarto = {
 <li>In <strong>Model Transfer</strong> mode, one classifier is trained on <code>reference_period</code> using <code>common_feature_bands</code> and applied to all remaining periods.</li>
 <li>In <strong>Batch</strong> mode, each period trains and applies its own classifier.</li>
 </ul></li>
-<li><p>When <code>spatial_smoothing=True</code>, probability bands are smoothed with a Gaussian kernel (<code>smoothing_radius</code>, <code>smoothing_sigma</code>) prior to class assignment. When <code>include_log_loss=True</code>, probability calibration is evaluated alongside confusion-matrix metrics.</p>
+<li><p>When <code>spatial_smoothing=True</code> in <code>multiprobability</code> mode, Gaussian smoothing (<code>smoothing_radius</code>, <code>smoothing_sigma</code>) affects only the displayed <code>classification</code> band while keeping output probability bands unsmoothed and retaining <code>model_classification</code> for diagnostics (see <a href="06_classification.html#sec-soft-classification" class="quarto-xref"><span>Section 6.2.1</span></a>). For <code>multiprobability</code> soft runs, <code>classify_multitemporal()</code> also accepts <code>include_uncertainty=False</code> and <code>include_entropy=False</code> to append spatial uncertainty bands (<code>confusion</code>, <code>runner_up</code>, and <code>entropy</code>; see <a href="06_classification.html#sec-model-uncertainty" class="quarto-xref"><span>Section 6.2.4</span></a>) to each period’s map. When <code>include_log_loss=True</code>, probabilistic prediction quality (multi-class Log Loss) is evaluated alongside confusion-matrix metrics.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1227,7 +1227,7 @@ Gong, Wei, Shenghui Fang, Gang Yang, and Meng Ge. 2017. <span>“Using a Hidden 
 Hermosilla, Txomin, Michael A. Wulder, Joanne C. White, Nicholas C. Coops, and Geordie W. Hobart. 2018. <span>“Disturbance-Informed Annual Land Cover Classification Maps of <span>Canada</span>’s Forested Ecosystems for a 29-Year <span>Landsat</span> Time Series.”</span> <em>Canadian Journal of Remote Sensing</em> 44 (1): 67–87. <a href="https://doi.org/10.1080/07038992.2018.1437719">https://doi.org/10.1080/07038992.2018.1437719</a>.
 </div>
 <div id="ref-kennedy_2010" class="csl-entry" role="listitem">
-Kennedy, Robert E., Zhiqiang Yang, and Warren B. Cohen. 2010. <span>“Detecting Trends in Forest Disturbance and Recovery Using Yearly Landsat Time Series: 1. LandTrendr — Temporal Segmentation Algorithms.”</span> <em>Remote Sensing of Environment</em> 114 (12): 2897–910. https://doi.org/<a href="https://doi.org/10.1016/j.rse.2010.07.008">https://doi.org/10.1016/j.rse.2010.07.008</a>.
+Kennedy, Robert E., Zhiqiang Yang, and Warren B. Cohen. 2010. <span>“Detecting Trends in Forest Disturbance and Recovery Using Yearly Landsat Time Series: 1. LandTrendr — Temporal Segmentation Algorithms.”</span> <em>Remote Sensing of Environment</em> 114 (12): 2897–910. <a href="https://doi.org/10.1016/j.rse.2010.07.008">https://doi.org/10.1016/j.rse.2010.07.008</a>.
 </div>
 <div id="ref-kennedy_implementation_2018" class="csl-entry" role="listitem">
 Kennedy, Robert E., Zhiqiang Yang, Noel Gorelick, et al. 2018. <span>“Implementation of the <span>LandTrendr</span> Algorithm on <span>Google Earth Engine</span>.”</span> <em>Remote Sensing</em> 10 (5): 691. <a href="https://doi.org/10.3390/rs10050691">https://doi.org/10.3390/rs10050691</a>.
@@ -1257,7 +1257,7 @@ Roy, David P., H. K. Zhang, J. Ju, et al. 2016. <span>“A General Method to Nor
 Soenen, Scott A., Derek R. Peddle, and Craig A. Coburn. 2005. <span>“<span>SCS+C</span>: A Modified Sun-Canopy-Sensor Topographic Correction in Forested Terrain.”</span> <em>IEEE Transactions on Geoscience and Remote Sensing</em> 43 (9): 2148–59. <a href="https://doi.org/10.1109/TGRS.2005.852480">https://doi.org/10.1109/TGRS.2005.852480</a>.
 </div>
 <div id="ref-sujaswara_assessing_2026" class="csl-entry" role="listitem">
-Sujaswara, Azwar Azmillah, Sithong Thongmanivong, Gordon John, Yoth Vanhnasin, Nasiri bin Sabiah, and Grace Y. Wong. 2026. <span>“Assessing Model Transferability for Land Cover Classification in Predominantly Plantation Regions: A Comparison of <span>Luang Namtha, Laos</span> and <span>Sabah, Malaysia</span>.”</span> <em>Remote Sensing Applications: Society and Environment</em> 43: 102137. https://doi.org/<a href="https://doi.org/10.1016/j.rsase.2026.102137">https://doi.org/10.1016/j.rsase.2026.102137</a>.
+Sujaswara, Azwar Azmillah, Sithong Thongmanivong, Gordon John, Yoth Vanhnasin, Nasiri bin Sabiah, and Grace Y. Wong. 2026. <span>“Assessing Model Transferability for Land Cover Classification in Predominantly Plantation Regions: A Comparison of <span>Luang Namtha, Laos</span> and <span>Sabah, Malaysia</span>.”</span> <em>Remote Sensing Applications: Society and Environment</em> 43: 102137. <a href="https://doi.org/10.1016/j.rsase.2026.102137">https://doi.org/10.1016/j.rsase.2026.102137</a>.
 </div>
 </div>
 </section>
