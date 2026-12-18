@@ -80,6 +80,8 @@ Module 5 supports both single-period predictor engineering and multitemporal pre
 
     -   **Landform**: Refers to physical terrain attributes and classifications calculated from grid-based surface elevation values. Luma use global ALOS Landform dataset created by combining the Continuous Heat-Insolation Load Index (CHILI) and the multi-scale Topographic Position Index (mTPI) data
 
+    Because `ee.Terrain.slope` and `ee.Terrain.aspect` evaluate a 3x3 pixel neighbourhood, Luma-GE computes both derivatives on the unclipped DEM (preserving the native tile projection on collection-based DEM mosaics such as Copernicus GLO-30) and clips the result to the AOI afterwards so boundary masks match the AOI footprint without edge-pixel erosion.
+
     ::: callout-tip
     ## Related Functions
 
